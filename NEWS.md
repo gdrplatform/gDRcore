@@ -1,3 +1,8 @@
+## gDRcore 1.13.8 - 2026-11-30
+* fix the `Duration` rounding of `cleanup_metadata()` and the co-dilution cap of isobologram points
+* fix `create_SE()` rewriting substrings of untreated tags, and SE cell line annotation going to `rowData`
+* fix the pipeline dropping the warnings and log messages of `create_SE()` and `normalize_SE()`
+
 ## gDRcore 1.13.7 - 2026-11-26
 * fix reprocessing an MAE with custom identifiers, which failed; the reprocessed MAE uses the default identifiers
 * fix `convert_se_to_raw_data()` for an SE with custom identifiers and keep the session identifiers
