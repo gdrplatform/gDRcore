@@ -124,8 +124,8 @@ add_PRISM_metrics <- function(se,
 
   matched <- !is.na(curves$row) & !is.na(curves$column)
   if (!any(matched)) {
-    stop("no PRISM curve matches a cell in the SE: check the drug identifiers ('drug_map') ",
-         "and the cell line identifiers")
+    stop("no PRISM curve matches a cell in the SE: check the drug identifiers ('drug_map'), ",
+         "the cell line identifiers and Duration")
   }
   if (!all(matched)) {
     warning(sprintf(
