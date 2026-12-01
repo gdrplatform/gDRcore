@@ -1,3 +1,6 @@
+## gDRcore 1.13.9 - 2026-12-01
+* remove the unused Dockerfile, which wrote a GitHub token into an image layer
+
 ## gDRcore 1.13.8 - 2026-11-30
 * fix the `Duration` rounding of `cleanup_metadata()` and the co-dilution cap of isobologram points
 * fix `create_SE()` rewriting substrings of untreated tags, and SE cell line annotation going to `rowData`
