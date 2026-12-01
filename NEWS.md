@@ -1,3 +1,6 @@
+## gDRcore 1.13.10 - 2026-12-01
+* add fit_prism_curve() and fits with PRISM's algorithm, of PRISM's replicate data or of gDR's Normalized assay
+
 ## gDRcore 1.13.9 - 2026-12-01
 * remove the unused Dockerfile, which wrote a GitHub token into an image layer
 

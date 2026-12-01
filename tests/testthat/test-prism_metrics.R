@@ -140,3 +140,10 @@ test_that("N_conc counts the concentrations of the PRISM normalization type only
   expect_identical(.count_concentrations(se_avg, "Averaged", cell$row, cell$column, "RV", conc), n - 1L)
   expect_identical(.count_concentrations(se_avg, "Averaged", cell$row, cell$column, "GR", conc), n)
 })
+
+test_that("add_PRISM_metrics names Duration when no curve matches a cell", {
+  # e.g. replicate data whose time could not be read
+  curves <- prism_curves()
+  curves$Duration <- NA_real_
+  expect_error(add_PRISM_metrics(prism_se(), curves), "the cell line identifiers and Duration")
+})
