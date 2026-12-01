@@ -42,13 +42,13 @@ five fits are tried in this order, keeping the accepted one that explains the mo
 (the earlier one on a tie):
 \enumerate{
 \item \code{drc_drm_constrained}: \code{drc::drm()} with \code{LL.4()}, the upper limit in
-\code{ul_bounds}, the lower limit in \link{0, 1.01} and a decreasing curve;
+\code{ul_bounds}, the lower limit between 0 and 1.01 and a decreasing curve;
 \item \code{drc_drm_unconstrained}: the same with the slope unbounded, kept only when the
 curve decreases;
 \item \code{dr4pl_initMan_constrained_optNM}: \code{dr4pl::dr4pl()} from
 (1, 8 x the lowest dose, -3, 0.01) with Nelder-Mead and the bounds of fit 1;
 \item \code{dr4pl_initL_unconstrained}: \code{dr4pl} with the logistic start, upper limit
-1 (in \link{0.99, 1.01}) and lower limit 0.3, kept when the curve decreases;
+1 (between 0.99 and 1.01) and lower limit 0.3, kept when the curve decreases;
 \item \code{dr4pl_initL_constrained}: \code{dr4pl} with the logistic start, upper limit 1
 and lower limit 0.005, and the bounds of fit 1.
 }
@@ -57,7 +57,7 @@ did not converge is replaced by its robust refit, and fits 3 and 5 are then acce
 converged with finite parameters.
 }
 \details{
-\code{auc} is the integral over log2 dose of the curve clamped to \link{0, 1}, divided by the
+\code{auc} is the integral over log2 dose of the curve clamped between 0 and 1, divided by the
 log2 dose range; \code{auc_riemann} is the mean of the points capped at 1. \code{log2_ic50} is
 where the curve crosses 0.5 within the tested doses, and \code{NA} when it does not, when the
 lower limit is at least 0.5 or the upper limit at most 0.5, or with fewer than
