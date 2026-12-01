@@ -10,6 +10,7 @@
 <url><loc>https://gdrplatform.github.io/gDRcore/index.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/news/index.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/add_PRISM_metrics.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRcore/reference/add_PRISM_refit_metrics.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/add_intermediate_data.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/annotate_dt_with_cell_line.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/annotate_dt_with_drug.html</loc></url>
@@ -44,6 +45,7 @@
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/dot-time_course_plates.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/fit_SE.combinations.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/fit_SE.timecourse.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRcore/reference/fit_prism_curve.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/gDRcore-package.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/generateCodilution.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/generateCodilutionSmall.html</loc></url>
@@ -86,9 +88,12 @@
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/prepare_input.MultiAssayExperiment.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/prepare_input.data.table.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/prepare_input.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRcore/reference/prism_fit_available.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRcore/reference/prism_fit_fn.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/process_perturbations.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/read_intermediate_data.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/reexports.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRcore/reference/refit_PRISM_curves.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/replace_conc_with_standardized_conc.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/save_intermediate_data.html</loc></url>

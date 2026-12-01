@@ -306,7 +306,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] gDRcore_1.13.9     gDRtestData_1.13.3 BiocStyle_2.43.0  
+#> [1] gDRcore_1.13.10    gDRtestData_1.13.3 BiocStyle_2.43.0  
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] farver_2.1.2                fastmap_1.2.0              
@@ -353,7 +353,7 @@ sessionInfo()
 #> [83] Biobase_2.75.0              futile.options_1.0.1       
 #> [85] backports_1.5.1             bslib_0.12.0               
 #> [87] SparseArray_1.15.0          checkmate_2.3.4            
-#> [89] xfun_0.62                   fs_2.1.0                   
+#> [89] xfun_0.63                   fs_2.1.0                   
 #> [91] MatrixGenerics_1.27.0       zoo_1.9-1                  
 #> [93] pkgconfig_2.0.3
 ```

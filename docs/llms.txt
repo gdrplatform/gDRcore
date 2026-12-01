@@ -177,6 +177,23 @@ through the generic fit interface in gDRutils.
 - [`predict_musyc_surface()`](https://gdrplatform.github.io/gDRcore/reference/predict_musyc_surface.md)
   : predict_musyc_surface
 
+## PRISM fits
+
+Fits with PRISM’s algorithm, added to the Metrics assay next to the gDR
+fits and the curves PRISM delivered (add_PRISM_metrics).
+
+- [`add_PRISM_refit_metrics()`](https://gdrplatform.github.io/gDRcore/reference/add_PRISM_refit_metrics.md)
+  : Add PRISM-algorithm fits of PRISM's replicate-level data to the
+  Metrics assay
+- [`fit_prism_curve()`](https://gdrplatform.github.io/gDRcore/reference/fit_prism_curve.md)
+  : Fit a dose-response curve with PRISM's algorithm
+- [`prism_fit_available()`](https://gdrplatform.github.io/gDRcore/reference/prism_fit_available.md)
+  : Whether the PRISM fit can run
+- [`prism_fit_fn()`](https://gdrplatform.github.io/gDRcore/reference/prism_fit_fn.md)
+  : Fit function: PRISM's algorithm for gDR-processed data
+- [`refit_PRISM_curves()`](https://gdrplatform.github.io/gDRcore/reference/refit_PRISM_curves.md)
+  : Refit PRISM's replicate-level data with PRISM's algorithm
+
 ## Moved to gDRutils
 
 The generic fit interface and the fit profile registry now live in
