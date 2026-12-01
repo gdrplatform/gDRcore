@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -237,7 +237,7 @@ normalization_type) triplet and write results to a custom assay named
 <span>  row.field <span class="op">=</span> <span class="st">"row"</span>, column.field <span class="op">=</span> <span class="st">"column"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">summary_df</span><span class="op">)</span></span>
-<span><span class="co">#&gt; DataFrame with 6 rows and 7 columns</span></span>
+<span><span class="co">#&gt; DataFrame with 6 rows and 8 columns</span></span>
 <span><span class="co">#&gt;                      row                 column    x_mean      x_sd         n</span></span>
 <span><span class="co">#&gt;              &lt;character&gt;            &lt;character&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;integer&gt;</span></span>
 <span><span class="co">#&gt; 1 G00002_drug_002_moa_.. CL00011_cellline_BA_..  0.491452  0.221336         9</span></span>
@@ -246,14 +246,14 @@ normalization_type) triplet and write results to a custom assay named
 <span><span class="co">#&gt; 4 G00003_drug_003_moa_.. CL00011_cellline_BA_..  0.419170  0.256418         9</span></span>
 <span><span class="co">#&gt; 5 G00004_drug_004_moa_.. CL00011_cellline_BA_..  0.843222  0.107986         9</span></span>
 <span><span class="co">#&gt; 6 G00004_drug_004_moa_.. CL00011_cellline_BA_..  0.803893  0.133827         9</span></span>
-<span><span class="co">#&gt;    fit_source normalization_type</span></span>
-<span><span class="co">#&gt;   &lt;character&gt;        &lt;character&gt;</span></span>
-<span><span class="co">#&gt; 1        demo                 GR</span></span>
-<span><span class="co">#&gt; 2        demo                 RV</span></span>
-<span><span class="co">#&gt; 3        demo                 GR</span></span>
-<span><span class="co">#&gt; 4        demo                 RV</span></span>
-<span><span class="co">#&gt; 5        demo                 GR</span></span>
-<span><span class="co">#&gt; 6        demo                 RV</span></span></code></pre></div>
+<span><span class="co">#&gt;    fit_source normalization_type       fit_id</span></span>
+<span><span class="co">#&gt;   &lt;character&gt;        &lt;character&gt;  &lt;character&gt;</span></span>
+<span><span class="co">#&gt; 1        demo                 GR 00de294b0d0d</span></span>
+<span><span class="co">#&gt; 2        demo                 RV 00de294b0d0d</span></span>
+<span><span class="co">#&gt; 3        demo                 GR 00de294b0d0d</span></span>
+<span><span class="co">#&gt; 4        demo                 RV 00de294b0d0d</span></span>
+<span><span class="co">#&gt; 5        demo                 GR 00de294b0d0d</span></span>
+<span><span class="co">#&gt; 6        demo                 RV 00de294b0d0d</span></span></code></pre></div>
 <p>One row per (drug × cell line × normalization_type) triplet. The
 native <code>"Metrics"</code> assay is untouched — because we chose a
 custom assay name.</p>
@@ -775,7 +775,7 @@ data</td>
 <span><span class="co">#&gt; 2   0.002358668 0.002358668</span></span>
 <span><span class="co">#&gt; 3   0.000674575 0.000674575</span></span>
 <span><span class="co">#&gt; 4   0.000298478 0.000298478</span></span>
-<span><span class="co">#&gt; 5   0.009101249 0.009101249</span></span>
+<span><span class="co">#&gt; 5   0.009101157 0.009101157</span></span>
 <span><span class="co">#&gt; ...         ...         ...</span></span>
 <span><span class="co">#&gt; 20  0.000151856 0.000151856</span></span>
 <span><span class="co">#&gt; 21  0.031880296 0.031880296</span></span>
@@ -1349,18 +1349,22 @@ function in a closure, so they appear in the recipe:</p>
 <span>  fit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>pcutoff <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRstyle/reference/fit_provenance.html" class="external-link">summarize_fit_provenance</a></span><span class="op">(</span><span class="va">prov_se</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          assay fit_source                                            fn</span></span>
-<span><span class="co">#&gt;         &lt;char&gt;     &lt;char&gt;                                        &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:     Metrics        gDR gDRutils::fit_drug_response_metrics (1.11.22)</span></span>
-<span><span class="co">#&gt; 2: custom_hill hill_loose  gDRutils::fit_drug_response_metrics (1.12.0)</span></span>
+<span><span class="co">#&gt;          assay fit_source       fit_id</span></span>
+<span><span class="co">#&gt;         &lt;char&gt;     &lt;char&gt;       &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     Metrics        gDR 7207b9e81092</span></span>
+<span><span class="co">#&gt; 2: custom_hill hill_loose 619a8233dc7f</span></span>
+<span><span class="co">#&gt;                                              fn solver</span></span>
+<span><span class="co">#&gt;                                          &lt;char&gt; &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1: gDRutils::fit_drug_response_metrics (1.13.4)    drc</span></span>
+<span><span class="co">#&gt; 2: gDRutils::fit_drug_response_metrics (1.13.5)    drc</span></span>
 <span><span class="co">#&gt;                                                                                                        fit_args</span></span>
 <span><span class="co">#&gt;                                                                                                          &lt;char&gt;</span></span>
 <span><span class="co">#&gt; 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1</span></span>
 <span><span class="co">#&gt; 2:                                                                                                pcutoff = 0.1</span></span>
-<span><span class="co">#&gt;                                                                                                 model</span></span>
-<span><span class="co">#&gt;                                                                                                &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:                                  3-parameter log-logistic (drc::LL.3u), upper asymptote fixed at 1</span></span>
-<span><span class="co">#&gt; 2: 3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u with the default solver_drc)</span></span></code></pre></div>
+<span><span class="co">#&gt;                                                                                                          model</span></span>
+<span><span class="co">#&gt;                                                                                                         &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1: 3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)</span></span>
+<span><span class="co">#&gt; 2: 3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)</span></span></code></pre></div>
 <p>The <code>fit_source</code> column of the assay is the key into the
 recipes:</p>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
@@ -1373,9 +1377,9 @@ recipes:</p>
 <span><span class="co">#&gt; [1] "gDRutils"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $version</span></span>
-<span><span class="co">#&gt; [1] "1.12.0"</span></span>
+<span><span class="co">#&gt; [1] "1.13.5"</span></span>
 <span><span class="va">recipe</span><span class="op">$</span><span class="va">fn</span><span class="op">$</span><span class="va">info</span><span class="op">$</span><span class="va">model</span></span>
-<span><span class="co">#&gt; [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u with the default solver_drc)"</span></span>
+<span><span class="co">#&gt; [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)"</span></span>
 <span><span class="va">recipe</span><span class="op">$</span><span class="va">fit_args</span></span>
 <span><span class="co">#&gt; $pcutoff</span></span>
 <span><span class="co">#&gt; [1] 0.1</span></span></code></pre></div>
@@ -1388,14 +1392,14 @@ fit and compares the results; it evaluates stored source code only with
 else:</p>
 <div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRstyle/reference/check_reproducibility.html" class="external-link">check_reproducibility</a></span><span class="op">(</span><span class="va">prov_se</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          assay fit_source reproducible n_rows</span></span>
-<span><span class="co">#&gt;         &lt;char&gt;     &lt;char&gt;       &lt;lgcl&gt;  &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:     Metrics        gDR        FALSE    200</span></span>
-<span><span class="co">#&gt; 2: custom_hill hill_loose         TRUE    200</span></span>
-<span><span class="co">#&gt;                                                                                                                                                                         detail</span></span>
-<span><span class="co">#&gt;                                                                                                                                                                         &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: Column 'ec50': Mean relative difference: 0.0000002838961; gDRutils::fit_drug_response_metrics was recorded with version 1.11.22 but 1.12.0 is installed; results may differ</span></span>
-<span><span class="co">#&gt; 2:                                                                                                                                                               results match</span></span></code></pre></div>
+<span><span class="co">#&gt;          assay fit_source       fit_id reproducible n_rows</span></span>
+<span><span class="co">#&gt;         &lt;char&gt;     &lt;char&gt;       &lt;char&gt;       &lt;lgcl&gt;  &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1:     Metrics        gDR 7207b9e81092        FALSE    200</span></span>
+<span><span class="co">#&gt; 2: custom_hill hill_loose 619a8233dc7f         TRUE    200</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                        detail</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                        &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.5 is installed; results may differ</span></span>
+<span><span class="co">#&gt; 2:                                                                                                                                                              results match</span></span></code></pre></div>
 <p><code><a href="https://gdrplatform.github.io/gDRstyle/reference/set_fit_fn_info.html" class="external-link">set_fit_fn_info()</a></code> attaches a short description of what a
 fit function computes, which is copied into its recipe:</p>
 <div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
@@ -1716,14 +1720,14 @@ when embedding score computation inside a larger custom
 <span><span class="co">#&gt; [8] base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt;  [1] data.table_1.18.6.1         BumpyMatrix_1.22.0         </span></span>
-<span><span class="co">#&gt;  [3] SummarizedExperiment_1.44.0 Biobase_2.74.0             </span></span>
-<span><span class="co">#&gt;  [5] GenomicRanges_1.66.0        Seqinfo_1.4.0              </span></span>
-<span><span class="co">#&gt;  [7] IRanges_2.48.0              S4Vectors_0.52.0           </span></span>
-<span><span class="co">#&gt;  [9] BiocGenerics_0.60.0         generics_0.1.4             </span></span>
-<span><span class="co">#&gt; [11] MatrixGenerics_1.26.0       matrixStats_1.5.0          </span></span>
-<span><span class="co">#&gt; [13] gDRutils_1.12.0             gDRtestData_1.11.13        </span></span>
-<span><span class="co">#&gt; [15] gDRcore_1.13.6              BiocStyle_2.42.0           </span></span>
+<span><span class="co">#&gt;  [1] data.table_1.18.6.1         BumpyMatrix_1.23.0         </span></span>
+<span><span class="co">#&gt;  [3] SummarizedExperiment_1.45.0 Biobase_2.75.0             </span></span>
+<span><span class="co">#&gt;  [5] GenomicRanges_1.67.0        Seqinfo_1.5.0              </span></span>
+<span><span class="co">#&gt;  [7] IRanges_2.49.0              S4Vectors_0.53.0           </span></span>
+<span><span class="co">#&gt;  [9] BiocGenerics_0.61.0         generics_0.1.4             </span></span>
+<span><span class="co">#&gt; [11] MatrixGenerics_1.27.0       matrixStats_1.5.0          </span></span>
+<span><span class="co">#&gt; [13] gDRutils_1.13.5             gDRtestData_1.13.3         </span></span>
+<span><span class="co">#&gt; [15] gDRcore_1.13.9              BiocStyle_2.43.0           </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] xfun_0.62                   bslib_0.12.0               </span></span>
@@ -1736,25 +1740,25 @@ when embedding score computation inside a larger custom
 <span><span class="co">#&gt; [15] compiler_4.6.2              textshaping_1.1.0          </span></span>
 <span><span class="co">#&gt; [17] codetools_0.2-20            carData_3.0-6              </span></span>
 <span><span class="co">#&gt; [19] htmltools_0.5.9             sass_0.5.0                 </span></span>
-<span><span class="co">#&gt; [21] yaml_2.3.12                 charport_0.2.0             </span></span>
+<span><span class="co">#&gt; [21] yaml_2.3.12                 charport_0.3.0             </span></span>
 <span><span class="co">#&gt; [23] Formula_1.2-6               pkgdown_2.2.1              </span></span>
 <span><span class="co">#&gt; [25] car_3.1-5                   jquerylib_0.1.4            </span></span>
-<span><span class="co">#&gt; [27] MASS_7.3-66                 BiocParallel_1.48.0        </span></span>
-<span><span class="co">#&gt; [29] DelayedArray_0.40.0         cachem_1.1.0               </span></span>
+<span><span class="co">#&gt; [27] MASS_7.3-66                 BiocParallel_1.49.0        </span></span>
+<span><span class="co">#&gt; [29] DelayedArray_0.41.0         cachem_1.1.0               </span></span>
 <span><span class="co">#&gt; [31] multcomp_1.4-32             abind_1.4-8                </span></span>
-<span><span class="co">#&gt; [33] qs2_0.4.0                   gtools_3.9.5               </span></span>
+<span><span class="co">#&gt; [33] qs2_0.5.0                   gtools_3.9.5               </span></span>
 <span><span class="co">#&gt; [35] digest_0.6.39               mvtnorm_1.5-0              </span></span>
 <span><span class="co">#&gt; [37] bookdown_0.48               splines_4.6.2              </span></span>
 <span><span class="co">#&gt; [39] fastmap_1.2.0               grid_4.6.2                 </span></span>
-<span><span class="co">#&gt; [41] cli_3.6.6                   SparseArray_1.13.5         </span></span>
-<span><span class="co">#&gt; [43] S4Arrays_1.14.0             survival_3.8-12            </span></span>
+<span><span class="co">#&gt; [41] cli_3.6.6                   SparseArray_1.15.0         </span></span>
+<span><span class="co">#&gt; [43] S4Arrays_1.15.0             survival_3.8-12            </span></span>
 <span><span class="co">#&gt; [45] TH.data_1.1-5               scales_1.4.0               </span></span>
 <span><span class="co">#&gt; [47] backports_1.5.1             plotrix_3.8-14             </span></span>
 <span><span class="co">#&gt; [49] lambda.r_1.2.6              rmarkdown_2.32             </span></span>
-<span><span class="co">#&gt; [51] XVector_0.54.0              otel_0.3.0                 </span></span>
+<span><span class="co">#&gt; [51] XVector_0.55.0              otel_0.3.0                 </span></span>
 <span><span class="co">#&gt; [53] futile.logger_1.4.9         zoo_1.9-1                  </span></span>
 <span><span class="co">#&gt; [55] ragg_1.5.2                  evaluate_1.0.5             </span></span>
-<span><span class="co">#&gt; [57] knitr_1.52                  MultiAssayExperiment_1.40.0</span></span>
+<span><span class="co">#&gt; [57] knitr_1.52                  MultiAssayExperiment_1.41.0</span></span>
 <span><span class="co">#&gt; [59] futile.options_1.0.1        rlang_1.3.0                </span></span>
 <span><span class="co">#&gt; [61] Rcpp_1.1.2                  glue_1.8.1                 </span></span>
 <span><span class="co">#&gt; [63] formatR_1.14                BiocManager_1.30.27        </span></span>

@@ -1,5 +1,32 @@
 # Changelog
 
+## gDRcore 1.13.9 - 2026-12-01
+
+- remove the unused Dockerfile, which wrote a GitHub token into an image
+  layer
+
+## gDRcore 1.13.8 - 2026-11-30
+
+- fix the `Duration` rounding of
+  [`cleanup_metadata()`](https://gdrplatform.github.io/gDRcore/reference/cleanup_metadata.md)
+  and the co-dilution cap of isobologram points
+- fix
+  [`create_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+  rewriting substrings of untreated tags, and SE cell line annotation
+  going to `rowData`
+- fix the pipeline dropping the warnings and log messages of
+  [`create_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+  and
+  [`normalize_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+
+## gDRcore 1.13.7 - 2026-11-26
+
+- fix reprocessing an MAE with custom identifiers, which failed; the
+  reprocessed MAE uses the default identifiers
+- fix
+  [`convert_se_to_raw_data()`](https://gdrplatform.github.io/gDRcore/reference/convert_se_to_raw_data.md)
+  for an SE with custom identifiers and keep the session identifiers
+
 ## gDRcore 1.13.6 - 2026-11-24
 
 - update the fit tests for the `fit_id` and `fit_message` columns of the
@@ -224,7 +251,7 @@
 - add parity tests comparing
   [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html)
   against
-  [`gDRutils::logisticFit()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-defunct.html),
+  [`gDRutils::logisticFit()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.html),
   pinning the branches where the two are known to differ
 
 ## gDRcore 1.11.13 - 2026-08-19

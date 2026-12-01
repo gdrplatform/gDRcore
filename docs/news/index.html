@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,23 @@
       <small>Source: <a href="https://github.com/gdrplatform/gDRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.9" id="gdrcore-1139---2026-12-01">gDRcore 1.13.9 - 2026-12-01<a class="anchor" aria-label="anchor" href="#gdrcore-1139---2026-12-01"></a></h2>
+<ul><li>remove the unused Dockerfile, which wrote a GitHub token into an image layer</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.8" id="gdrcore-1138---2026-11-30">gDRcore 1.13.8 - 2026-11-30<a class="anchor" aria-label="anchor" href="#gdrcore-1138---2026-11-30"></a></h2>
+<ul><li>fix the <code>Duration</code> rounding of <code><a href="../reference/cleanup_metadata.html">cleanup_metadata()</a></code> and the co-dilution cap of isobologram points</li>
+<li>fix <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">create_SE()</a></code> rewriting substrings of untreated tags, and SE cell line annotation going to <code>rowData</code>
+</li>
+<li>fix the pipeline dropping the warnings and log messages of <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">create_SE()</a></code> and <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">normalize_SE()</a></code>
+</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.7" id="gdrcore-1137---2026-11-26">gDRcore 1.13.7 - 2026-11-26<a class="anchor" aria-label="anchor" href="#gdrcore-1137---2026-11-26"></a></h2>
+<ul><li>fix reprocessing an MAE with custom identifiers, which failed; the reprocessed MAE uses the default identifiers</li>
+<li>fix <code><a href="../reference/convert_se_to_raw_data.html">convert_se_to_raw_data()</a></code> for an SE with custom identifiers and keep the session identifiers</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.13.6" id="gdrcore-1136---2026-11-24">gDRcore 1.13.6 - 2026-11-24<a class="anchor" aria-label="anchor" href="#gdrcore-1136---2026-11-24"></a></h2>
 <ul><li>update the fit tests for the <code>fit_id</code> and <code>fit_message</code> columns of the fits in gDRutils 1.13.4</li>
@@ -174,7 +191,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.14" id="gdrcore-11114---2026-09-17">gDRcore 1.11.14 - 2026-09-17<a class="anchor" aria-label="anchor" href="#gdrcore-11114---2026-09-17"></a></h2>
 <ul><li>fix constant fits reporting <code>xc50 = -Inf</code> regardless of the response level, which made inactive compounds read as maximally potent</li>
-<li>add parity tests comparing <code><a href="https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html" class="external-link">fit_drug_response_metrics()</a></code> against <code><a href="https://gdrplatform.github.io/gDRstyle/reference/fit_curves-defunct.html" class="external-link">gDRutils::logisticFit()</a></code>, pinning the branches where the two are known to differ</li>
+<li>add parity tests comparing <code><a href="https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html" class="external-link">fit_drug_response_metrics()</a></code> against <code><a href="https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.html" class="external-link">gDRutils::logisticFit()</a></code>, pinning the branches where the two are known to differ</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.13" id="gdrcore-11113---2026-08-19">gDRcore 1.11.13 - 2026-08-19<a class="anchor" aria-label="anchor" href="#gdrcore-11113---2026-08-19"></a></h2>

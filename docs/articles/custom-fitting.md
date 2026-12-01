@@ -164,7 +164,7 @@ summary_df <- BumpyMatrix::unsplitAsDataFrame(
   row.field = "row", column.field = "column"
 )
 head(summary_df)
-#> DataFrame with 6 rows and 7 columns
+#> DataFrame with 6 rows and 8 columns
 #>                      row                 column    x_mean      x_sd         n
 #>              <character>            <character> <numeric> <numeric> <integer>
 #> 1 G00002_drug_002_moa_.. CL00011_cellline_BA_..  0.491452  0.221336         9
@@ -173,14 +173,14 @@ head(summary_df)
 #> 4 G00003_drug_003_moa_.. CL00011_cellline_BA_..  0.419170  0.256418         9
 #> 5 G00004_drug_004_moa_.. CL00011_cellline_BA_..  0.843222  0.107986         9
 #> 6 G00004_drug_004_moa_.. CL00011_cellline_BA_..  0.803893  0.133827         9
-#>    fit_source normalization_type
-#>   <character>        <character>
-#> 1        demo                 GR
-#> 2        demo                 RV
-#> 3        demo                 GR
-#> 4        demo                 RV
-#> 5        demo                 GR
-#> 6        demo                 RV
+#>    fit_source normalization_type       fit_id
+#>   <character>        <character>  <character>
+#> 1        demo                 GR 00de294b0d0d
+#> 2        demo                 RV 00de294b0d0d
+#> 3        demo                 GR 00de294b0d0d
+#> 4        demo                 RV 00de294b0d0d
+#> 5        demo                 GR 00de294b0d0d
+#> 6        demo                 RV 00de294b0d0d
 ```
 
 One row per (drug × cell line × normalization_type) triplet. The native
@@ -587,7 +587,7 @@ scores_df[, c("row", "column", "normalization_type", "bliss_score", "hsa_score")
 #> 2   0.002358668 0.002358668
 #> 3   0.000674575 0.000674575
 #> 4   0.000298478 0.000298478
-#> 5   0.009101249 0.009101249
+#> 5   0.009101157 0.009101157
 #> ...         ...         ...
 #> 20  0.000151856 0.000151856
 #> 21  0.031880296 0.031880296
@@ -1146,18 +1146,22 @@ prov_se <- apply_fit(
   fit_args = list(pcutoff = 0.1)
 )
 gDRutils::summarize_fit_provenance(prov_se)
-#>          assay fit_source                                            fn
-#>         <char>     <char>                                        <char>
-#> 1:     Metrics        gDR gDRutils::fit_drug_response_metrics (1.11.22)
-#> 2: custom_hill hill_loose  gDRutils::fit_drug_response_metrics (1.12.0)
+#>          assay fit_source       fit_id
+#>         <char>     <char>       <char>
+#> 1:     Metrics        gDR 7207b9e81092
+#> 2: custom_hill hill_loose 619a8233dc7f
+#>                                              fn solver
+#>                                          <char> <char>
+#> 1: gDRutils::fit_drug_response_metrics (1.13.4)    drc
+#> 2: gDRutils::fit_drug_response_metrics (1.13.5)    drc
 #>                                                                                                        fit_args
 #>                                                                                                          <char>
 #> 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1
 #> 2:                                                                                                pcutoff = 0.1
-#>                                                                                                 model
-#>                                                                                                <char>
-#> 1:                                  3-parameter log-logistic (drc::LL.3u), upper asymptote fixed at 1
-#> 2: 3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u with the default solver_drc)
+#>                                                                                                          model
+#>                                                                                                         <char>
+#> 1: 3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)
+#> 2: 3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)
 ```
 
 The `fit_source` column of the assay is the key into the recipes:
@@ -1172,9 +1176,9 @@ recipe$fn[c("name", "package", "version")]
 #> [1] "gDRutils"
 #> 
 #> $version
-#> [1] "1.12.0"
+#> [1] "1.13.5"
 recipe$fn$info$model
-#> [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u with the default solver_drc)"
+#> [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)"
 recipe$fit_args
 #> $pcutoff
 #> [1] 0.1
@@ -1191,14 +1195,14 @@ from someone else:
 
 ``` r
 gDRutils::check_reproducibility(prov_se)
-#>          assay fit_source reproducible n_rows
-#>         <char>     <char>       <lgcl>  <int>
-#> 1:     Metrics        gDR        FALSE    200
-#> 2: custom_hill hill_loose         TRUE    200
-#>                                                                                                                                                                         detail
-#>                                                                                                                                                                         <char>
-#> 1: Column 'ec50': Mean relative difference: 0.0000002838961; gDRutils::fit_drug_response_metrics was recorded with version 1.11.22 but 1.12.0 is installed; results may differ
-#> 2:                                                                                                                                                               results match
+#>          assay fit_source       fit_id reproducible n_rows
+#>         <char>     <char>       <char>       <lgcl>  <int>
+#> 1:     Metrics        gDR 7207b9e81092        FALSE    200
+#> 2: custom_hill hill_loose 619a8233dc7f         TRUE    200
+#>                                                                                                                                                                        detail
+#>                                                                                                                                                                        <char>
+#> 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.5 is installed; results may differ
+#> 2:                                                                                                                                                              results match
 ```
 
 [`set_fit_fn_info()`](https://gdrplatform.github.io/gDRstyle/reference/set_fit_fn_info.html)
@@ -1351,14 +1355,14 @@ sessionInfo()
 #> [8] base     
 #> 
 #> other attached packages:
-#>  [1] data.table_1.18.6.1         BumpyMatrix_1.22.0         
-#>  [3] SummarizedExperiment_1.44.0 Biobase_2.74.0             
-#>  [5] GenomicRanges_1.66.0        Seqinfo_1.4.0              
-#>  [7] IRanges_2.48.0              S4Vectors_0.52.0           
-#>  [9] BiocGenerics_0.60.0         generics_0.1.4             
-#> [11] MatrixGenerics_1.26.0       matrixStats_1.5.0          
-#> [13] gDRutils_1.12.0             gDRtestData_1.11.13        
-#> [15] gDRcore_1.13.6              BiocStyle_2.42.0           
+#>  [1] data.table_1.18.6.1         BumpyMatrix_1.23.0         
+#>  [3] SummarizedExperiment_1.45.0 Biobase_2.75.0             
+#>  [5] GenomicRanges_1.67.0        Seqinfo_1.5.0              
+#>  [7] IRanges_2.49.0              S4Vectors_0.53.0           
+#>  [9] BiocGenerics_0.61.0         generics_0.1.4             
+#> [11] MatrixGenerics_1.27.0       matrixStats_1.5.0          
+#> [13] gDRutils_1.13.5             gDRtestData_1.13.3         
+#> [15] gDRcore_1.13.9              BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] xfun_0.62                   bslib_0.12.0               
@@ -1371,25 +1375,25 @@ sessionInfo()
 #> [15] compiler_4.6.2              textshaping_1.1.0          
 #> [17] codetools_0.2-20            carData_3.0-6              
 #> [19] htmltools_0.5.9             sass_0.5.0                 
-#> [21] yaml_2.3.12                 charport_0.2.0             
+#> [21] yaml_2.3.12                 charport_0.3.0             
 #> [23] Formula_1.2-6               pkgdown_2.2.1              
 #> [25] car_3.1-5                   jquerylib_0.1.4            
-#> [27] MASS_7.3-66                 BiocParallel_1.48.0        
-#> [29] DelayedArray_0.40.0         cachem_1.1.0               
+#> [27] MASS_7.3-66                 BiocParallel_1.49.0        
+#> [29] DelayedArray_0.41.0         cachem_1.1.0               
 #> [31] multcomp_1.4-32             abind_1.4-8                
-#> [33] qs2_0.4.0                   gtools_3.9.5               
+#> [33] qs2_0.5.0                   gtools_3.9.5               
 #> [35] digest_0.6.39               mvtnorm_1.5-0              
 #> [37] bookdown_0.48               splines_4.6.2              
 #> [39] fastmap_1.2.0               grid_4.6.2                 
-#> [41] cli_3.6.6                   SparseArray_1.13.5         
-#> [43] S4Arrays_1.14.0             survival_3.8-12            
+#> [41] cli_3.6.6                   SparseArray_1.15.0         
+#> [43] S4Arrays_1.15.0             survival_3.8-12            
 #> [45] TH.data_1.1-5               scales_1.4.0               
 #> [47] backports_1.5.1             plotrix_3.8-14             
 #> [49] lambda.r_1.2.6              rmarkdown_2.32             
-#> [51] XVector_0.54.0              otel_0.3.0                 
+#> [51] XVector_0.55.0              otel_0.3.0                 
 #> [53] futile.logger_1.4.9         zoo_1.9-1                  
 #> [55] ragg_1.5.2                  evaluate_1.0.5             
-#> [57] knitr_1.52                  MultiAssayExperiment_1.40.0
+#> [57] knitr_1.52                  MultiAssayExperiment_1.41.0
 #> [59] futile.options_1.0.1        rlang_1.3.0                
 #> [61] Rcpp_1.1.2                  glue_1.8.1                 
 #> [63] formatR_1.14                BiocManager_1.30.27        
