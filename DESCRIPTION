@@ -41,6 +41,7 @@ Imports:
     data.table
 Suggests:
     BiocStyle,
+    dr4pl,
     gDRstyle (>= 1.7.1),
     gDRimport (>= 1.11.9),
     gDRtestData (>= 1.11.11),
