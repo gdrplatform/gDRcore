@@ -1,5 +1,10 @@
-## gDRcore 1.13.8 - 2026-11-30
+## gDRcore 1.13.9 - 2026-12-01
 * add fit_prism_curve() and fits with PRISM's algorithm, of PRISM's replicate data or of gDR's Normalized assay
+
+## gDRcore 1.13.8 - 2026-11-30
+* fix the `Duration` rounding of `cleanup_metadata()` and the co-dilution cap of isobologram points
+* fix `create_SE()` rewriting substrings of untreated tags, and SE cell line annotation going to `rowData`
+* fix the pipeline dropping the warnings and log messages of `create_SE()` and `normalize_SE()`
 
 ## gDRcore 1.13.7 - 2026-11-26
 * fix reprocessing an MAE with custom identifiers, which failed; the reprocessed MAE uses the default identifiers
