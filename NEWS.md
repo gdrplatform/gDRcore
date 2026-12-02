@@ -1,3 +1,6 @@
+## gDRcore 1.13.11 - 2026-12-01
+* remove three unused regular expressions that `.onLoad()` computed from the session identifiers and that no function read
+
 ## gDRcore 1.13.10 - 2026-12-01
 * add fit_prism_curve() and fits with PRISM's algorithm, of PRISM's replicate data or of gDR's Normalized assay
 
