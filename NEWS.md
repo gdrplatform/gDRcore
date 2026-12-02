@@ -1,3 +1,6 @@
+## gDRcore 1.13.11 - 2026-12-02
+* add the missing help page of `restore_env_identifiers()` and update the raw data conversion help pages
+
 ## gDRcore 1.13.10 - 2026-12-01
 * add fit_prism_curve() and fits with PRISM's algorithm, of PRISM's replicate data or of gDR's Normalized assay
 
