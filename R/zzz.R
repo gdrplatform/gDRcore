@@ -1,7 +1,4 @@
 
-.drugNameRegex <- NULL
-.untreated_tag_patterns <- NULL
-.untreatedDrugNameRegex <- NULL
 patterns <- NULL
 
 #' onload function
@@ -26,19 +23,6 @@ patterns <- NULL
       default = TRUE
     )
   }
-  # CONS
-  drugs_id <- gDRutils::get_env_identifiers("drug_name")
-  utils::assignInNamespace(".drugNameRegex", sprintf("^%s$|^%s_[[:digit:]]+$", drugs_id, drugs_id), ns = pkgname)
-
-  untreated_tag_patterns <- vapply(
-    gDRutils::get_env_identifiers("untreated_tag"),
-    sprintf,
-    fmt = "^%s$",
-    character(1)
-  )
-  utils::assignInNamespace(".untreated_tag_patterns", untreated_tag_patterns, ns = pkgname)
-  utils::assignInNamespace(".untreatedDrugNameRegex", paste(untreated_tag_patterns, collapse = "|"), ns = pkgname)
-
   # data.table compatible
   utils::assignInNamespace("patterns", data.table:::patterns, ns = pkgname)
   utils::globalVariables(
