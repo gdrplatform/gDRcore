@@ -60,6 +60,7 @@ add_PRISM_metrics <- function(se,
                               metrics_assay = "Metrics",
                               averaged_assay = "Averaged") {
   checkmate::assert_class(se, "SummarizedExperiment")
+  gDRutils::local_SE_identifiers(se)
   checkmate::assert_multi_class(prism_curves, c("data.table", "data.frame"))
   checkmate::assert_character(drug_map, names = "unique", any.missing = FALSE, null.ok = TRUE)
   checkmate::assert_string(normalization_type)
