@@ -147,3 +147,9 @@ test_that("add_PRISM_metrics names Duration when no curve matches a cell", {
   curves$Duration <- NA_real_
   expect_error(add_PRISM_metrics(prism_se(), curves), "the cell line identifiers and Duration")
 })
+
+test_that("add_PRISM_metrics leaves the session identifiers alone", {
+  se <- prism_se()
+  out <- expect_session_unchanged(add_PRISM_metrics(se, prism_curves()))
+  expect_identical(NROW(prism_rows(out)), NROW(prism_curves()))
+})

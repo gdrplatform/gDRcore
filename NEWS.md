@@ -1,3 +1,8 @@
+## gDRcore 1.13.12 - 2026-12-01
+* read an SE with the identifiers it stores, not the session's, in `normalize_SE()`, `apply_combo_scores()`, `compute_growth_rates()`, `get_period_timepoints()`, `fit_SE.timecourse()`, `add_PRISM_metrics()` and `add_PRISM_refit_metrics()`; this needs gDRutils 1.13.12 (`local_SE_identifiers()`)
+* fix `get_period_timepoints()` returning no timepoints for an SE whose duration column is not the session's
+* add tests that these functions leave the session identifiers alone; the pipeline resetting the session to the defaults is recorded as a known leak
+
 ## gDRcore 1.13.10 - 2026-12-01
 * add fit_prism_curve() and fits with PRISM's algorithm, of PRISM's replicate data or of gDR's Normalized assay
 

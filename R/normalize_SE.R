@@ -40,6 +40,7 @@ normalize_SE <- function(se,
 
   # Assertions
   checkmate::assert_class(se, "SummarizedExperiment")
+  gDRutils::local_SE_identifiers(se)
   checkmate::assert_character(data_type)
   checkmate::assert_character(nested_identifiers, null.ok = TRUE)
   checkmate::assert_character(nested_confounders, null.ok = TRUE)
