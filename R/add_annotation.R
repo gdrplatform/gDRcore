@@ -5,7 +5,10 @@
 #' @param data data.table with cell line identifiers to be matched
 #' @param fname string with file name containing the annotation
 #' @param fill string indicating how unknown cell lines should be filled in the DB
-#' @param annotation_package string indicating name of the package containing cell line annotation
+#' @param annotation_package string with the name of the package containing the annotation,
+#'   or \code{NULL} for no package; in that case the identifiers are used as names and the other
+#'   annotations are set to \code{fill}. The default is the option \code{gDRcore.annotation_package}
+#'   if set, otherwise \code{"gDRinternal"} if installed, otherwise \code{NULL}.
 #' @return data.table with cell line annotations
 #' @keywords annotation
 #' @examples
@@ -17,24 +20,13 @@ get_cell_line_annotation <- function(
     data,
     fname = "cell_lines.csv",
     fill = "unknown",
-    annotation_package = if ("gDRinternal" %in% .packages(all.available = TRUE)) {
-      "gDRinternal"
-    } else {
-      "gDRtestData"
-    }
+    annotation_package = get_default_annotation_package()
 ) {
   checkmate::assert_data_table(data)
 
   clid <- gDRutils::get_env_identifiers("cellline")
 
-  # Read the cell line annotation data
-  cell_line_annotation <- if (annotation_package == "gDRinternal") {
-    eval(parse(text = paste0(annotation_package, "::get_cell_line_annotations")))(data[[clid]])
-  } else {
-    data.table::fread(
-      system.file("annotation_data", fname, package = annotation_package), header = TRUE
-    )
-  }
+  cell_line_annotation <- read_annotation(annotation_package, "cell_line", fname, data[[clid]])
 
   if (is.numeric(cell_line_annotation[[clid]])) {
     cell_line_annotation[, (clid) := as.character(get(clid))]
@@ -149,7 +141,10 @@ annotate_dt_with_cell_line <- function(
 #' @param data data.table with drug identifiers to be matched
 #' @param fname string with file name containing the annotation
 #' @param fill string indicating how unknown drugs should be filled in the DB
-#' @param annotation_package string indicating name of the package containing drug annotation
+#' @param annotation_package string with the name of the package containing the annotation,
+#'   or \code{NULL} for no package; in that case the identifiers are used as names and the other
+#'   annotations are set to \code{fill}. The default is the option \code{gDRcore.annotation_package}
+#'   if set, otherwise \code{"gDRinternal"} if installed, otherwise \code{NULL}.
 #' @return data.table with drug annotations
 #' @keywords annotation
 #' @examples
@@ -161,25 +156,14 @@ get_drug_annotation <- function(
     data,
     fname = "drugs.csv",
     fill = "unknown",
-    annotation_package = if ("gDRinternal" %in% .packages(all.available = TRUE)) {
-      "gDRinternal"
-    } else {
-      "gDRtestData"
-    }
+    annotation_package = get_default_annotation_package()
 ) {
   checkmate::assert_data_table(data)
 
   drug <- unlist(gDRutils::get_env_identifiers(c("drug", "drug2", "drug3"), simplify = FALSE))
   drug_ann_cols <- unlist(gDRutils::get_env_identifiers(c("drug", "drug_name", "drug_moa"), simplify = FALSE))
 
-  # Read the drug annotation data
-  drug_annotation <- if (annotation_package == "gDRinternal") {
-    eval(parse(text = paste0(annotation_package, "::get_drug_annotations")))()
-  } else {
-    data.table::fread(
-      system.file("annotation_data", fname, package = annotation_package), header = TRUE
-    )
-  }
+  drug_annotation <- read_annotation(annotation_package, "drug", fname)
 
   if (is.numeric(drug_annotation[[drug_ann_cols[["drug"]]]])) {
     drug_annotation[, (drug_ann_cols[["drug"]]) := as.character(get(drug_ann_cols[["drug"]]))]
@@ -560,4 +544,89 @@ assert_drug_annotation <- function(drug_annotation) {
   required_drug_cols <- unlist(gDRutils::get_env_identifiers(
     c("drug", "drug_name", "drug_moa"), simplify = FALSE), use.names = FALSE)
   checkmate::assert_names(names(drug_annotation), must.include = required_drug_cols)
+}
+
+#' Default annotation package
+#'
+#' Returns the option \code{gDRcore.annotation_package} if set, otherwise \code{"gDRinternal"}
+#' if installed, otherwise \code{NULL}, which means no annotation package.
+#'
+#' @return string with the package name or \code{NULL}
+#' @keywords internal
+get_default_annotation_package <- function() {
+  annotation_package <- getOption("gDRcore.annotation_package")
+  if (is.null(annotation_package) && requireNamespace("gDRinternal", quietly = TRUE)) {
+    annotation_package <- "gDRinternal"
+  }
+  annotation_package
+}
+
+#' Read the annotation
+#'
+#' Reads the cell line or drug annotation from an annotation package. gDRinternal provides
+#' the functions \code{get_cell_line_annotations()} and \code{get_drug_annotations()}; any other
+#' package provides the file \code{fname} in its \code{annotation_data} directory. Without a
+#' package, returns an empty table with the annotation columns, which the callers fill from the
+#' identifiers in the data.
+#'
+#' @param annotation_package string with the package name, or \code{NULL} for no package
+#' @param type string, \code{"cell_line"} or \code{"drug"}
+#' @param fname string with the name of the annotation file
+#' @param ids character vector of cell line identifiers, passed to gDRinternal
+#' @return data.table with the annotation
+#' @keywords internal
+read_annotation <- function(annotation_package, type, fname, ids = NULL) {
+  checkmate::assert_string(annotation_package, null.ok = TRUE)
+  checkmate::assert_choice(type, c("cell_line", "drug"))
+  checkmate::assert_string(fname)
+
+  if (is.null(annotation_package)) {
+    futile.logger::flog.info(
+      "No annotation package: %s identifiers are used as names, the other annotations are filled in",
+      gsub("_", " ", type)
+    )
+    return(empty_annotation(type))
+  }
+  if (!requireNamespace(annotation_package, quietly = TRUE)) {
+    stop(sprintf("the annotation package '%s' is not installed", annotation_package))
+  }
+
+  if (annotation_package == "gDRinternal") {
+    if (type == "cell_line") {
+      getExportedValue(annotation_package, "get_cell_line_annotations")(ids)
+    } else {
+      getExportedValue(annotation_package, "get_drug_annotations")()
+    }
+  } else {
+    path <- system.file("annotation_data", fname, package = annotation_package)
+    if (!nzchar(path)) {
+      stop(sprintf("the annotation package '%s' has no file 'annotation_data/%s'", annotation_package, fname))
+    }
+    data.table::fread(path, header = TRUE)
+  }
+}
+
+#' Empty annotation table
+#'
+#' @param type string, \code{"cell_line"} or \code{"drug"}
+#' @return data.table with no rows and the annotation columns, in the order used by
+#'   \code{get_cell_line_annotation()} and \code{get_drug_annotation()}
+#' @keywords internal
+empty_annotation <- function(type) {
+  checkmate::assert_choice(type, c("cell_line", "drug"))
+  ids <- if (type == "cell_line") {
+    c("cellline", "cellline_name", "cellline_tissue", "cellline_ref_div_time",
+      "cellline_parental_identifier", "cellline_subtype")
+  } else {
+    c("drug", "drug_name", "drug_moa")
+  }
+  cols <- unlist(gDRutils::get_env_identifiers(ids, simplify = FALSE), use.names = FALSE)
+  annotation <- rep(list(character(0)), length(cols))
+  names(annotation) <- cols
+  annotation <- data.table::as.data.table(annotation)
+  if (type == "cell_line") {
+    ref_div_time <- gDRutils::get_env_identifiers("cellline_ref_div_time")
+    annotation[, (ref_div_time) := numeric(0)]
+  }
+  annotation
 }

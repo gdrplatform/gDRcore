@@ -14,10 +14,10 @@ cleanup_metadata(
 \item{df_metadata}{a data.table with metadata}
 
 \item{cell_line_annotation}{optional data.table with cell line annotations;
-if NULL (default), annotations are looked up from gDRinternal or gDRtestData}
+if NULL (default), they are read with \code{get_cell_line_annotation()}}
 
 \item{drug_annotation}{optional data.table with drug annotations;
-if NULL (default), annotations are looked up from gDRinternal or gDRtestData}
+if NULL (default), they are read with \code{get_drug_annotation()}}
 }
 \value{
 a data.table with cleaned metadata
