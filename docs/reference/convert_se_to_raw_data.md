@@ -1,6 +1,8 @@
 # Transform se into raw_data
 
-Transform se into raw_data
+The SE is first standardized, so the raw data uses the default
+identifiers also when the SE was built with custom ones. The session
+identifiers are the same after the call as before.
 
 ## Usage
 

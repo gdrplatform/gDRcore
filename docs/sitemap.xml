@@ -98,6 +98,7 @@
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/reexports.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/refit_PRISM_curves.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/replace_conc_with_standardized_conc.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRcore/reference/restore_env_identifiers.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/save_intermediate_data.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/split_raw_data.html</loc></url>

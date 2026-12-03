@@ -44,5 +44,5 @@ data.table with cell line annotations
 ``` r
 data <- data.table::data.table(clid = c("CL1", "CL2", "CL3"))
 cell_line_annotation <- get_cell_line_annotation(data)
-#> INFO [2026-12-03 01:11:10] No annotation package: cell line identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-03 09:16:13] No annotation package: cell line identifiers are used as names, the other annotations are filled in
 ```

@@ -1,6 +1,8 @@
 # Transform mae into raw data
 
-Transform mae into raw data
+The raw data uses the default identifiers, also for experiments built
+with custom ones. The session identifiers are the same after the call as
+before.
 
 ## Usage
 

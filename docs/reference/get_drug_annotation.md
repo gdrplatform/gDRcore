@@ -44,5 +44,5 @@ data.table with drug annotations
 ``` r
 data <- data.table::data.table(Gnumber = c("drug1", "drug2", "drug3"))
 drug_annotation <- get_drug_annotation(data)
-#> INFO [2026-12-03 01:11:11] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-03 09:16:14] No annotation package: drug identifiers are used as names, the other annotations are filled in
 ```

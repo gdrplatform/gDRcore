@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@
 <span class="r-in"><span><span class="va">cell_line_annotation</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_cell_line_annotation.html">get_cell_line_annotation</a></span><span class="op">(</span><span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/as.data.table.html" class="external-link">as.data.table</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>   <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>     <span class="fu">MultiAssayExperiment</span><span class="fu">::</span><span class="fu"><a href="https://github.com/waldronlab/MultiAssayExperiment/reference/MultiAssayExperiment-methods.html" class="external-link">experiments</a></span><span class="op">(</span><span class="va">mae</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-03 01:10:59] No annotation package: cell line identifiers are used as names, the other annotations are filled in</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-03 09:16:02] No annotation package: cell line identifiers are used as names, the other annotations are filled in</span>
 <span class="r-in"><span><span class="va">annotated_mae</span> <span class="op">&lt;-</span> <span class="fu">annotate_mae_with_cell_line</span><span class="op">(</span><span class="va">mae</span>, <span class="va">cell_line_annotation</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>

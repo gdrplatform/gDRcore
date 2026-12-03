@@ -37,6 +37,6 @@ mae <- MultiAssayExperiment::MultiAssayExperiment(
 drug_annotation <- get_drug_annotation(data.table::as.data.table(
    SummarizedExperiment::rowData(
      MultiAssayExperiment::experiments(mae)[[1]])))
-#> INFO [2026-12-03 01:11:00] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-03 09:16:03] No annotation package: drug identifiers are used as names, the other annotations are filled in
 annotated_mae <- annotate_mae_with_drug(mae, drug_annotation)
 ```

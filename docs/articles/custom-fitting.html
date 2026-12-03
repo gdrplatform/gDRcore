@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1353,10 +1353,10 @@ function in a closure, so they appear in the recipe:</p>
 <span><span class="co">#&gt;         &lt;char&gt;     &lt;char&gt;       &lt;char&gt;</span></span>
 <span><span class="co">#&gt; 1:     Metrics        gDR 7207b9e81092</span></span>
 <span><span class="co">#&gt; 2: custom_hill hill_loose 619a8233dc7f</span></span>
-<span><span class="co">#&gt;                                              fn solver</span></span>
-<span><span class="co">#&gt;                                          &lt;char&gt; &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: gDRutils::fit_drug_response_metrics (1.13.4)    drc</span></span>
-<span><span class="co">#&gt; 2: gDRutils::fit_drug_response_metrics (1.13.9)    drc</span></span>
+<span><span class="co">#&gt;                                               fn solver</span></span>
+<span><span class="co">#&gt;                                           &lt;char&gt; &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:  gDRutils::fit_drug_response_metrics (1.13.4)    drc</span></span>
+<span><span class="co">#&gt; 2: gDRutils::fit_drug_response_metrics (1.13.11)    drc</span></span>
 <span><span class="co">#&gt;                                                                                                        fit_args</span></span>
 <span><span class="co">#&gt;                                                                                                          &lt;char&gt;</span></span>
 <span><span class="co">#&gt; 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1</span></span>
@@ -1377,7 +1377,7 @@ recipes:</p>
 <span><span class="co">#&gt; [1] "gDRutils"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $version</span></span>
-<span><span class="co">#&gt; [1] "1.13.9"</span></span>
+<span><span class="co">#&gt; [1] "1.13.11"</span></span>
 <span><span class="va">recipe</span><span class="op">$</span><span class="va">fn</span><span class="op">$</span><span class="va">info</span><span class="op">$</span><span class="va">model</span></span>
 <span><span class="co">#&gt; [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)"</span></span>
 <span><span class="va">recipe</span><span class="op">$</span><span class="va">fit_args</span></span>
@@ -1396,10 +1396,10 @@ else:</p>
 <span><span class="co">#&gt;         &lt;char&gt;     &lt;char&gt;       &lt;char&gt;       &lt;lgcl&gt;  &lt;int&gt;</span></span>
 <span><span class="co">#&gt; 1:     Metrics        gDR 7207b9e81092        FALSE    200</span></span>
 <span><span class="co">#&gt; 2: custom_hill hill_loose 619a8233dc7f         TRUE    200</span></span>
-<span><span class="co">#&gt;                                                                                                                                                                        detail</span></span>
-<span><span class="co">#&gt;                                                                                                                                                                        &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.9 is installed; results may differ</span></span>
-<span><span class="co">#&gt; 2:                                                                                                                                                              results match</span></span></code></pre></div>
+<span><span class="co">#&gt;                                                                                                                                                                         detail</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                         &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.11 is installed; results may differ</span></span>
+<span><span class="co">#&gt; 2:                                                                                                                                                               results match</span></span></code></pre></div>
 <p><code><a href="https://gdrplatform.github.io/gDRstyle/reference/set_fit_fn_info.html" class="external-link">set_fit_fn_info()</a></code> attaches a short description of what a
 fit function computes, which is copied into its recipe:</p>
 <div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
@@ -1723,11 +1723,11 @@ when embedding score computation inside a larger custom
 <span><span class="co">#&gt;  [1] data.table_1.18.6.1         BumpyMatrix_1.23.0         </span></span>
 <span><span class="co">#&gt;  [3] SummarizedExperiment_1.45.0 Biobase_2.75.0             </span></span>
 <span><span class="co">#&gt;  [5] GenomicRanges_1.67.0        Seqinfo_1.5.0              </span></span>
-<span><span class="co">#&gt;  [7] IRanges_2.49.0              S4Vectors_0.53.0           </span></span>
-<span><span class="co">#&gt;  [9] BiocGenerics_0.61.0         generics_0.1.4             </span></span>
+<span><span class="co">#&gt;  [7] IRanges_2.49.0              S4Vectors_0.53.1           </span></span>
+<span><span class="co">#&gt;  [9] BiocGenerics_0.61.1         generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [11] MatrixGenerics_1.27.0       matrixStats_1.5.0          </span></span>
-<span><span class="co">#&gt; [13] gDRutils_1.13.9             gDRtestData_1.13.3         </span></span>
-<span><span class="co">#&gt; [15] gDRcore_1.13.11             BiocStyle_2.43.0           </span></span>
+<span><span class="co">#&gt; [13] gDRutils_1.13.11            gDRtestData_1.13.3         </span></span>
+<span><span class="co">#&gt; [15] gDRcore_1.13.12             BiocStyle_2.43.0           </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] xfun_0.63                   bslib_0.12.0               </span></span>
