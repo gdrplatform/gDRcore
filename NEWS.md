@@ -1,3 +1,6 @@
+## gDRcore 1.13.12 - 2026-12-03
+* fix `convert_mae_to_raw_data()` for an MAE with a single experiment or with co-dilution and single-agent data
+
 ## gDRcore 1.13.11 - 2026-12-02
 * use the identifiers as names when gDRinternal is absent, instead of falling back to gDRtestData
 
