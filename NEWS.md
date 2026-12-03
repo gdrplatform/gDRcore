@@ -1,3 +1,6 @@
+## gDRcore 1.13.12 - 2026-12-03
+* add the missing help page of `restore_env_identifiers()` and update the raw data conversion help pages
+
 ## gDRcore 1.13.11 - 2026-12-02
 * use the identifiers as names when gDRinternal is absent, instead of falling back to gDRtestData
 
