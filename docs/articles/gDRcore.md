@@ -158,13 +158,13 @@ mae[["single-agent"]]
 #> metadata(6): identifiers experiment_metadata ... fit_parameters
 #>   .internal
 #> assays(5): RawTreated Controls Normalized Averaged Metrics
-#> rownames(3): G00002_drug_002_moa_A_168 G00004_drug_004_moa_A_168
-#>   G00011_drug_011_moa_B_168
+#> rownames(3): G00002_G00002_unknown_168 G00004_G00004_unknown_168
+#>   G00011_G00011_unknown_168
 #> rowData names(4): Gnumber DrugName drug_moa Duration
-#> colnames(6): CL00011_cellline_BA_breast_cellline_BA_unknown_26
-#>   CL00012_cellline_CA_breast_cellline_CA_unknown_30 ...
-#>   CL00015_cellline_FA_breast_cellline_FA_unknown_42
-#>   CL00018_cellline_IB_breast_cellline_IB_unknown_54
+#> colnames(6): CL00011_CL00011_unknown_unknown_unknown_NA
+#>   CL00012_CL00012_unknown_unknown_unknown_NA ...
+#>   CL00015_CL00015_unknown_unknown_unknown_NA
+#>   CL00018_CL00018_unknown_unknown_unknown_NA
 #> colData names(6): clid CellLineName ... subtype ReferenceDivisionTime
 ```
 
@@ -306,13 +306,13 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] gDRcore_1.13.10    gDRtestData_1.13.3 BiocStyle_2.43.0  
+#> [1] gDRcore_1.13.11    gDRtestData_1.13.3 BiocStyle_2.43.0  
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] farver_2.1.2                fastmap_1.2.0              
 #>  [3] BumpyMatrix_1.23.0          TH.data_1.1-5              
 #>  [5] digest_0.6.39               lifecycle_1.0.5            
-#>  [7] gDRutils_1.13.5             survival_3.8-12            
+#>  [7] gDRutils_1.13.9             survival_3.8-12            
 #>  [9] magrittr_2.0.5              compiler_4.6.2             
 #> [11] rlang_1.3.0                 sass_0.5.0                 
 #> [13] drc_4.0-0                   tools_4.6.2                
@@ -331,7 +331,7 @@ sessionInfo()
 #> [39] ragg_1.5.2                  generics_0.1.4             
 #> [41] otel_0.3.0                  readxl_1.6.0               
 #> [43] cachem_1.1.0                stringr_1.6.0              
-#> [45] splines_4.6.2               gDRimport_1.13.1           
+#> [45] splines_4.6.2               gDRimport_1.13.3           
 #> [47] assertthat_0.2.1            parallel_4.6.2             
 #> [49] formatR_1.14                BiocManager_1.30.27        
 #> [51] cellranger_1.1.0            XVector_0.55.0             

@@ -31,12 +31,14 @@ merge_data(
 - cell_line_annotation:
 
   optional data.table with cell line annotations; if NULL (default),
-  annotations are looked up from gDRinternal or gDRtestData
+  they are read with
+  [`get_cell_line_annotation()`](https://gdrplatform.github.io/gDRcore/reference/get_cell_line_annotation.md)
 
 - drug_annotation:
 
-  optional data.table with drug annotations; if NULL (default),
-  annotations are looked up from gDRinternal or gDRtestData
+  optional data.table with drug annotations; if NULL (default), they are
+  read with
+  [`get_drug_annotation()`](https://gdrplatform.github.io/gDRcore/reference/get_drug_annotation.md)
 
 ## Value
 
@@ -51,13 +53,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-01 18:39:41] Manifest loaded successfully
-#> INFO [2026-12-01 18:39:41] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-01 18:39:41] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-01 18:39:41] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-01 18:39:41] Loading Template_Untreated.xlsx
-#> INFO [2026-12-01 18:39:41] Templates loaded successfully!
-#> INFO [2026-12-01 18:39:41] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-03 01:11:13] Manifest loaded successfully
+#> INFO [2026-12-03 01:11:13] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-03 01:11:13] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-03 01:11:13] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-03 01:11:13] Loading Template_Untreated.xlsx
+#> INFO [2026-12-03 01:11:13] Templates loaded successfully!
+#> INFO [2026-12-03 01:11:13] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -84,14 +86,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-01 18:39:41] Plate 201904190a read; 384 wells
-#> INFO [2026-12-01 18:39:41] Plate 201904190b read; 384 wells
-#> INFO [2026-12-01 18:39:41] Plate 201904190c read; 384 wells
-#> INFO [2026-12-01 18:39:41] Plate 201904190d read; 384 wells
-#> INFO [2026-12-01 18:39:41] Plate 201904190e read; 384 wells
-#> INFO [2026-12-01 18:39:41] Plate 201904190f read; 384 wells
-#> INFO [2026-12-01 18:39:41] File done
-#> INFO [2026-12-01 18:39:41] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-03 01:11:14] Plate 201904190a read; 384 wells
+#> INFO [2026-12-03 01:11:14] Plate 201904190b read; 384 wells
+#> INFO [2026-12-03 01:11:14] Plate 201904190c read; 384 wells
+#> INFO [2026-12-03 01:11:14] Plate 201904190d read; 384 wells
+#> INFO [2026-12-03 01:11:14] Plate 201904190e read; 384 wells
+#> INFO [2026-12-03 01:11:14] Plate 201904190f read; 384 wells
+#> INFO [2026-12-03 01:11:14] File done
+#> INFO [2026-12-03 01:11:14] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -118,48 +120,50 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-01 18:39:41] Plate 201904197a read; 384 wells
-#> INFO [2026-12-01 18:39:41] Plate 201904197b read; 384 wells
-#> INFO [2026-12-01 18:39:41] Plate 201904197c read; 384 wells
-#> INFO [2026-12-01 18:39:41] Plate 201904197d read; 384 wells
-#> INFO [2026-12-01 18:39:41] Plate 201904197e read; 384 wells
-#> INFO [2026-12-01 18:39:41] Plate 201904197f read; 384 wells
-#> INFO [2026-12-01 18:39:41] File done
+#> INFO [2026-12-03 01:11:14] Plate 201904197a read; 384 wells
+#> INFO [2026-12-03 01:11:14] Plate 201904197b read; 384 wells
+#> INFO [2026-12-03 01:11:14] Plate 201904197c read; 384 wells
+#> INFO [2026-12-03 01:11:14] Plate 201904197d read; 384 wells
+#> INFO [2026-12-03 01:11:14] Plate 201904197e read; 384 wells
+#> INFO [2026-12-03 01:11:14] Plate 201904197f read; 384 wells
+#> INFO [2026-12-03 01:11:14] File done
 merge_data(
   l_tbl$manifest,
   l_tbl$treatments,
   l_tbl$data
 )
-#> INFO [2026-12-01 18:39:41] Merging data
-#> INFO [2026-12-01 18:39:41] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-01 18:39:41] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-03 01:11:14] Merging data
+#> INFO [2026-12-03 01:11:14] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-03 01:11:14] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
-#>       CellLineName Tissue Duration DrugName Concentration DrugName_2
-#>             <char> <char>    <num>   <char>         <num>     <char>
-#>    1:  cellline_BA breast        0  vehicle             0    vehicle
-#>    2:  cellline_BA breast        0  vehicle             0    vehicle
-#>    3:  cellline_BA breast        0  vehicle             0    vehicle
-#>    4:  cellline_BA breast        0  vehicle             0    vehicle
-#>    5:  cellline_BA breast        0  vehicle             0    vehicle
-#>   ---                                                               
-#> 3836:  cellline_IB breast      168  vehicle             0    vehicle
-#> 3837:  cellline_IB breast      168  vehicle             0    vehicle
-#> 3838:  cellline_IB breast      168  vehicle             0    vehicle
-#> 3839:  cellline_IB breast      168  vehicle             0    vehicle
-#> 3840:  cellline_IB breast      168  vehicle             0    vehicle
+#> INFO [2026-12-03 01:11:14] No annotation package: cell line identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-03 01:11:14] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#>       CellLineName  Tissue Duration DrugName Concentration DrugName_2
+#>             <char>  <char>    <num>   <char>         <num>     <char>
+#>    1:      CL00011 unknown        0  vehicle             0    vehicle
+#>    2:      CL00011 unknown        0  vehicle             0    vehicle
+#>    3:      CL00011 unknown        0  vehicle             0    vehicle
+#>    4:      CL00011 unknown        0  vehicle             0    vehicle
+#>    5:      CL00011 unknown        0  vehicle             0    vehicle
+#>   ---                                                                
+#> 3836:      CL00018 unknown      168  vehicle             0    vehicle
+#> 3837:      CL00018 unknown      168  vehicle             0    vehicle
+#> 3838:      CL00018 unknown      168  vehicle             0    vehicle
+#> 3839:      CL00018 unknown      168  vehicle             0    vehicle
+#> 3840:      CL00018 unknown      168  vehicle             0    vehicle
 #>       Concentration_2 drug_moa drug_moa_2 parental_identifier subtype
 #>                 <num>   <char>     <char>              <char>  <char>
-#>    1:               0  vehicle    vehicle         cellline_BA unknown
-#>    2:               0  vehicle    vehicle         cellline_BA unknown
-#>    3:               0  vehicle    vehicle         cellline_BA unknown
-#>    4:               0  vehicle    vehicle         cellline_BA unknown
-#>    5:               0  vehicle    vehicle         cellline_BA unknown
+#>    1:               0  vehicle    vehicle             unknown unknown
+#>    2:               0  vehicle    vehicle             unknown unknown
+#>    3:               0  vehicle    vehicle             unknown unknown
+#>    4:               0  vehicle    vehicle             unknown unknown
+#>    5:               0  vehicle    vehicle             unknown unknown
 #>   ---                                                                
-#> 3836:               0  vehicle    vehicle         cellline_IB unknown
-#> 3837:               0  vehicle    vehicle         cellline_IB unknown
-#> 3838:               0  vehicle    vehicle         cellline_IB unknown
-#> 3839:               0  vehicle    vehicle         cellline_IB unknown
-#> 3840:               0  vehicle    vehicle         cellline_IB unknown
+#> 3836:               0  vehicle    vehicle             unknown unknown
+#> 3837:               0  vehicle    vehicle             unknown unknown
+#> 3838:               0  vehicle    vehicle             unknown unknown
+#> 3839:               0  vehicle    vehicle             unknown unknown
+#> 3840:               0  vehicle    vehicle             unknown unknown
 #>          Barcode                  Template ReadoutValue BackgroundValue
 #>           <char>                    <char>        <num>           <num>
 #>    1: 201904190a   Template_Untreated.xlsx        91452             570
@@ -175,15 +179,15 @@ merge_data(
 #> 3840: 201904197f Template_7daytreated.xlsx       854686             395
 #>       ReferenceDivisionTime    clid Gnumber Gnumber_2 WellRow WellColumn
 #>                       <num>  <char>  <char>    <char>  <char>     <char>
-#>    1:                    26 CL00011 vehicle   vehicle       A          3
-#>    2:                    26 CL00011 vehicle   vehicle       B          3
-#>    3:                    26 CL00011 vehicle   vehicle       C          3
-#>    4:                    26 CL00011 vehicle   vehicle       D          3
-#>    5:                    26 CL00011 vehicle   vehicle       E          3
+#>    1:                    NA CL00011 vehicle   vehicle       A          3
+#>    2:                    NA CL00011 vehicle   vehicle       B          3
+#>    3:                    NA CL00011 vehicle   vehicle       C          3
+#>    4:                    NA CL00011 vehicle   vehicle       D          3
+#>    5:                    NA CL00011 vehicle   vehicle       E          3
 #>   ---                                                                   
-#> 3836:                    54 CL00018 vehicle   vehicle       D         22
-#> 3837:                    54 CL00018 vehicle   vehicle       I         22
-#> 3838:                    54 CL00018 vehicle   vehicle       J         22
-#> 3839:                    54 CL00018 vehicle   vehicle       K         22
-#> 3840:                    54 CL00018 vehicle   vehicle       L         22
+#> 3836:                    NA CL00018 vehicle   vehicle       D         22
+#> 3837:                    NA CL00018 vehicle   vehicle       I         22
+#> 3838:                    NA CL00018 vehicle   vehicle       J         22
+#> 3839:                    NA CL00018 vehicle   vehicle       K         22
+#> 3840:                    NA CL00018 vehicle   vehicle       L         22
 ```

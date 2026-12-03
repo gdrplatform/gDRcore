@@ -37,13 +37,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-01 18:40:31] Manifest loaded successfully
-#> INFO [2026-12-01 18:40:31] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-01 18:40:31] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-01 18:40:31] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-01 18:40:31] Loading Template_Untreated.xlsx
-#> INFO [2026-12-01 18:40:31] Templates loaded successfully!
-#> INFO [2026-12-01 18:40:31] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-03 01:11:51] Manifest loaded successfully
+#> INFO [2026-12-03 01:11:51] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-03 01:11:51] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-03 01:11:51] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-03 01:11:51] Loading Template_Untreated.xlsx
+#> INFO [2026-12-03 01:11:51] Templates loaded successfully!
+#> INFO [2026-12-03 01:11:51] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -70,14 +70,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-01 18:40:31] Plate 201904190a read; 384 wells
-#> INFO [2026-12-01 18:40:31] Plate 201904190b read; 384 wells
-#> INFO [2026-12-01 18:40:31] Plate 201904190c read; 384 wells
-#> INFO [2026-12-01 18:40:31] Plate 201904190d read; 384 wells
-#> INFO [2026-12-01 18:40:31] Plate 201904190e read; 384 wells
-#> INFO [2026-12-01 18:40:31] Plate 201904190f read; 384 wells
-#> INFO [2026-12-01 18:40:31] File done
-#> INFO [2026-12-01 18:40:31] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-03 01:11:52] Plate 201904190a read; 384 wells
+#> INFO [2026-12-03 01:11:52] Plate 201904190b read; 384 wells
+#> INFO [2026-12-03 01:11:52] Plate 201904190c read; 384 wells
+#> INFO [2026-12-03 01:11:52] Plate 201904190d read; 384 wells
+#> INFO [2026-12-03 01:11:52] Plate 201904190e read; 384 wells
+#> INFO [2026-12-03 01:11:52] Plate 201904190f read; 384 wells
+#> INFO [2026-12-03 01:11:52] File done
+#> INFO [2026-12-03 01:11:52] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -104,54 +104,56 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-01 18:40:31] Plate 201904197a read; 384 wells
-#> INFO [2026-12-01 18:40:31] Plate 201904197b read; 384 wells
-#> INFO [2026-12-01 18:40:31] Plate 201904197c read; 384 wells
-#> INFO [2026-12-01 18:40:31] Plate 201904197d read; 384 wells
-#> INFO [2026-12-01 18:40:31] Plate 201904197e read; 384 wells
-#> INFO [2026-12-01 18:40:31] Plate 201904197f read; 384 wells
-#> INFO [2026-12-01 18:40:31] File done
+#> INFO [2026-12-03 01:11:52] Plate 201904197a read; 384 wells
+#> INFO [2026-12-03 01:11:52] Plate 201904197b read; 384 wells
+#> INFO [2026-12-03 01:11:52] Plate 201904197c read; 384 wells
+#> INFO [2026-12-03 01:11:52] Plate 201904197d read; 384 wells
+#> INFO [2026-12-03 01:11:52] Plate 201904197e read; 384 wells
+#> INFO [2026-12-03 01:11:52] Plate 201904197f read; 384 wells
+#> INFO [2026-12-03 01:11:52] File done
 df_ <- merge_data(
   l_tbl$manifest,
   l_tbl$treatments,
   l_tbl$data
 )
-#> INFO [2026-12-01 18:40:31] Merging data
-#> INFO [2026-12-01 18:40:31] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-01 18:40:31] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-03 01:11:52] Merging data
+#> INFO [2026-12-03 01:11:52] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-03 01:11:52] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
+#> INFO [2026-12-03 01:11:52] No annotation package: cell line identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-03 01:11:52] No annotation package: drug identifiers are used as names, the other annotations are filled in
 nested_confounders = intersect(
   names(df_),
   gDRutils::get_env_identifiers("barcode")
 )
 prepare_input(df_, nested_confounders, NULL)
 #> $df_
-#>       CellLineName Tissue Duration DrugName Concentration DrugName_2
-#>             <char> <char>    <num>   <char>         <num>     <char>
-#>    1:  cellline_BA breast        0  vehicle             0    vehicle
-#>    2:  cellline_BA breast        0  vehicle             0    vehicle
-#>    3:  cellline_BA breast        0  vehicle             0    vehicle
-#>    4:  cellline_BA breast        0  vehicle             0    vehicle
-#>    5:  cellline_BA breast        0  vehicle             0    vehicle
-#>   ---                                                               
-#> 3836:  cellline_IB breast      168  vehicle             0    vehicle
-#> 3837:  cellline_IB breast      168  vehicle             0    vehicle
-#> 3838:  cellline_IB breast      168  vehicle             0    vehicle
-#> 3839:  cellline_IB breast      168  vehicle             0    vehicle
-#> 3840:  cellline_IB breast      168  vehicle             0    vehicle
+#>       CellLineName  Tissue Duration DrugName Concentration DrugName_2
+#>             <char>  <char>    <num>   <char>         <num>     <char>
+#>    1:      CL00011 unknown        0  vehicle             0    vehicle
+#>    2:      CL00011 unknown        0  vehicle             0    vehicle
+#>    3:      CL00011 unknown        0  vehicle             0    vehicle
+#>    4:      CL00011 unknown        0  vehicle             0    vehicle
+#>    5:      CL00011 unknown        0  vehicle             0    vehicle
+#>   ---                                                                
+#> 3836:      CL00018 unknown      168  vehicle             0    vehicle
+#> 3837:      CL00018 unknown      168  vehicle             0    vehicle
+#> 3838:      CL00018 unknown      168  vehicle             0    vehicle
+#> 3839:      CL00018 unknown      168  vehicle             0    vehicle
+#> 3840:      CL00018 unknown      168  vehicle             0    vehicle
 #>       Concentration_2 drug_moa drug_moa_2 parental_identifier subtype
 #>                 <num>   <char>     <char>              <char>  <char>
-#>    1:               0  vehicle    vehicle         cellline_BA unknown
-#>    2:               0  vehicle    vehicle         cellline_BA unknown
-#>    3:               0  vehicle    vehicle         cellline_BA unknown
-#>    4:               0  vehicle    vehicle         cellline_BA unknown
-#>    5:               0  vehicle    vehicle         cellline_BA unknown
+#>    1:               0  vehicle    vehicle             unknown unknown
+#>    2:               0  vehicle    vehicle             unknown unknown
+#>    3:               0  vehicle    vehicle             unknown unknown
+#>    4:               0  vehicle    vehicle             unknown unknown
+#>    5:               0  vehicle    vehicle             unknown unknown
 #>   ---                                                                
-#> 3836:               0  vehicle    vehicle         cellline_IB unknown
-#> 3837:               0  vehicle    vehicle         cellline_IB unknown
-#> 3838:               0  vehicle    vehicle         cellline_IB unknown
-#> 3839:               0  vehicle    vehicle         cellline_IB unknown
-#> 3840:               0  vehicle    vehicle         cellline_IB unknown
+#> 3836:               0  vehicle    vehicle             unknown unknown
+#> 3837:               0  vehicle    vehicle             unknown unknown
+#> 3838:               0  vehicle    vehicle             unknown unknown
+#> 3839:               0  vehicle    vehicle             unknown unknown
+#> 3840:               0  vehicle    vehicle             unknown unknown
 #>          Barcode                  Template ReadoutValue BackgroundValue
 #>           <char>                    <char>        <num>           <num>
 #>    1: 201904190a   Template_Untreated.xlsx        91452             570
@@ -167,17 +169,17 @@ prepare_input(df_, nested_confounders, NULL)
 #> 3840: 201904197f Template_7daytreated.xlsx       854686             395
 #>       ReferenceDivisionTime    clid Gnumber Gnumber_2 WellRow WellColumn
 #>                       <num>  <char>  <char>    <char>  <char>     <char>
-#>    1:                    26 CL00011 vehicle   vehicle       A          3
-#>    2:                    26 CL00011 vehicle   vehicle       B          3
-#>    3:                    26 CL00011 vehicle   vehicle       C          3
-#>    4:                    26 CL00011 vehicle   vehicle       D          3
-#>    5:                    26 CL00011 vehicle   vehicle       E          3
+#>    1:                    NA CL00011 vehicle   vehicle       A          3
+#>    2:                    NA CL00011 vehicle   vehicle       B          3
+#>    3:                    NA CL00011 vehicle   vehicle       C          3
+#>    4:                    NA CL00011 vehicle   vehicle       D          3
+#>    5:                    NA CL00011 vehicle   vehicle       E          3
 #>   ---                                                                   
-#> 3836:                    54 CL00018 vehicle   vehicle       D         22
-#> 3837:                    54 CL00018 vehicle   vehicle       I         22
-#> 3838:                    54 CL00018 vehicle   vehicle       J         22
-#> 3839:                    54 CL00018 vehicle   vehicle       K         22
-#> 3840:                    54 CL00018 vehicle   vehicle       L         22
+#> 3836:                    NA CL00018 vehicle   vehicle       D         22
+#> 3837:                    NA CL00018 vehicle   vehicle       I         22
+#> 3838:                    NA CL00018 vehicle   vehicle       J         22
+#> 3839:                    NA CL00018 vehicle   vehicle       K         22
+#> 3840:                    NA CL00018 vehicle   vehicle       L         22
 #>       record_id    type
 #>           <int>  <char>
 #>    1:         1 control
@@ -194,32 +196,32 @@ prepare_input(df_, nested_confounders, NULL)
 #> 
 #> $df_list
 #> $df_list$combination
-#>       CellLineName Tissue Duration DrugName Concentration DrugName_2
-#>             <char> <char>    <num>   <char>         <num>     <char>
-#>    1:  cellline_BA breast      168 drug_002   0.001524158   drug_011
-#>    2:  cellline_BA breast      168 drug_002   0.001524158   drug_011
-#>    3:  cellline_BA breast      168 drug_002   0.001524158   drug_011
-#>    4:  cellline_BA breast      168 drug_002   0.001524158   drug_011
-#>    5:  cellline_BA breast      168 drug_002   0.001524158   drug_011
-#>   ---                                                               
-#> 3836:  cellline_IB breast      168 drug_011   0.149999911    vehicle
-#> 3837:  cellline_IB breast      168 drug_011   0.149999911    vehicle
-#> 3838:  cellline_IB breast      168 drug_011   0.149999911    vehicle
-#> 3839:  cellline_IB breast      168 drug_011   0.149999911    vehicle
-#> 3840:  cellline_IB breast      168 drug_011   0.149999911    vehicle
+#>       CellLineName  Tissue Duration DrugName Concentration DrugName_2
+#>             <char>  <char>    <num>   <char>         <num>     <char>
+#>    1:      CL00011 unknown      168   G00002   0.001524158     G00011
+#>    2:      CL00011 unknown      168   G00002   0.001524158     G00011
+#>    3:      CL00011 unknown      168   G00002   0.001524158     G00011
+#>    4:      CL00011 unknown      168   G00002   0.001524158     G00011
+#>    5:      CL00011 unknown      168   G00002   0.001524158     G00011
+#>   ---                                                                
+#> 3836:      CL00018 unknown      168   G00011   0.149999911    vehicle
+#> 3837:      CL00018 unknown      168   G00011   0.149999911    vehicle
+#> 3838:      CL00018 unknown      168   G00011   0.149999911    vehicle
+#> 3839:      CL00018 unknown      168   G00011   0.149999911    vehicle
+#> 3840:      CL00018 unknown      168   G00011   0.149999911    vehicle
 #>       Concentration_2 drug_moa drug_moa_2 parental_identifier subtype
 #>                 <num>   <char>     <char>              <char>  <char>
-#>    1:       0.1499999    moa_A      moa_B         cellline_BA unknown
-#>    2:       0.1499999    moa_A      moa_B         cellline_BA unknown
-#>    3:       0.1499999    moa_A      moa_B         cellline_BA unknown
-#>    4:       0.1499999    moa_A      moa_B         cellline_BA unknown
-#>    5:       0.1499999    moa_A      moa_B         cellline_BA unknown
+#>    1:       0.1499999  unknown    unknown             unknown unknown
+#>    2:       0.1499999  unknown    unknown             unknown unknown
+#>    3:       0.1499999  unknown    unknown             unknown unknown
+#>    4:       0.1499999  unknown    unknown             unknown unknown
+#>    5:       0.1499999  unknown    unknown             unknown unknown
 #>   ---                                                                
-#> 3836:       0.0000000    moa_B    vehicle         cellline_IB unknown
-#> 3837:       0.0000000    moa_B    vehicle         cellline_IB unknown
-#> 3838:       0.0000000    moa_B    vehicle         cellline_IB unknown
-#> 3839:       0.0000000    moa_B    vehicle         cellline_IB unknown
-#> 3840:       0.0000000    moa_B    vehicle         cellline_IB unknown
+#> 3836:       0.0000000  unknown    vehicle             unknown unknown
+#> 3837:       0.0000000  unknown    vehicle             unknown unknown
+#> 3838:       0.0000000  unknown    vehicle             unknown unknown
+#> 3839:       0.0000000  unknown    vehicle             unknown unknown
+#> 3840:       0.0000000  unknown    vehicle             unknown unknown
 #>          Barcode                  Template ReadoutValue BackgroundValue
 #>           <char>                    <char>        <num>           <num>
 #>    1: 201904197a Template_7daytreated.xlsx       102301             570
@@ -235,17 +237,17 @@ prepare_input(df_, nested_confounders, NULL)
 #> 3840: 201904197f Template_7daytreated.xlsx       387380             395
 #>       ReferenceDivisionTime    clid Gnumber Gnumber_2 WellRow WellColumn
 #>                       <num>  <char>  <char>    <char>  <char>     <char>
-#>    1:                    26 CL00011  G00002    G00011       E         19
-#>    2:                    26 CL00011  G00002    G00011       F         19
-#>    3:                    26 CL00011  G00002    G00011       G         19
-#>    4:                    26 CL00011  G00002    G00011       H         19
-#>    5:                    26 CL00011  G00002    G00011       E         20
+#>    1:                    NA CL00011  G00002    G00011       E         19
+#>    2:                    NA CL00011  G00002    G00011       F         19
+#>    3:                    NA CL00011  G00002    G00011       G         19
+#>    4:                    NA CL00011  G00002    G00011       H         19
+#>    5:                    NA CL00011  G00002    G00011       E         20
 #>   ---                                                                   
-#> 3836:                    54 CL00018  G00011   vehicle       H         22
-#> 3837:                    54 CL00018  G00011   vehicle       M         22
-#> 3838:                    54 CL00018  G00011   vehicle       N         22
-#> 3839:                    54 CL00018  G00011   vehicle       O         22
-#> 3840:                    54 CL00018  G00011   vehicle       P         22
+#> 3836:                    NA CL00018  G00011   vehicle       H         22
+#> 3837:                    NA CL00018  G00011   vehicle       M         22
+#> 3838:                    NA CL00018  G00011   vehicle       N         22
+#> 3839:                    NA CL00018  G00011   vehicle       O         22
+#> 3840:                    NA CL00018  G00011   vehicle       P         22
 #>       record_id
 #>           <int>
 #>    1:       321
@@ -261,45 +263,45 @@ prepare_input(df_, nested_confounders, NULL)
 #> 3840:      3824
 #> 
 #> $df_list$`single-agent`
-#>       CellLineName Tissue Duration DrugName Concentration drug_moa
-#>             <char> <char>    <num>   <char>         <num>   <char>
-#>    1:  cellline_BA breast      168 drug_002   0.001524158    moa_A
-#>    2:  cellline_BA breast      168 drug_002   0.001524158    moa_A
-#>    3:  cellline_BA breast      168 drug_002   0.001524158    moa_A
-#>    4:  cellline_BA breast      168 drug_002   0.001524158    moa_A
-#>    5:  cellline_BA breast      168 drug_002   0.001524158    moa_A
-#>   ---                                                             
-#> 2972:  cellline_IB breast      168  vehicle   0.000000000  vehicle
-#> 2973:  cellline_IB breast      168  vehicle   0.000000000  vehicle
-#> 2974:  cellline_IB breast      168  vehicle   0.000000000  vehicle
-#> 2975:  cellline_IB breast      168  vehicle   0.000000000  vehicle
-#> 2976:  cellline_IB breast      168  vehicle   0.000000000  vehicle
+#>       CellLineName  Tissue Duration DrugName Concentration drug_moa
+#>             <char>  <char>    <num>   <char>         <num>   <char>
+#>    1:      CL00011 unknown      168   G00002   0.001524158  unknown
+#>    2:      CL00011 unknown      168   G00002   0.001524158  unknown
+#>    3:      CL00011 unknown      168   G00002   0.001524158  unknown
+#>    4:      CL00011 unknown      168   G00002   0.001524158  unknown
+#>    5:      CL00011 unknown      168   G00002   0.001524158  unknown
+#>   ---                                                              
+#> 2972:      CL00018 unknown      168  vehicle   0.000000000  vehicle
+#> 2973:      CL00018 unknown      168  vehicle   0.000000000  vehicle
+#> 2974:      CL00018 unknown      168  vehicle   0.000000000  vehicle
+#> 2975:      CL00018 unknown      168  vehicle   0.000000000  vehicle
+#> 2976:      CL00018 unknown      168  vehicle   0.000000000  vehicle
 #>       parental_identifier subtype    Barcode                  Template
 #>                    <char>  <char>     <char>                    <char>
-#>    1:         cellline_BA unknown 201904197a Template_7daytreated.xlsx
-#>    2:         cellline_BA unknown 201904197a Template_7daytreated.xlsx
-#>    3:         cellline_BA unknown 201904197a Template_7daytreated.xlsx
-#>    4:         cellline_BA unknown 201904197a Template_7daytreated.xlsx
-#>    5:         cellline_BA unknown 201904197a Template_7daytreated.xlsx
+#>    1:             unknown unknown 201904197a Template_7daytreated.xlsx
+#>    2:             unknown unknown 201904197a Template_7daytreated.xlsx
+#>    3:             unknown unknown 201904197a Template_7daytreated.xlsx
+#>    4:             unknown unknown 201904197a Template_7daytreated.xlsx
+#>    5:             unknown unknown 201904197a Template_7daytreated.xlsx
 #>   ---                                                                 
-#> 2972:         cellline_IB unknown 201904197f Template_7daytreated.xlsx
-#> 2973:         cellline_IB unknown 201904197f Template_7daytreated.xlsx
-#> 2974:         cellline_IB unknown 201904197f Template_7daytreated.xlsx
-#> 2975:         cellline_IB unknown 201904197f Template_7daytreated.xlsx
-#> 2976:         cellline_IB unknown 201904197f Template_7daytreated.xlsx
+#> 2972:             unknown unknown 201904197f Template_7daytreated.xlsx
+#> 2973:             unknown unknown 201904197f Template_7daytreated.xlsx
+#> 2974:             unknown unknown 201904197f Template_7daytreated.xlsx
+#> 2975:             unknown unknown 201904197f Template_7daytreated.xlsx
+#> 2976:             unknown unknown 201904197f Template_7daytreated.xlsx
 #>       ReadoutValue BackgroundValue ReferenceDivisionTime    clid Gnumber
 #>              <num>           <num>                 <num>  <char>  <char>
-#>    1:       159679             570                    26 CL00011  G00002
-#>    2:       165488             570                    26 CL00011  G00002
-#>    3:      1169641             570                    26 CL00011  G00002
-#>    4:      1346753             570                    26 CL00011  G00002
-#>    5:       112168             570                    26 CL00011  G00002
+#>    1:       159679             570                    NA CL00011  G00002
+#>    2:       165488             570                    NA CL00011  G00002
+#>    3:      1169641             570                    NA CL00011  G00002
+#>    4:      1346753             570                    NA CL00011  G00002
+#>    5:       112168             570                    NA CL00011  G00002
 #>   ---                                                                   
-#> 2972:       788743             395                    54 CL00018 vehicle
-#> 2973:       359748             395                    54 CL00018 vehicle
-#> 2974:       405491             395                    54 CL00018 vehicle
-#> 2975:       575063             395                    54 CL00018 vehicle
-#> 2976:       854686             395                    54 CL00018 vehicle
+#> 2972:       788743             395                    NA CL00018 vehicle
+#> 2973:       359748             395                    NA CL00018 vehicle
+#> 2974:       405491             395                    NA CL00018 vehicle
+#> 2975:       575063             395                    NA CL00018 vehicle
+#> 2976:       854686             395                    NA CL00018 vehicle
 #>       WellRow WellColumn record_id
 #>        <char>     <char>     <int>
 #>    1:       A         19       329

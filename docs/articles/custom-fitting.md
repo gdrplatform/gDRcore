@@ -722,18 +722,18 @@ musyc_df <- BumpyMatrix::unsplitAsDataFrame(
 musyc_df[, c("row", "column", "normalization_type",
              "alpha12", "alpha21", "beta", "r2")]
 #> DataFrame with 4 rows and 7 columns
-#>           row      column normalization_type       alpha12             alpha21
-#>   <character> <character>        <character>     <numeric>           <numeric>
-#> 1       DrugA   CellLine1                 GR 30145.4322348 744809157980.041504
-#> 2       DrugA   CellLine1                 RV     3.3567623            0.963594
-#> 3       DrugB   CellLine1                 GR     7.2462981            0.338532
-#> 4       DrugB   CellLine1                 RV     0.0128681            0.295303
+#>           row      column normalization_type      alpha12              alpha21
+#>   <character> <character>        <character>    <numeric>            <numeric>
+#> 1       DrugA   CellLine1                 GR 30145.433476 394440123733.4261475
+#> 2       DrugA   CellLine1                 RV     3.356148            0.9636621
+#> 3       DrugB   CellLine1                 GR     7.246754            0.3385268
+#> 4       DrugB   CellLine1                 RV     0.792896            0.0333442
 #>        beta        r2
 #>   <numeric> <numeric>
 #> 1 -0.852232  0.997432
 #> 2  1.225538  0.998352
 #> 3  1.205367  0.982340
-#> 4  1.797505  0.999337
+#> 4  1.823369  0.999359
 ```
 
 ------------------------------------------------------------------------
@@ -1153,7 +1153,7 @@ gDRutils::summarize_fit_provenance(prov_se)
 #>                                              fn solver
 #>                                          <char> <char>
 #> 1: gDRutils::fit_drug_response_metrics (1.13.4)    drc
-#> 2: gDRutils::fit_drug_response_metrics (1.13.5)    drc
+#> 2: gDRutils::fit_drug_response_metrics (1.13.9)    drc
 #>                                                                                                        fit_args
 #>                                                                                                          <char>
 #> 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1
@@ -1176,7 +1176,7 @@ recipe$fn[c("name", "package", "version")]
 #> [1] "gDRutils"
 #> 
 #> $version
-#> [1] "1.13.5"
+#> [1] "1.13.9"
 recipe$fn$info$model
 #> [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)"
 recipe$fit_args
@@ -1201,7 +1201,7 @@ gDRutils::check_reproducibility(prov_se)
 #> 2: custom_hill hill_loose 619a8233dc7f         TRUE    200
 #>                                                                                                                                                                        detail
 #>                                                                                                                                                                        <char>
-#> 1: Column 'ec50': Mean relative difference: 0.0000002688453; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.5 is installed; results may differ
+#> 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.9 is installed; results may differ
 #> 2:                                                                                                                                                              results match
 ```
 
@@ -1361,8 +1361,8 @@ sessionInfo()
 #>  [7] IRanges_2.49.0              S4Vectors_0.53.0           
 #>  [9] BiocGenerics_0.61.0         generics_0.1.4             
 #> [11] MatrixGenerics_1.27.0       matrixStats_1.5.0          
-#> [13] gDRutils_1.13.5             gDRtestData_1.13.3         
-#> [15] gDRcore_1.13.10             BiocStyle_2.43.0           
+#> [13] gDRutils_1.13.9             gDRtestData_1.13.3         
+#> [15] gDRcore_1.13.11             BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] xfun_0.63                   bslib_0.12.0               

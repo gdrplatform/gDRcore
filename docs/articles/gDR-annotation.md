@@ -24,44 +24,48 @@ default annotation for the data. Additionally, `annotate_se_with_drug`,
 recommended to run the `cleanup_metadata` function, which adds
 annotations and performs some data cleaning.
 
-#### Annotation File Locations
+#### Annotation Sources
 
-Both drug and cell line annotation files are stored in
-`gDRtestData/inst/annotation_data`. There are two files:
+`get_cell_line_annotation` and `get_drug_annotation` take the annotation
+from the package given in `annotation_package`. By default this is:
 
-- `cell_lines.csv`
-- `drugs.csv`
+- the package set in the option `gDRcore.annotation_package`, if the
+  option is set;
+- `gDRinternal`, if it is installed (see below);
+- no package otherwise.
 
-Users can edit these files to add their own annotations. After updating,
-it is required to reinstall `gDRtestData` to use the new annotations.
+Without an annotation package, cell lines and drugs keep their
+identifiers as names, and the other annotations are set to `fill`
+(`"unknown"` by default). The reference division time of the cell lines
+is `NA`.
 
-Alternatively, users can use other annotation files stored outside of
-this package. For this purpose, it is necessary to set two environmental
-variables:
-
-- `GDR_CELLLINE_ANNOTATION`: Represents the path to the cell line
-  annotation CSV file.
-- `GDR_DRUG_ANNOTATION`: Represents the path to the drug annotation CSV
-  file.
+A package other than `gDRinternal` provides the annotation as two CSV
+files in `inst/annotation_data`: `cell_lines.csv` and `drugs.csv`.
+`gDRtestData` has such files for its synthetic data and is used this way
+in the tests:
 
 ``` r
-Sys.setenv(GDR_CELLLINE_ANNOTATION = "some/path/to/cell_line_annotation.csv")
-Sys.setenv(GDR_DRUG_ANNOTATION = "some/path/to/drug_annotation.csv")
+get_cell_line_annotation(data.table::data.table(clid = "CL00011"), annotation_package = "gDRtestData")
+options(gDRcore.annotation_package = "gDRtestData")
 ```
 
-**NOTE:** gDR annotation can be sourced from different locations.
-Setting environmental variables with paths for annotation has the
-highest priority and will be used as the first source of annotation,
-even if other sources are available. To clarify, if both the
-environmental variables and the internal annotation databases are set,
-gDR will prioritize the environmental variables for annotation.
+#### User Annotation
 
-To turn off the usage of external paths for data annotation, please set
-these two environmental variables to empty.
+Users can also pass their own annotation tables to `merge_data` and
+`cleanup_metadata` through the `cell_line_annotation` and
+`drug_annotation` arguments. The tables need the columns listed in the
+next section.
 
 ``` r
-Sys.setenv(GDR_CELLLINE_ANNOTATION = "")
-Sys.setenv(GDR_DRUG_ANNOTATION = "")
+cell_line_annotation <- data.table::fread("some/path/to/cell_line_annotation.csv")
+drug_annotation <- data.table::fread("some/path/to/drug_annotation.csv")
+input_df <- merge_data(
+  manifest,
+  treatments,
+  data,
+  cell_line_annotation = cell_line_annotation,
+  drug_annotation = drug_annotation
+)
 ```
 
 ### Annotation Requirements
@@ -127,9 +131,9 @@ annotated_mae <- annotate_mae_with_cell_line(mae, cell_line_annotation)
 For users within Genentech/Roche, we recommend utilizing our internal
 annotation databases. We provide the `gDRinternal` package specifically
 for internal users, which includes functions for managing internal
-annotation data. If you are an internal user, you can install the
-`gDRinternal` package, and `gDRcore` will automatically utilize this
-package as a source of data annotation.
+annotation data. If `gDRinternal` is installed, `gDRcore` uses it as the
+source of annotation, unless the option `gDRcore.annotation_package` is
+set.
 
 ### Conclusion
 

@@ -21,12 +21,14 @@ cleanup_metadata(
 - cell_line_annotation:
 
   optional data.table with cell line annotations; if NULL (default),
-  annotations are looked up from gDRinternal or gDRtestData
+  they are read with
+  [`get_cell_line_annotation()`](https://gdrplatform.github.io/gDRcore/reference/get_cell_line_annotation.md)
 
 - drug_annotation:
 
-  optional data.table with drug annotations; if NULL (default),
-  annotations are looked up from gDRinternal or gDRtestData
+  optional data.table with drug annotations; if NULL (default), they are
+  read with
+  [`get_drug_annotation()`](https://gdrplatform.github.io/gDRcore/reference/get_drug_annotation.md)
 
 ## Value
 
@@ -46,4 +48,6 @@ df <- data.table::data.table(
   Duration = 72
 )
 cleanup_df <- cleanup_metadata(df)
+#> INFO [2026-12-03 01:11:05] No annotation package: cell line identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-03 01:11:05] No annotation package: drug identifiers are used as names, the other annotations are filled in
 ```

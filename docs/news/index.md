@@ -1,5 +1,10 @@
 # Changelog
 
+## gDRcore 1.13.11 - 2026-12-02
+
+- use the identifiers as names when gDRinternal is absent, instead of
+  falling back to gDRtestData
+
 ## gDRcore 1.13.10 - 2026-12-01
 
 - add fit_prism_curve() and fits with PRISM’s algorithm, of PRISM’s

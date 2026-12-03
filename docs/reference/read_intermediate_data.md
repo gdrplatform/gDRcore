@@ -41,13 +41,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-01 18:44:22] Manifest loaded successfully
-#> INFO [2026-12-01 18:44:22] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-01 18:44:22] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-01 18:44:22] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-01 18:44:22] Loading Template_Untreated.xlsx
-#> INFO [2026-12-01 18:44:22] Templates loaded successfully!
-#> INFO [2026-12-01 18:44:22] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-03 01:14:47] Manifest loaded successfully
+#> INFO [2026-12-03 01:14:47] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-03 01:14:47] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-03 01:14:47] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-03 01:14:47] Loading Template_Untreated.xlsx
+#> INFO [2026-12-03 01:14:47] Templates loaded successfully!
+#> INFO [2026-12-03 01:14:47] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -74,14 +74,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-01 18:44:22] Plate 201904190a read; 384 wells
-#> INFO [2026-12-01 18:44:22] Plate 201904190b read; 384 wells
-#> INFO [2026-12-01 18:44:22] Plate 201904190c read; 384 wells
-#> INFO [2026-12-01 18:44:22] Plate 201904190d read; 384 wells
-#> INFO [2026-12-01 18:44:22] Plate 201904190e read; 384 wells
-#> INFO [2026-12-01 18:44:22] Plate 201904190f read; 384 wells
-#> INFO [2026-12-01 18:44:22] File done
-#> INFO [2026-12-01 18:44:22] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-03 01:14:47] Plate 201904190a read; 384 wells
+#> INFO [2026-12-03 01:14:47] Plate 201904190b read; 384 wells
+#> INFO [2026-12-03 01:14:47] Plate 201904190c read; 384 wells
+#> INFO [2026-12-03 01:14:47] Plate 201904190d read; 384 wells
+#> INFO [2026-12-03 01:14:47] Plate 201904190e read; 384 wells
+#> INFO [2026-12-03 01:14:47] Plate 201904190f read; 384 wells
+#> INFO [2026-12-03 01:14:47] File done
+#> INFO [2026-12-03 01:14:47] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -108,18 +108,20 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-01 18:44:22] Plate 201904197a read; 384 wells
-#> INFO [2026-12-01 18:44:22] Plate 201904197b read; 384 wells
-#> INFO [2026-12-01 18:44:22] Plate 201904197c read; 384 wells
-#> INFO [2026-12-01 18:44:22] Plate 201904197d read; 384 wells
-#> INFO [2026-12-01 18:44:22] Plate 201904197e read; 384 wells
-#> INFO [2026-12-01 18:44:22] Plate 201904197f read; 384 wells
-#> INFO [2026-12-01 18:44:22] File done
+#> INFO [2026-12-03 01:14:47] Plate 201904197a read; 384 wells
+#> INFO [2026-12-03 01:14:47] Plate 201904197b read; 384 wells
+#> INFO [2026-12-03 01:14:47] Plate 201904197c read; 384 wells
+#> INFO [2026-12-03 01:14:47] Plate 201904197d read; 384 wells
+#> INFO [2026-12-03 01:14:47] Plate 201904197e read; 384 wells
+#> INFO [2026-12-03 01:14:47] Plate 201904197f read; 384 wells
+#> INFO [2026-12-03 01:14:47] File done
 imported_data <- merge_data(l_tbl$manifest, l_tbl$treatments, l_tbl$data)
-#> INFO [2026-12-01 18:44:22] Merging data
-#> INFO [2026-12-01 18:44:22] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-01 18:44:22] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-03 01:14:47] Merging data
+#> INFO [2026-12-03 01:14:47] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-03 01:14:47] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
+#> INFO [2026-12-03 01:14:47] No annotation package: cell line identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-03 01:14:47] No annotation package: drug identifiers are used as names, the other annotations are filled in
 mae <- runDrugResponseProcessingPipeline(imported_data, data_dir = p_dir)
 #> Warning: 'Plate' nested confounder(s) is/are not present in the data.
 #>     Switching into 'Barcode' nested confounder(s).
@@ -180,7 +182,6 @@ mae <- runDrugResponseProcessingPipeline(imported_data, data_dir = p_dir)
 #> NaNs produced
 #> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> mapping original concentration '0.00457247142398638' to '0.00437'
 #> NaNs produced
@@ -190,6 +191,7 @@ mae <- runDrugResponseProcessingPipeline(imported_data, data_dir = p_dir)
 #> NaNs produced
 #> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> mapping original concentration '0.00457247142398638' to '0.00437'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
@@ -283,12 +285,12 @@ read_intermediate_data(p_dir, "normalize_SE", "single-agent")
 #> dim: 3 6 
 #> metadata(4): identifiers experiment_metadata Keys provenance
 #> assays(3): RawTreated Controls Normalized
-#> rownames(3): G00002_drug_002_moa_A_168 G00004_drug_004_moa_A_168
-#>   G00011_drug_011_moa_B_168
+#> rownames(3): G00002_G00002_unknown_168 G00004_G00004_unknown_168
+#>   G00011_G00011_unknown_168
 #> rowData names(4): Gnumber DrugName drug_moa Duration
-#> colnames(6): CL00011_cellline_BA_breast_cellline_BA_unknown_26
-#>   CL00012_cellline_CA_breast_cellline_CA_unknown_30 ...
-#>   CL00015_cellline_FA_breast_cellline_FA_unknown_42
-#>   CL00018_cellline_IB_breast_cellline_IB_unknown_54
+#> colnames(6): CL00011_CL00011_unknown_unknown_unknown_NA
+#>   CL00012_CL00012_unknown_unknown_unknown_NA ...
+#>   CL00015_CL00015_unknown_unknown_unknown_NA
+#>   CL00018_CL00018_unknown_unknown_unknown_NA
 #> colData names(6): clid CellLineName ... subtype ReferenceDivisionTime
 ```

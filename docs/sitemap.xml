@@ -43,6 +43,7 @@
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/dot-is_time_course_plate.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/dot-map_references.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/dot-time_course_plates.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRcore/reference/empty_annotation.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/fit_SE.combinations.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/fit_SE.timecourse.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/fit_prism_curve.html</loc></url>
@@ -62,6 +63,7 @@
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/get_assays_per_pipeline_step.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/get_cell_line_annotation.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/get_cellline_annotation_from_dt.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRcore/reference/get_default_annotation_package.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/get_default_nested_identifiers.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/get_drug_annotation.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/get_drug_annotation_from_dt.html</loc></url>
@@ -91,6 +93,7 @@
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/prism_fit_available.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/prism_fit_fn.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/process_perturbations.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRcore/reference/read_annotation.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/read_intermediate_data.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/reexports.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/refit_PRISM_curves.html</loc></url>

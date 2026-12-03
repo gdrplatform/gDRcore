@@ -9,12 +9,7 @@ get_cell_line_annotation(
   data,
   fname = "cell_lines.csv",
   fill = "unknown",
-  annotation_package = if ("gDRinternal" %in% .packages(all.available = TRUE)) {
-    
-    "gDRinternal"
- } else {
-     "gDRtestData"
- }
+  annotation_package = get_default_annotation_package()
 )
 ```
 
@@ -34,7 +29,11 @@ get_cell_line_annotation(
 
 - annotation_package:
 
-  string indicating name of the package containing cell line annotation
+  string with the name of the package containing the annotation, or
+  `NULL` for no package; in that case the identifiers are used as names
+  and the other annotations are set to `fill`. The default is the option
+  `gDRcore.annotation_package` if set, otherwise `"gDRinternal"` if
+  installed, otherwise `NULL`.
 
 ## Value
 
@@ -45,4 +44,5 @@ data.table with cell line annotations
 ``` r
 data <- data.table::data.table(clid = c("CL1", "CL2", "CL3"))
 cell_line_annotation <- get_cell_line_annotation(data)
+#> INFO [2026-12-03 01:11:10] No annotation package: cell line identifiers are used as names, the other annotations are filled in
 ```
