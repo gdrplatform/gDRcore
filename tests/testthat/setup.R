@@ -1,3 +1,5 @@
+# The reference data in gDRtestData were processed with the annotations of gDRtestData
+options(gDRcore.annotation_package = "gDRtestData")
 set.seed(2)
 n <- 64
 md_df <- data.table::data.table(
