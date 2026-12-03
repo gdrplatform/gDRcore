@@ -8,12 +8,7 @@ get_cell_line_annotation(
   data,
   fname = "cell_lines.csv",
   fill = "unknown",
-  annotation_package = if ("gDRinternal" \%in\% .packages(all.available = TRUE)) {
-    
-    "gDRinternal"
- } else {
-     "gDRtestData"
- }
+  annotation_package = get_default_annotation_package()
 )
 }
 \arguments{
@@ -23,7 +18,10 @@ get_cell_line_annotation(
 
 \item{fill}{string indicating how unknown cell lines should be filled in the DB}
 
-\item{annotation_package}{string indicating name of the package containing cell line annotation}
+\item{annotation_package}{string with the name of the package containing the annotation,
+or \code{NULL} for no package; in that case the identifiers are used as names and the other
+annotations are set to \code{fill}. The default is the option \code{gDRcore.annotation_package}
+if set, otherwise \code{"gDRinternal"} if installed, otherwise \code{NULL}.}
 }
 \value{
 data.table with cell line annotations

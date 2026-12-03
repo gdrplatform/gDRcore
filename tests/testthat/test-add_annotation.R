@@ -9,6 +9,39 @@ test_that("get_cell_line_annotation works correctly", {
   expect_equal(result$Tissue[result$clid == "CL3"], "unknown")
 })
 
+test_that("get_cell_line_annotation fills the annotation from the identifiers without an annotation package", {
+  data <- data.table::data.table(clid = c("CL1", "CL2", 3))
+  result <- get_cell_line_annotation(data, annotation_package = NULL)
+  expect_true(data.table::is.data.table(result))
+  expect_equal(result$clid, c("CL1", "CL2", "3"))
+  expect_equal(result$CellLineName, result$clid)
+  expect_equal(unique(c(result$Tissue, result$parental_identifier, result$subtype)), "unknown")
+  expect_true(is.numeric(result$ReferenceDivisionTime))
+  expect_true(all(is.na(result$ReferenceDivisionTime)))
+})
+
+test_that("get_cell_line_annotation stops when the annotation package is not installed", {
+  data <- data.table::data.table(clid = "CL1")
+  expect_error(
+    get_cell_line_annotation(data, annotation_package = "notAnInstalledPackage"),
+    "notAnInstalledPackage"
+  )
+  expect_error(
+    get_cell_line_annotation(data, fname = "missing.csv", annotation_package = "gDRtestData"),
+    "missing.csv"
+  )
+})
+
+test_that("get_default_annotation_package follows the option, then gDRinternal", {
+  old <- options(gDRcore.annotation_package = "gDRtestData")
+  on.exit(options(old), add = TRUE)
+  expect_equal(get_default_annotation_package(), "gDRtestData")
+
+  options(gDRcore.annotation_package = NULL)
+  expected <- if (requireNamespace("gDRinternal", quietly = TRUE)) "gDRinternal" else NULL
+  expect_identical(get_default_annotation_package(), expected)
+})
+
 test_that("annotate_dt_with_cell_line works correctly", {
   data <- data.table::data.table(clid = c("CL1", "CL2", "CL3"))
   cell_line_annotation <- data.table::data.table(
@@ -71,6 +104,20 @@ test_that("get_drug_annotation works correctly", {
   result <- get_drug_annotation(complex_data, fill = "unknown", annotation_package = "gDRtestData")
   expect_true("data.table" %in% class(result))
   expect_equal(NROW(result), 6)
+})
+
+test_that("get_drug_annotation fills the annotation from the identifiers without an annotation package", {
+  data <- data.table::data.table(
+    Gnumber = c("D1", "D2", "vehicle"),
+    Gnumber_2 = c("D3", "D1", "vehicle")
+  )
+  result <- get_drug_annotation(data, annotation_package = NULL)
+  expect_true(data.table::is.data.table(result))
+  expect_setequal(result$Gnumber, c("D1", "D2", "D3"))
+  expect_equal(result$DrugName, result$Gnumber)
+  expect_equal(unique(result$drug_moa), "unknown")
+
+  expect_error(get_drug_annotation(data, annotation_package = "notAnInstalledPackage"), "notAnInstalledPackage")
 })
 
 test_that("annotate_dt_with_drug works correctly", {
