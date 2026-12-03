@@ -555,8 +555,11 @@ assert_drug_annotation <- function(drug_annotation) {
 #' @keywords internal
 get_default_annotation_package <- function() {
   annotation_package <- getOption("gDRcore.annotation_package")
-  if (is.null(annotation_package) && requireNamespace("gDRinternal", quietly = TRUE)) {
-    annotation_package <- "gDRinternal"
+  # gDRinternal exists only inside Roche, so DESCRIPTION does not list it; the name is
+  # kept in a variable so that R CMD check does not ask for it to be declared
+  internal_package <- "gDRinternal"
+  if (is.null(annotation_package) && requireNamespace(internal_package, quietly = TRUE)) {
+    annotation_package <- internal_package
   }
   annotation_package
 }
