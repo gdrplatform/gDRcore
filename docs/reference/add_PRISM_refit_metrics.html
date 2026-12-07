@@ -15,7 +15,7 @@ curve are mapped onto the gDR model the same way."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@ curve are mapped onto the gDR model the same way.</p>
 
 <dt id="arg-prism-points">prism_points<a class="anchor" aria-label="anchor" href="#arg-prism-points"></a></dt>
 <dd><p><code>data.table</code> of replicate points, as returned by
-<code>gDRimport::read_PRISM_l2fc()</code>: PRISM's curve columns, <code>pert_dose</code>, <code>l2fc</code>,
+<code><a href="https://gdrplatform.github.io/gDRimport/reference/read_PRISM_l2fc.html" class="external-link">gDRimport::read_PRISM_l2fc()</a></code>: PRISM's curve columns, <code>pert_dose</code>, <code>l2fc</code>,
 the cell line identifier and Duration.</p></dd>
 
 
@@ -129,7 +129,7 @@ added and left out.</p>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/exists.html" class="external-link">exists</a></span><span class="op">(</span><span class="st">"read_PRISM_l2fc"</span>, <span class="fu"><a href="https://rdrr.io/r/base/ns-internal.html" class="external-link">asNamespace</a></span><span class="op">(</span><span class="st">"gDRimport"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">mae</span> <span class="op">&lt;-</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRstyle/reference/get_synthetic_data.html" class="external-link">get_synthetic_data</a></span><span class="op">(</span><span class="st">"finalMAE_prism"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">se</span> <span class="op">&lt;-</span> <span class="fu">MultiAssayExperiment</span><span class="fu">::</span><span class="fu"><a href="https://github.com/waldronlab/MultiAssayExperiment/reference/MultiAssayExperiment-methods.html" class="external-link">experiments</a></span><span class="op">(</span><span class="va">mae</span><span class="op">)</span><span class="op">[[</span><span class="st">"single-agent"</span><span class="op">]</span><span class="op">]</span></span></span>
-<span class="r-in"><span>  <span class="va">points</span> <span class="op">&lt;-</span> <span class="fu">gDRimport</span><span class="fu">::</span><span class="fu">read_PRISM_l2fc</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">points</span> <span class="op">&lt;-</span> <span class="fu">gDRimport</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRimport/reference/read_PRISM_l2fc.html" class="external-link">read_PRISM_l2fc</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    l2fc_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata/prism_l2fc.csv"</span>, package <span class="op">=</span> <span class="st">"gDRimport"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    meta_data_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"testdata/prism_drc_model.csv"</span>, package <span class="op">=</span> <span class="st">"gDRimport"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
@@ -137,6 +137,78 @@ added and left out.</p>
 <span class="r-in"><span>  <span class="va">metrics</span> <span class="op">&lt;-</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRstyle/reference/convert_se_assay_to_dt.html" class="external-link">convert_se_assay_to_dt</a></span><span class="op">(</span><span class="va">se</span>, <span class="st">"Metrics"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">metrics</span><span class="op">[</span><span class="va">metrics</span><span class="op">$</span><span class="va">fit_source</span> <span class="op">==</span> <span class="st">"PRISM_refit"</span>, <span class="op">]</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                            rId</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                         &lt;char&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: G00106_GDC-8025_TEAD1|TEAD2|TEAD3|TEAD4_120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: G00106_GDC-8025_TEAD1|TEAD2|TEAD3|TEAD4_120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: G00106_GDC-8025_TEAD1|TEAD2|TEAD3|TEAD4_120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: G00106_GDC-8025_TEAD1|TEAD2|TEAD3|TEAD4_120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                   cId</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                &lt;char&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:           HEL_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE_HEL_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE_Myeloid_unknown_unknown_NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:   HEL9217_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE_HEL9217_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE_Myeloid_unknown_unknown_NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:   HEL9217_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE_HEL9217_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE_Myeloid_unknown_unknown_NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: MONOMAC6_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE_MONOMAC6_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE_Myeloid_unknown_unknown_NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    x_mean x_AOC x_AOC_range  xc50 x_max        ec50      x_inf       x_0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;num&gt; &lt;num&gt;       &lt;num&gt; &lt;num&gt; &lt;num&gt;       &lt;num&gt;      &lt;num&gt;     &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:     NA    NA          NA    NA    NA   0.8707424 0.19175167 1.0027958</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:     NA    NA          NA    NA    NA   2.3410894 0.35818792 1.0019091</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:     NA    NA          NA    NA    NA   1.6767195 0.30666209 0.9994461</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4:     NA    NA          NA    NA    NA 398.6213636 0.00234535 1.0074277</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           h         r2 p_value   rss maxlog10Concentration N_conc x_sd_avg</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;num&gt;      &lt;num&gt;   &lt;num&gt; &lt;num&gt;                 &lt;num&gt;  &lt;int&gt;    &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 1.338406 0.99565093      NA    NA                     1      8       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: 1.382654 0.99045163      NA    NA                     1      8       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: 1.464060 0.99313236      NA    NA                     1      8       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: 1.066080 0.04543967      NA    NA                     1      8       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   fit_type normalization_type  fit_source prism_auc</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                     &lt;char&gt;             &lt;char&gt;      &lt;char&gt;     &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:     drc_drm_constrained                 RV PRISM_refit 0.8015721</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:     drc_drm_constrained                 RV PRISM_refit 0.9017552</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:     drc_drm_constrained                 RV PRISM_refit 0.8722225</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: dr4pl_initL_constrained                 RV PRISM_refit 0.9995395</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    prism_log2_auc prism_auc_riemann prism_ic50 prism_log2_ic50    prism_mse</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;num&gt;             &lt;num&gt;      &lt;num&gt;           &lt;num&gt;        &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:  -0.3190957702         0.7735556   1.255043       0.3277372 0.0004070106</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:  -0.1491922231         0.8728015   5.840066       2.5459848 0.0003941644</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:  -0.1972319336         0.8424066   3.206238       1.6808817 0.0003921507</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4:  -0.0006644744         0.9583333         NA              NA 0.0103367544</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     prism_mad prism_successful_fit prism_minimum_dose prism_maximum_dose</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;num&gt;               &lt;lgcl&gt;              &lt;num&gt;              &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 0.02183188                 TRUE            0.00046                 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: 0.01957193                 TRUE            0.00046                 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: 0.01975185                 TRUE            0.00046                 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: 0.09795324                 TRUE            0.00046                 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     depmap_id              pert_id pool_id      lua cell_set pert_plate</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        &lt;char&gt;               &lt;char&gt;  &lt;char&gt;   &lt;char&gt;   &lt;char&gt;     &lt;char&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: ACH-000004 PRC-000000001-001-01      P1 LUA-0001      CS1     PLATE1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: ACH-000005 PRC-000000001-001-01      P1 LUA-0002      CS1     PLATE1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: ACH-000005 PRC-000000001-001-01      P2 LUA-0003      CS1     PLATE2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: ACH-000006 PRC-000000001-001-01      P1 LUA-0004      CS1     PLATE1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    x_project_id      screen Gnumber DrugName                drug_moa Duration</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          &lt;char&gt;      &lt;char&gt;  &lt;char&gt;   &lt;char&gt;                  &lt;char&gt;    &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: TEST_PROJECT TEST_SCREEN  G00106 GDC-8025 TEAD1|TEAD2|TEAD3|TEAD4      120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: TEST_PROJECT TEST_SCREEN  G00106 GDC-8025 TEAD1|TEAD2|TEAD3|TEAD4      120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: TEST_PROJECT TEST_SCREEN  G00106 GDC-8025 TEAD1|TEAD2|TEAD3|TEAD4      120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: TEST_PROJECT TEST_SCREEN  G00106 GDC-8025 TEAD1|TEAD2|TEAD3|TEAD4      120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                           clid</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                         &lt;char&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:      HEL_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:  HEL9217_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:  HEL9217_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: MONOMAC6_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                   CellLineName  Tissue parental_identifier</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                         &lt;char&gt;  &lt;char&gt;              &lt;char&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:      HEL_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE Myeloid             unknown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:  HEL9217_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE Myeloid             unknown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:  HEL9217_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE Myeloid             unknown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: MONOMAC6_HAEMATOPOIETIC_AND_LYMPHOID_TISSUE Myeloid             unknown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    subtype ReferenceDivisionTime</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;char&gt;                &lt;lgcl&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: unknown                    NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: unknown                    NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: unknown                    NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: unknown                    NA</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -151,8 +151,6 @@ if (prism_fit_available()) {
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   non-finite finite-difference value [1]
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
@@ -197,9 +195,13 @@ if (prism_fit_available()) {
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   non-finite finite-difference value [4]
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
@@ -286,92 +288,6 @@ if (prism_fit_available()) {
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   non-finite finite-difference value [1]
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   non-finite finite-difference value [4]
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   non-finite finite-difference value [4]
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   non-finite finite-difference value [4]
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   non-finite finite-difference value [4]
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
@@ -429,6 +345,90 @@ if (prism_fit_available()) {
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   non-finite finite-difference value [1]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
@@ -603,16 +603,6 @@ if (prism_fit_available()) {
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   non-finite finite-difference value [4]
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   non-finite finite-difference value [4]
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
@@ -631,6 +621,20 @@ if (prism_fit_available()) {
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
+#>   L-BFGS-B needs finite values of 'fn'
+#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
@@ -654,8 +658,6 @@ if (prism_fit_available()) {
 #>   non-finite finite-difference value [4]
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   non-finite finite-difference value [4]
-#> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
-#>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 
 #>   L-BFGS-B needs finite values of 'fn'
 #> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : 

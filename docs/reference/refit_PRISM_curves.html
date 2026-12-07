@@ -17,7 +17,7 @@ add_PRISM_refit_metrics."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,7 @@ add_PRISM_refit_metrics."></head><body>
 
     <div class="ref-description section level2">
     <p>Fits every curve of PRISM's replicate-level log2 fold changes (read with
-<code>gDRimport::read_PRISM_l2fc()</code>) with <code><a href="fit_prism_curve.html">fit_prism_curve</a></code>, one curve per cell
+<code><a href="https://gdrplatform.github.io/gDRimport/reference/read_PRISM_l2fc.html" class="external-link">gDRimport::read_PRISM_l2fc()</a></code>) with <code><a href="fit_prism_curve.html">fit_prism_curve</a></code>, one curve per cell
 line barcode, compound and plate as PRISM fits them. Curves with fewer than <code>min_doses</code>
 doses are left out, as in PRISM's pipeline. The result has the shape of PRISM's DRC table, so
 it can be compared with a delivered table or added to the <code>Metrics</code> assay with
@@ -96,7 +96,7 @@ by default PRISM's: <code>pool_id</code>, <code>depmap_id</code>, <code>lua</cod
 
 <dt id="arg-keep-cols">keep_cols<a class="anchor" aria-label="anchor" href="#arg-keep-cols"></a></dt>
 <dd><p>character vector, further columns kept with each curve (one value per curve),
-e.g. the cell line identifier and Duration added by <code>gDRimport::read_PRISM_l2fc()</code>.</p></dd>
+e.g. the cell line identifier and Duration added by <code><a href="https://gdrplatform.github.io/gDRimport/reference/read_PRISM_l2fc.html" class="external-link">gDRimport::read_PRISM_l2fc()</a></code>.</p></dd>
 
 
 <dt id="arg-cap">cap<a class="anchor" aria-label="anchor" href="#arg-cap"></a></dt>

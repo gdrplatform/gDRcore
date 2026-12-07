@@ -722,18 +722,18 @@ musyc_df <- BumpyMatrix::unsplitAsDataFrame(
 musyc_df[, c("row", "column", "normalization_type",
              "alpha12", "alpha21", "beta", "r2")]
 #> DataFrame with 4 rows and 7 columns
-#>           row      column normalization_type      alpha12              alpha21
-#>   <character> <character>        <character>    <numeric>            <numeric>
-#> 1       DrugA   CellLine1                 GR 30145.433476 394440123733.4261475
-#> 2       DrugA   CellLine1                 RV     3.356148            0.9636621
-#> 3       DrugB   CellLine1                 GR     7.246754            0.3385268
-#> 4       DrugB   CellLine1                 RV     0.792896            0.0333442
+#>           row      column normalization_type       alpha12             alpha21
+#>   <character> <character>        <character>     <numeric>           <numeric>
+#> 1       DrugA   CellLine1                 GR 30145.4322348 744809157980.041504
+#> 2       DrugA   CellLine1                 RV     3.3567623            0.963594
+#> 3       DrugB   CellLine1                 GR     7.2462981            0.338532
+#> 4       DrugB   CellLine1                 RV     0.0128681            0.295303
 #>        beta        r2
 #>   <numeric> <numeric>
 #> 1 -0.852232  0.997432
 #> 2  1.225538  0.998352
 #> 3  1.205367  0.982340
-#> 4  1.823369  0.999359
+#> 4  1.797505  0.999337
 ```
 
 ------------------------------------------------------------------------
@@ -1201,7 +1201,7 @@ gDRutils::check_reproducibility(prov_se)
 #> 2: custom_hill hill_loose 619a8233dc7f         TRUE    200
 #>                                                                                                                                                                         detail
 #>                                                                                                                                                                         <char>
-#> 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.11 is installed; results may differ
+#> 1: Column 'ec50': Mean relative difference: 0.0000002688453; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.11 is installed; results may differ
 #> 2:                                                                                                                                                               results match
 ```
 
@@ -1356,13 +1356,13 @@ sessionInfo()
 #> 
 #> other attached packages:
 #>  [1] data.table_1.18.6.1         BumpyMatrix_1.23.0         
-#>  [3] SummarizedExperiment_1.45.0 Biobase_2.75.0             
+#>  [3] SummarizedExperiment_1.45.0 Biobase_2.75.1             
 #>  [5] GenomicRanges_1.67.0        Seqinfo_1.5.0              
 #>  [7] IRanges_2.49.0              S4Vectors_0.53.1           
 #>  [9] BiocGenerics_0.61.1         generics_0.1.4             
 #> [11] MatrixGenerics_1.27.0       matrixStats_1.5.0          
-#> [13] gDRutils_1.13.11            gDRtestData_1.13.3         
-#> [15] gDRcore_1.13.12             BiocStyle_2.43.0           
+#> [13] gDRutils_1.13.11            gDRtestData_1.13.4         
+#> [15] gDRcore_1.13.13             BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] xfun_0.63                   bslib_0.12.0               
@@ -1398,5 +1398,5 @@ sessionInfo()
 #> [61] Rcpp_1.1.2                  glue_1.8.1                 
 #> [63] formatR_1.14                BiocManager_1.30.27        
 #> [65] jsonlite_2.0.0              R6_2.6.1                   
-#> [67] systemfonts_1.3.4           fs_2.1.0
+#> [67] systemfonts_1.3.5           fs_2.1.0
 ```

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -921,18 +921,18 @@ normalization types into one row per cell.</p>
 <span><span class="va">musyc_df</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"row"</span>, <span class="st">"column"</span>, <span class="st">"normalization_type"</span>,</span>
 <span>             <span class="st">"alpha12"</span>, <span class="st">"alpha21"</span>, <span class="st">"beta"</span>, <span class="st">"r2"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; DataFrame with 4 rows and 7 columns</span></span>
-<span><span class="co">#&gt;           row      column normalization_type      alpha12              alpha21</span></span>
-<span><span class="co">#&gt;   &lt;character&gt; &lt;character&gt;        &lt;character&gt;    &lt;numeric&gt;            &lt;numeric&gt;</span></span>
-<span><span class="co">#&gt; 1       DrugA   CellLine1                 GR 30145.433476 394440123733.4261475</span></span>
-<span><span class="co">#&gt; 2       DrugA   CellLine1                 RV     3.356148            0.9636621</span></span>
-<span><span class="co">#&gt; 3       DrugB   CellLine1                 GR     7.246754            0.3385268</span></span>
-<span><span class="co">#&gt; 4       DrugB   CellLine1                 RV     0.792896            0.0333442</span></span>
+<span><span class="co">#&gt;           row      column normalization_type       alpha12             alpha21</span></span>
+<span><span class="co">#&gt;   &lt;character&gt; &lt;character&gt;        &lt;character&gt;     &lt;numeric&gt;           &lt;numeric&gt;</span></span>
+<span><span class="co">#&gt; 1       DrugA   CellLine1                 GR 30145.4322348 744809157980.041504</span></span>
+<span><span class="co">#&gt; 2       DrugA   CellLine1                 RV     3.3567623            0.963594</span></span>
+<span><span class="co">#&gt; 3       DrugB   CellLine1                 GR     7.2462981            0.338532</span></span>
+<span><span class="co">#&gt; 4       DrugB   CellLine1                 RV     0.0128681            0.295303</span></span>
 <span><span class="co">#&gt;        beta        r2</span></span>
 <span><span class="co">#&gt;   &lt;numeric&gt; &lt;numeric&gt;</span></span>
 <span><span class="co">#&gt; 1 -0.852232  0.997432</span></span>
 <span><span class="co">#&gt; 2  1.225538  0.998352</span></span>
 <span><span class="co">#&gt; 3  1.205367  0.982340</span></span>
-<span><span class="co">#&gt; 4  1.823369  0.999359</span></span></code></pre></div>
+<span><span class="co">#&gt; 4  1.797505  0.999337</span></span></code></pre></div>
 <hr>
 </div>
 </div>
@@ -1398,7 +1398,7 @@ else:</p>
 <span><span class="co">#&gt; 2: custom_hill hill_loose 619a8233dc7f         TRUE    200</span></span>
 <span><span class="co">#&gt;                                                                                                                                                                         detail</span></span>
 <span><span class="co">#&gt;                                                                                                                                                                         &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.11 is installed; results may differ</span></span>
+<span><span class="co">#&gt; 1: Column 'ec50': Mean relative difference: 0.0000002688453; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.11 is installed; results may differ</span></span>
 <span><span class="co">#&gt; 2:                                                                                                                                                               results match</span></span></code></pre></div>
 <p><code><a href="https://gdrplatform.github.io/gDRstyle/reference/set_fit_fn_info.html" class="external-link">set_fit_fn_info()</a></code> attaches a short description of what a
 fit function computes, which is copied into its recipe:</p>
@@ -1721,13 +1721,13 @@ when embedding score computation inside a larger custom
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
 <span><span class="co">#&gt;  [1] data.table_1.18.6.1         BumpyMatrix_1.23.0         </span></span>
-<span><span class="co">#&gt;  [3] SummarizedExperiment_1.45.0 Biobase_2.75.0             </span></span>
+<span><span class="co">#&gt;  [3] SummarizedExperiment_1.45.0 Biobase_2.75.1             </span></span>
 <span><span class="co">#&gt;  [5] GenomicRanges_1.67.0        Seqinfo_1.5.0              </span></span>
 <span><span class="co">#&gt;  [7] IRanges_2.49.0              S4Vectors_0.53.1           </span></span>
 <span><span class="co">#&gt;  [9] BiocGenerics_0.61.1         generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [11] MatrixGenerics_1.27.0       matrixStats_1.5.0          </span></span>
-<span><span class="co">#&gt; [13] gDRutils_1.13.11            gDRtestData_1.13.3         </span></span>
-<span><span class="co">#&gt; [15] gDRcore_1.13.12             BiocStyle_2.43.0           </span></span>
+<span><span class="co">#&gt; [13] gDRutils_1.13.11            gDRtestData_1.13.4         </span></span>
+<span><span class="co">#&gt; [15] gDRcore_1.13.13             BiocStyle_2.43.0           </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] xfun_0.63                   bslib_0.12.0               </span></span>
@@ -1763,7 +1763,7 @@ when embedding score computation inside a larger custom
 <span><span class="co">#&gt; [61] Rcpp_1.1.2                  glue_1.8.1                 </span></span>
 <span><span class="co">#&gt; [63] formatR_1.14                BiocManager_1.30.27        </span></span>
 <span><span class="co">#&gt; [65] jsonlite_2.0.0              R6_2.6.1                   </span></span>
-<span><span class="co">#&gt; [67] systemfonts_1.3.4           fs_2.1.0</span></span></code></pre></div>
+<span><span class="co">#&gt; [67] systemfonts_1.3.5           fs_2.1.0</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

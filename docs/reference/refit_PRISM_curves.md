@@ -1,7 +1,8 @@
 # Refit PRISM's replicate-level data with PRISM's algorithm
 
 Fits every curve of PRISM's replicate-level log2 fold changes (read with
-`gDRimport::read_PRISM_l2fc()`) with
+[`gDRimport::read_PRISM_l2fc()`](https://gdrplatform.github.io/gDRimport/reference/read_PRISM_l2fc.html))
+with
 [`fit_prism_curve`](https://gdrplatform.github.io/gDRcore/reference/fit_prism_curve.md),
 one curve per cell line barcode, compound and plate as PRISM fits them.
 Curves with fewer than `min_doses` doses are left out, as in PRISM's
@@ -47,7 +48,7 @@ refit_PRISM_curves(
 
   character vector, further columns kept with each curve (one value per
   curve), e.g. the cell line identifier and Duration added by
-  `gDRimport::read_PRISM_l2fc()`.
+  [`gDRimport::read_PRISM_l2fc()`](https://gdrplatform.github.io/gDRimport/reference/read_PRISM_l2fc.html).
 
 - cap:
 

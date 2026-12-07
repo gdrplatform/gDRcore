@@ -1,5 +1,12 @@
 # Changelog
 
+## gDRcore 1.13.13 - 2026-12-04
+
+- fix
+  [`convert_mae_to_raw_data()`](https://gdrplatform.github.io/gDRcore/reference/convert_mae_to_raw_data.md)
+  for an MAE with a single experiment or with co-dilution and
+  single-agent data
+
 ## gDRcore 1.13.12 - 2026-12-03
 
 - add the missing help page of

@@ -306,7 +306,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] gDRcore_1.13.12    gDRtestData_1.13.3 BiocStyle_2.43.0  
+#> [1] gDRcore_1.13.13    gDRtestData_1.13.4 BiocStyle_2.43.0  
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] farver_2.1.2                fastmap_1.2.0              
@@ -331,7 +331,7 @@ sessionInfo()
 #> [39] ragg_1.5.2                  generics_0.1.4             
 #> [41] otel_0.3.0                  readxl_1.6.0               
 #> [43] cachem_1.1.0                stringr_1.6.0              
-#> [45] splines_4.6.2               gDRimport_1.13.4           
+#> [45] splines_4.6.2               gDRimport_1.13.5           
 #> [47] assertthat_0.2.1            parallel_4.6.2             
 #> [49] formatR_1.14                BiocManager_1.30.27        
 #> [51] cellranger_1.1.0            XVector_0.55.0             
@@ -340,7 +340,7 @@ sessionInfo()
 #> [57] jsonlite_2.0.0              carData_3.0-6              
 #> [59] bookdown_0.48               car_3.1-5                  
 #> [61] IRanges_2.49.0              S4Vectors_0.53.1           
-#> [63] Formula_1.2-6               systemfonts_1.3.4          
+#> [63] Formula_1.2-6               systemfonts_1.3.5          
 #> [65] testthat_3.3.2              jquerylib_0.1.4            
 #> [67] rematch_2.0.0               glue_1.8.1                 
 #> [69] pkgdown_2.2.1               codetools_0.2-20           
@@ -350,7 +350,7 @@ sessionInfo()
 #> [77] Seqinfo_1.5.0               brio_1.1.5                 
 #> [79] R6_2.6.1                    textshaping_1.1.0          
 #> [81] evaluate_1.0.5              lattice_0.23-1             
-#> [83] Biobase_2.75.0              futile.options_1.0.1       
+#> [83] Biobase_2.75.1              futile.options_1.0.1       
 #> [85] backports_1.5.1             bslib_0.12.0               
 #> [87] SparseArray_1.15.0          checkmate_2.3.4            
 #> [89] xfun_0.63                   fs_2.1.0                   
