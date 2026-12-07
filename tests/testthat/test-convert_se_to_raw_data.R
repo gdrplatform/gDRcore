@@ -63,3 +63,38 @@ test_that("convert_se_to_raw_data reads an SE with custom identifiers and keeps 
   expect_equal(raw_custom, raw_default)
   expect_true(all(c("Gnumber", "clid", "Concentration", "Duration") %in% names(raw_custom)))
 })
+
+test_that("convert_mae_to_raw_data keeps the data of an MAE with one experiment", {
+  conc2 <- gDRutils::get_env_identifiers("concentration2")
+  n_records <- function(se) data.table::uniqueN(convert_se_to_raw_data(se)$record_id)
+
+  combo <- gDRutils::get_synthetic_data("finalMAE_combo_matrix_small")
+  combo_name <- gDRutils::get_supported_experiments("combo")
+  combo_only <- purrr::quietly(function() combo[, , combo_name])()$result
+  raw <- convert_mae_to_raw_data(combo_only)
+  expect_equal(NROW(raw), n_records(combo_only[[combo_name]]))
+  expect_true(any(raw[[conc2]] > 0))
+
+  cd <- gDRutils::get_synthetic_data("finalMAE_combo_codilution_small")
+  raw <- convert_mae_to_raw_data(cd)
+  expect_equal(NROW(raw), n_records(cd[[gDRutils::get_supported_experiments("cd")]]))
+  expect_true(any(raw[[conc2]] > 0))
+})
+
+test_that("convert_mae_to_raw_data works for co-dilution and single-agent data", {
+  set.seed(2)
+  df <- gDRtestData::prepareCodilutionData(cell_lines[seq_len(2), ], drugs[seq_len(3), ], noise = 0)
+  conc2 <- gDRutils::get_env_identifiers("concentration2")
+  # single-agent arm of drug 1 on extra plates
+  sa <- df[df[[conc2]] > 0]
+  sa[[conc2]] <- 0
+  sa$Gnumber_2 <- sa$DrugName_2 <- sa$drug_moa_2 <- gDRutils::get_env_identifiers("untreated_tag")[1]
+  sa$Barcode <- paste0(sa$Barcode, "_sa")
+  mae <- purrr::quietly(runDrugResponseProcessingPipeline)(rbind(df, sa), nested_confounders = "Barcode")$result
+  expect_setequal(names(mae), c(gDRutils::get_supported_experiments("cd"), gDRutils::get_supported_experiments("sa")))
+
+  raw <- convert_mae_to_raw_data(mae)
+  expect_gt(NROW(raw), 0L)
+  mae2 <- purrr::quietly(runDrugResponseProcessingPipeline)(raw, nested_confounders = "Barcode")$result
+  expect_setequal(names(mae2), names(mae))
+})

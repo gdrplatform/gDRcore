@@ -1,3 +1,6 @@
+## gDRcore 1.13.13 - 2026-12-04
+* fix `convert_mae_to_raw_data()` for an MAE with a single experiment or with co-dilution and single-agent data
+
 ## gDRcore 1.13.12 - 2026-12-03
 * add the missing help page of `restore_env_identifiers()` and update the raw data conversion help pages
 
