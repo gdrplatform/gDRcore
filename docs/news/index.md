@@ -1,5 +1,12 @@
 # Changelog
 
+## gDRcore 1.13.14 - 2026-12-07
+
+- change
+  [`identify_data_type()`](https://gdrplatform.github.io/gDRcore/reference/identify_data_type.md)
+  to label every row with a second drug as combination, co-dilution data
+  included
+
 ## gDRcore 1.13.13 - 2026-12-04
 
 - fix

@@ -1153,7 +1153,7 @@ gDRutils::summarize_fit_provenance(prov_se)
 #>                                               fn solver
 #>                                           <char> <char>
 #> 1:  gDRutils::fit_drug_response_metrics (1.13.4)    drc
-#> 2: gDRutils::fit_drug_response_metrics (1.13.11)    drc
+#> 2: gDRutils::fit_drug_response_metrics (1.13.12)    drc
 #>                                                                                                        fit_args
 #>                                                                                                          <char>
 #> 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1
@@ -1176,7 +1176,7 @@ recipe$fn[c("name", "package", "version")]
 #> [1] "gDRutils"
 #> 
 #> $version
-#> [1] "1.13.11"
+#> [1] "1.13.12"
 recipe$fn$info$model
 #> [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)"
 recipe$fit_args
@@ -1201,7 +1201,7 @@ gDRutils::check_reproducibility(prov_se)
 #> 2: custom_hill hill_loose 619a8233dc7f         TRUE    200
 #>                                                                                                                                                                         detail
 #>                                                                                                                                                                         <char>
-#> 1: Column 'ec50': Mean relative difference: 0.0000002688453; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.11 is installed; results may differ
+#> 1: Column 'ec50': Mean relative difference: 0.0000002688453; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.12 is installed; results may differ
 #> 2:                                                                                                                                                               results match
 ```
 
@@ -1361,8 +1361,8 @@ sessionInfo()
 #>  [7] IRanges_2.49.0              S4Vectors_0.53.1           
 #>  [9] BiocGenerics_0.61.1         generics_0.1.4             
 #> [11] MatrixGenerics_1.27.0       matrixStats_1.5.0          
-#> [13] gDRutils_1.13.11            gDRtestData_1.13.4         
-#> [15] gDRcore_1.13.13             BiocStyle_2.43.0           
+#> [13] gDRutils_1.13.12            gDRtestData_1.13.4         
+#> [15] gDRcore_1.13.14             BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] xfun_0.63                   bslib_0.12.0               
@@ -1393,7 +1393,7 @@ sessionInfo()
 #> [51] XVector_0.55.0              otel_0.3.0                 
 #> [53] futile.logger_1.4.9         zoo_1.9-1                  
 #> [55] ragg_1.5.2                  evaluate_1.0.5             
-#> [57] knitr_1.52                  MultiAssayExperiment_1.41.0
+#> [57] knitr_1.52                  MultiAssayExperiment_1.41.1
 #> [59] futile.options_1.0.1        rlang_1.3.0                
 #> [61] Rcpp_1.1.2                  glue_1.8.1                 
 #> [63] formatR_1.14                BiocManager_1.30.27        

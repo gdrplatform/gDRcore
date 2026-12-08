@@ -34,6 +34,6 @@ data <- data.table::data.table(
    Gnumber = c("D1", "D2", "D3")
 )
 drug_annotation <- get_drug_annotation(data)
-#> INFO [2026-12-07 05:16:57] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-08 11:05:07] No annotation package: drug identifiers are used as names, the other annotations are filled in
 annotated_metadata <- annotate_dt_with_drug(data, drug_annotation)
 ```

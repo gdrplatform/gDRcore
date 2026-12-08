@@ -1,11 +1,14 @@
 # Identify type of data
 
-Identify type of data
+Labels each row as control, single-agent, time-course or combination.
+Every row with a second drug is a combination, whatever its layout
+(matrix, co-treatment or co-dilution); the layout of a drug pair is
+given by `gDRutils::get_combo_layout`.
 
 ## Usage
 
 ``` r
-identify_data_type(dt, codilution_conc = 2, matrix_conc = 1)
+identify_data_type(dt, codilution_conc = NULL, matrix_conc = NULL)
 ```
 
 ## Arguments
@@ -17,13 +20,11 @@ identify_data_type(dt, codilution_conc = 2, matrix_conc = 1)
 
 - codilution_conc:
 
-  integer of maximum number of concentration ratio of co-treatment to
-  classify as codilution data type; defaults to `2`
+  deprecated and ignored; co-dilution data are labelled as combination
 
 - matrix_conc:
 
-  integer of minimum number of concentration pairs of co-treatment to
-  classify as co-treatment or matrix data type; defaults to `1`
+  deprecated and ignored
 
 ## Value
 

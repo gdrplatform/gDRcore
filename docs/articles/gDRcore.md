@@ -306,13 +306,13 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] gDRcore_1.13.13    gDRtestData_1.13.4 BiocStyle_2.43.0  
+#> [1] gDRcore_1.13.14    gDRtestData_1.13.4 BiocStyle_2.43.0  
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] farver_2.1.2                fastmap_1.2.0              
 #>  [3] BumpyMatrix_1.23.0          TH.data_1.1-5              
 #>  [5] digest_0.6.39               lifecycle_1.0.5            
-#>  [7] gDRutils_1.13.11            survival_3.8-12            
+#>  [7] gDRutils_1.13.12            survival_3.8-12            
 #>  [9] magrittr_2.0.5              compiler_4.6.2             
 #> [11] rlang_1.3.0                 sass_0.5.0                 
 #> [13] drc_4.0-0                   tools_4.6.2                
@@ -325,7 +325,7 @@ sessionInfo()
 #> [27] BiocGenerics_0.61.1         desc_1.4.3                 
 #> [29] grid_4.6.2                  stats4_4.6.2               
 #> [31] scales_1.4.0                gtools_3.9.5               
-#> [33] MASS_7.3-66                 MultiAssayExperiment_1.41.0
+#> [33] MASS_7.3-66                 MultiAssayExperiment_1.41.1
 #> [35] SummarizedExperiment_1.45.0 cli_3.6.6                  
 #> [37] mvtnorm_1.5-0               rmarkdown_2.32             
 #> [39] ragg_1.5.2                  generics_0.1.4             

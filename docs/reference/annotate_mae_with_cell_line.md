@@ -37,6 +37,6 @@ mae <- MultiAssayExperiment::MultiAssayExperiment(
 cell_line_annotation <- get_cell_line_annotation(data.table::as.data.table(
    SummarizedExperiment::colData(
      MultiAssayExperiment::experiments(mae)[[1]])))
-#> INFO [2026-12-07 05:16:58] No annotation package: cell line identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-08 11:05:07] No annotation package: cell line identifiers are used as names, the other annotations are filled in
 annotated_mae <- annotate_mae_with_cell_line(mae, cell_line_annotation)
 ```
