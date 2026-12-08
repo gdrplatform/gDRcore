@@ -75,9 +75,11 @@ test_that("convert_mae_to_raw_data keeps the data of an MAE with one experiment"
   expect_equal(NROW(raw), n_records(combo_only[[combo_name]]))
   expect_true(any(raw[[conc2]] > 0))
 
+  # co-dilution data are a combination experiment without single agents
   cd <- gDRutils::get_synthetic_data("finalMAE_combo_codilution_small")
+  expect_identical(names(cd), combo_name)
   raw <- convert_mae_to_raw_data(cd)
-  expect_equal(NROW(raw), n_records(cd[[gDRutils::get_supported_experiments("cd")]]))
+  expect_equal(NROW(raw), n_records(cd[[combo_name]]))
   expect_true(any(raw[[conc2]] > 0))
 })
 

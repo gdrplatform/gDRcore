@@ -1,3 +1,6 @@
+## gDRcore 1.13.15 - 2026-12-08
+* update the tests of co-dilution data, which gDRtestData now stores as combination experiments
+
 ## gDRcore 1.13.14 - 2026-12-07
 * change `identify_data_type()` to label every row with a second drug as combination, co-dilution data included
 
