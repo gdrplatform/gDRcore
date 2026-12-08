@@ -172,17 +172,20 @@ test_that("read_intermediate_data returns the SE saved after each step", {
   expect_error(read_intermediate_data(p_dir, "fit_SE", "combination"), "does not exist")
 })
 
-test_that("runDrugResponseProcessingPipeline processes co-dilution data", {
-  cd_name <- gDRutils::get_supported_experiments("cd")
+test_that("runDrugResponseProcessingPipeline processes co-dilution data as combination", {
+  combo_name <- gDRutils::get_supported_experiments("combo")
   set.seed(2)
   cell_lines <- gDRtestData::create_synthetic_cell_lines()
   drugs <- gDRtestData::create_synthetic_drugs()
 
   mae <- suppressWarnings(generateCodilutionSmall(cell_lines, drugs, save = FALSE))
-  expect_equal(names(MultiAssayExperiment::experiments(mae)), cd_name)
-  expect_true("Metrics" %in% SummarizedExperiment::assayNames(mae[[cd_name]]))
-  metrics <- gDRutils::convert_se_assay_to_dt(mae[[cd_name]], "Metrics")
-  expect_gt(NROW(metrics), 0L)
+  expect_equal(names(MultiAssayExperiment::experiments(mae)), combo_name)
+  metrics <- gDRutils::convert_se_assay_to_dt(mae[[combo_name]], "Metrics")
+  # one fit per drug pair, ratio and cell line along the total concentration
+  codil <- metrics[dilution_drug == "codilution"]
+  expect_gt(NROW(codil), 0L)
+  expect_true(all(codil[["ratio"]] == 1))
+  expect_false(all(codil[["fit_type"]] == "DRCTooFewPointsToFit"))
 })
 
 test_that("runDrugResponseProcessingPipeline passes on the warnings and log messages of create_SE", {

@@ -1,3 +1,6 @@
+## gDRcore 1.13.14 - 2026-12-07
+* change `identify_data_type()` to label every row with a second drug as combination, co-dilution data included
+
 ## gDRcore 1.13.13 - 2026-12-04
 * fix `convert_mae_to_raw_data()` for an MAE with a single experiment or with co-dilution and single-agent data
 

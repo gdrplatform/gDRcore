@@ -81,7 +81,7 @@ test_that("convert_mae_to_raw_data keeps the data of an MAE with one experiment"
   expect_true(any(raw[[conc2]] > 0))
 })
 
-test_that("convert_mae_to_raw_data works for co-dilution and single-agent data", {
+test_that("convert_mae_to_raw_data works for co-dilution data with single agents", {
   set.seed(2)
   df <- gDRtestData::prepareCodilutionData(cell_lines[seq_len(2), ], drugs[seq_len(3), ], noise = 0)
   conc2 <- gDRutils::get_env_identifiers("concentration2")
@@ -91,7 +91,9 @@ test_that("convert_mae_to_raw_data works for co-dilution and single-agent data",
   sa$Gnumber_2 <- sa$DrugName_2 <- sa$drug_moa_2 <- gDRutils::get_env_identifiers("untreated_tag")[1]
   sa$Barcode <- paste0(sa$Barcode, "_sa")
   mae <- purrr::quietly(runDrugResponseProcessingPipeline)(rbind(df, sa), nested_confounders = "Barcode")$result
-  expect_setequal(names(mae), c(gDRutils::get_supported_experiments("cd"), gDRutils::get_supported_experiments("sa")))
+  # co-dilution data are processed as combination
+  expect_setequal(names(mae),
+                  c(gDRutils::get_supported_experiments("combo"), gDRutils::get_supported_experiments("sa")))
 
   raw <- convert_mae_to_raw_data(mae)
   expect_gt(NROW(raw), 0L)

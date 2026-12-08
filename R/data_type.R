@@ -1,14 +1,13 @@
 #' Identify type of data
 #'
+#' Labels each row as control, single-agent, time-course or combination. Every row with a
+#' second drug is a combination, whatever its layout (matrix, co-treatment or co-dilution);
+#' the layout of a drug pair is given by \code{gDRutils::get_combo_layout}.
+#'
 #' @param dt data.table of raw drug response data
 #'           containing both treated and untreated values
-#' @param codilution_conc integer of maximum number of concentration ratio
-#'                        of co-treatment to classify as codilution data type;
-#'                        defaults to \code{2}
-#' @param matrix_conc integer of minimum number of concentration pairs
-#'                    of co-treatment to classify
-#'                    as co-treatment or matrix data type;
-#'                    defaults to \code{1}
+#' @param codilution_conc deprecated and ignored; co-dilution data are labelled as combination
+#' @param matrix_conc deprecated and ignored
 #'
 #' @keywords data_type
 #' @examples
@@ -41,8 +40,13 @@
 #'
 #' @author Bartosz Czech <czech.bartosz@@external.gene.com>
 identify_data_type <- function(dt,
-                               codilution_conc = 2,
-                               matrix_conc = 1) {
+                               codilution_conc = NULL,
+                               matrix_conc = NULL) {
+
+  if (!is.null(codilution_conc) || !is.null(matrix_conc)) {
+    warning("'codilution_conc' and 'matrix_conc' are deprecated and ignored: ",
+            "every row with a second drug is labelled as combination", call. = FALSE)
+  }
 
   # Get drug and concentration identifiers
   drug_ids <- get_relevant_ids(c("drug_name", "drug_name2", "drug_name3"), dt)
@@ -52,12 +56,8 @@ identify_data_type <- function(dt,
   drugs_cotrt_ids <- drug_ids[!names(drug_ids) %in% "drug_name"]
   conc_cotrt_ids <- conc_ids[!names(conc_ids) %in% "concentration"]
 
-  # Get untreated tag and cell line identifiers
+  # Get untreated tag
   untreated_tag <- c(gDRutils::get_env_identifiers("untreated_tag"), NA)
-  cell <- gDRutils::get_env_identifiers("cellline_name")
-
-  cols_pairs <- intersect(names(dt), c(drug_ids, cell, conc_ids))
-  drug_pairs <- unique(dt[, cols_pairs, with = FALSE])
 
   dt[, record_id := .I]
   dt[, type := NA_character_]
@@ -78,21 +78,10 @@ identify_data_type <- function(dt,
   time_course <- .is_time_course_plate(dt)
   dt$type[time_course] <- gDRutils::get_supported_experiments("time-course")
 
+  # every other row has a second drug: matrix, co-treatment and co-dilution data are all
+  # processed as combination
   if (length(conc_ids) > 1) {
-    missing_type_rows <- is.na(dt$type)
-    flat_data <- dt[missing_type_rows, cols_pairs, with = FALSE]
-    conc_ratio <- table(
-      round(log10(flat_data[[conc_ids[["concentration"]]]] /
-                    flat_data[[conc_ids[["concentration2"]]]]), 2)
-    )
-    conc_ratio <- conc_ratio[!names(conc_ratio) %in% c("Inf", "-Inf")]
-
-    type <- if (length(conc_ratio) <= codilution_conc) {
-      gDRutils::get_supported_experiments("cd")
-    } else {
-      gDRutils::get_supported_experiments("combo")
-    }
-    dt$type[missing_type_rows] <- type
+    dt$type[is.na(dt$type)] <- gDRutils::get_supported_experiments("combo")
   }
   dt
 }
