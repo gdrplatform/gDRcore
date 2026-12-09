@@ -48,7 +48,7 @@ test_that("combo_triple: test_synthetic_data", {
   # A co-treatment series takes its x_0 from the single-agent fit of the fixed drug; where that
   # fit does not converge, the series is fitted with a free x_0 (4-parameter Hill). For a few
   # series this depends on the build (4 of 1764 fits on the CI image), so the fit types are
-  # compared as a share and the values on the fits of the same type.
+  # compared as a share and the values, curve parameters included, on the fits of the same type.
   metrics <- lapply(list(original = original, reprocessed = mae$result), function(x) {
     data.table::as.data.table(gDRutils::convert_mae_assay_to_dt(x, "Metrics"))
   })
@@ -59,7 +59,7 @@ test_that("combo_triple: test_synthetic_data", {
   expect_identical(NROW(met), NROW(metrics$original))
   same_type <- met$fit_type_original == met$fit_type_reprocessed
   expect_gte(mean(same_type), 0.99)
-  for (metric in c("x_mean", "x_AOC", "x_max")) {
+  for (metric in c("x_mean", "x_AOC", "x_max", "xc50", "x_inf")) {
     expect_equal(met[same_type][[paste0(metric, "_reprocessed")]], met[same_type][[paste0(metric, "_original")]],
                  tolerance = combo_tolerance)
   }
