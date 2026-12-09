@@ -227,6 +227,21 @@ test_that("apply_combo_isobolograms produces isobolograms matching fit_SE.combin
   expect_lt(max(abs(as.numeric(ri$log2_CI) - as.numeric(ni$log2_CI)), na.rm = TRUE), 1e-10)
 })
 
+test_that("apply_combo_isobolograms skips the drug pairs that are not a matrix", {
+  # co-treatment pairs: drug 2 at two fixed concentrations
+  se <- gDRutils::get_synthetic_data("finalMAE_combo_2dose_nonoise")[[gDRutils::get_supported_experiments("combo")]]
+  local_mocked_bindings(.compute_smooth_matrix = function(...) stop("smooth matrix computed for a co-treatment pair"))
+  se_out <- apply_combo_isobolograms(se)
+
+  iso <- data.table::as.data.table(BumpyMatrix::unsplitAsDataFrame(
+    SummarizedExperiment::assay(se_out, "isobolograms"),
+    row.field = "row", column.field = "column"
+  ))
+  # one empty entry per pair, cell line and normalization type
+  expect_identical(setdiff(names(iso), c("row", "column")), "normalization_type")
+  expect_identical(NROW(iso), NROW(se) * NCOL(se) * 2L)
+})
+
 test_that("apply_combo_scores with excess_assay gives scores matching fit_SE.combinations", {
   fmae <- gDRutils::get_synthetic_data("finalMAE_combo_matrix_small")
   se <- fmae[[gDRutils::get_supported_experiments("combo")]]
