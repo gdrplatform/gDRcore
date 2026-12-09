@@ -153,3 +153,20 @@ test_that("add_PRISM_metrics leaves the session identifiers alone", {
   out <- expect_session_unchanged(add_PRISM_metrics(se, prism_curves()))
   expect_identical(NROW(prism_rows(out)), NROW(prism_curves()))
 })
+
+test_that("add_PRISM_metrics reads the identifiers the SE stores, not the session's", {
+  curves <- prism_curves()
+  data.table::setnames(curves, names(.PRISM_CUSTOM_COLUMNS), unname(.PRISM_CUSTOM_COLUMNS))
+  ref <- prism_rows(add_PRISM_metrics(prism_se(), prism_curves()))
+
+  # the session is on the defaults, the SE stores another cell line, duration and untreated tag
+  out <- expect_session_unchanged(
+    add_PRISM_metrics(.prism_se_with_own_identifiers(), curves), gDRutils::get_default_identifiers()
+  )
+  got <- prism_rows(out)
+  expect_identical(NROW(got), NROW(ref))
+  cols <- c("lua", "x_0", "x_inf", "ec50", "h", "r2", "prism_auc", "prism_ic50", "N_conc")
+  data.table::setorder(got, lua)
+  data.table::setorder(ref, lua)
+  expect_equal(as.data.frame(got[, cols, with = FALSE]), as.data.frame(ref[, cols, with = FALSE]))
+})

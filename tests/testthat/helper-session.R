@@ -43,3 +43,18 @@ expect_session_unchanged <- function(code, ids = .GUARD_SESSION_IDS) {
   se <- suppressWarnings(gDRutils::set_SE_identifiers(se, stored))
   suppressWarnings(gDRutils::standardize_se(se, use_default = FALSE))
 }
+
+# The single-agent SE of finalMAE_prism, as an SE that stores its own identifiers: the cell line and
+# duration columns are renamed, and the untreated tag is "ctrl" (a second drug column holds it), so
+# that it disagrees with a session on the defaults. Rename the cell line and Duration columns of the
+# PRISM table to .PRISM_CUSTOM_COLUMNS too.
+.PRISM_CUSTOM_COLUMNS <- c(clid = "CellID", Duration = "Dur_h")
+.prism_se_with_own_identifiers <- function() {
+  se <- MultiAssayExperiment::experiments(gDRutils::get_synthetic_data("finalMAE_prism"))[["single-agent"]]
+  drug2 <- gDRutils::get_SE_identifiers(se, "drug2", simplify = TRUE)
+  SummarizedExperiment::rowData(se)[[drug2]] <- "ctrl"
+  stored <- gDRutils::get_SE_identifiers(se)
+  stored[["untreated_tag"]] <- "ctrl"
+  se <- suppressWarnings(gDRutils::set_SE_identifiers(se, stored))
+  .with_custom_identifiers(se, list(cellline = "CellID", duration = "Dur_h"))
+}

@@ -151,6 +151,30 @@ test_that("add_PRISM_refit_metrics adds the refitted curves next to the gDR and 
   expect_identical(NROW(again_metrics), NROW(metrics))
 })
 
+test_that("add_PRISM_refit_metrics reads the identifiers the SE stores, not the session's", {
+  skip_if_not(prism_fit_available(), "dr4pl is not installed")
+  points <- prism_refit_points()
+  custom_points <- data.table::copy(points)
+  data.table::setnames(custom_points, names(.PRISM_CUSTOM_COLUMNS), unname(.PRISM_CUSTOM_COLUMNS))
+  se <- MultiAssayExperiment::experiments(gDRutils::get_synthetic_data("finalMAE_prism"))[["single-agent"]]
+  refit_rows <- function(x) {
+    m <- gDRutils::convert_se_assay_to_dt(x, "Metrics")
+    m <- m[m$fit_source == "PRISM_refit", ]
+    data.table::setorder(m, lua)
+  }
+  ref <- refit_rows(suppressWarnings(add_PRISM_refit_metrics(se, points)))
+
+  # the session is on the defaults, the SE stores another cell line, duration and untreated tag
+  out <- expect_session_unchanged(
+    suppressWarnings(add_PRISM_refit_metrics(.prism_se_with_own_identifiers(), custom_points)),
+    gDRutils::get_default_identifiers()
+  )
+  got <- refit_rows(out)
+  expect_identical(NROW(got), 3L)
+  cols <- c("lua", "x_0", "x_inf", "ec50", "h", "r2", "prism_auc", "N_conc")
+  expect_equal(as.data.frame(got[, cols, with = FALSE]), as.data.frame(ref[, cols, with = FALSE]))
+})
+
 test_that("prism_fit_fn fits gDR-processed data through apply_fit", {
   skip_if_not(prism_fit_available(), "dr4pl is not installed")
   se <- MultiAssayExperiment::experiments(gDRutils::get_synthetic_data("finalMAE_prism"))[["single-agent"]]
