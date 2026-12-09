@@ -1,5 +1,8 @@
-## gDRcore 1.13.16 - 2026-12-09
+## gDRcore 1.13.17 - 2026-12-09
 * change `apply_combo_isobolograms()` to skip the drug pairs that are not a matrix; their isobolograms stay empty
+
+## gDRcore 1.13.16 - 2026-12-09
+* update the tests of co-dilution data, which gDRtestData now stores as combination experiments
 
 ## gDRcore 1.13.15 - 2026-12-08
 * change the fits of co-dilution pairs to the significance rule of the single agents; matrix diagonals keep force_fit

@@ -2,7 +2,7 @@ Type: Package
 Package: gDRcore
 Title: Processing functions and interface to process and analyze drug
     dose-response data
-Version: 1.13.16
+Version: 1.13.17
 Date: 2026-12-09
 Authors@R: c(
     person("Bartosz", "Czech", , "czech.bartosz@external.gene.com", role = "aut",
@@ -44,7 +44,7 @@ Suggests:
     dr4pl,
     gDRstyle (>= 1.7.1),
     gDRimport (>= 1.11.9),
-    gDRtestData (>= 1.11.11),
+    gDRtestData (>= 1.13.5),
     IRanges,
     knitr,
     pkgbuild,

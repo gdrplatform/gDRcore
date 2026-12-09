@@ -47,12 +47,19 @@ test_that("fit_SE works as expected", {
 })
 
 test_that("fit_SE refits a processed co-dilution experiment", {
+  # MAEs processed before every two-drug row became combination hold a co-dilution
+  # experiment; one is built here with the steps of the pipeline
   cd_name <- gDRutils::get_supported_experiments("cd")
-  se <- gDRutils::get_synthetic_data("finalMAE_combo_codilution_small")[[cd_name]]
-  SummarizedExperiment::assays(se) <- SummarizedExperiment::assays(se)["Averaged"]
+  set.seed(2)
+  df <- gDRtestData::prepareCodilutionData(cell_lines[seq_len(2), ], drugs[seq_len(4), ], noise = 0)
+  se <- purrr::quietly(create_and_normalize_SE)(
+    df, data_type = cd_name, nested_confounders = gDRutils::get_env_identifiers("barcode")[1]
+  )$result
+  se <- purrr::quietly(average_SE)(se, data_type = cd_name)$result
 
-  # the SE still holds the processing metadata of the earlier run, with a
-  # sessionInfo; the refit replaces it instead of stopping on it
+  # the processing metadata of the earlier run held a sessionInfo; the refit
+  # replaces it instead of stopping on it
+  se <- gDRutils::set_SE_processing_metadata(se, value = list(session_info = utils::sessionInfo()))
   expect_s3_class(gDRutils::get_SE_processing_metadata(se)$session_info, "sessionInfo")
   fit_se <- suppressWarnings(fit_SE(se, data_type = cd_name))
   expect_true("Metrics" %in% SummarizedExperiment::assayNames(fit_se))
