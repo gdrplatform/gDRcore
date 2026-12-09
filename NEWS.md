@@ -1,5 +1,23 @@
-## gDRcore 1.13.11 - 2026-12-01
+## gDRcore 1.13.17 - 2026-12-09
 * remove three unused regular expressions that `.onLoad()` computed from the session identifiers and that no function read
+
+## gDRcore 1.13.16 - 2026-12-09
+* update the tests of co-dilution data, which gDRtestData now stores as combination experiments
+
+## gDRcore 1.13.15 - 2026-12-08
+* change the fits of co-dilution pairs to the significance rule of the single agents; matrix diagonals keep force_fit
+
+## gDRcore 1.13.14 - 2026-12-07
+* change `identify_data_type()` to label every row with a second drug as combination, co-dilution data included
+
+## gDRcore 1.13.13 - 2026-12-04
+* fix `convert_mae_to_raw_data()` for an MAE with a single experiment or with co-dilution and single-agent data
+
+## gDRcore 1.13.12 - 2026-12-03
+* add the missing help page of `restore_env_identifiers()` and update the raw data conversion help pages
+
+## gDRcore 1.13.11 - 2026-12-02
+* use the identifiers as names when gDRinternal is absent, instead of falling back to gDRtestData
 
 ## gDRcore 1.13.10 - 2026-12-01
 * add fit_prism_curve() and fits with PRISM's algorithm, of PRISM's replicate data or of gDR's Normalized assay

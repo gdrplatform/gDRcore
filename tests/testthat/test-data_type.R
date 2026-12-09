@@ -234,3 +234,15 @@ test_that("split_raw_data keeps the drug order of time-course combinations", {
   expect_equal(unique(partner_alone$Gnumber), "vehicle")
   expect_equal(unique(partner_alone$Gnumber_2), "DrugB")
 })
+
+test_that("identify_data_type labels co-dilution rows as combination", {
+  conc <- 10 ^ seq(-3, 0.5, 0.5)
+  dt <- data.table::data.table(Gnumber = "G00001", DrugName = "drug_a", drug_moa = "unknown",
+                               Gnumber_2 = "G00002", DrugName_2 = "drug_b", drug_moa_2 = "unknown",
+                               Concentration = c(0, conc), Concentration_2 = c(0, conc), clid = "CL00001")
+  res <- identify_data_type(data.table::copy(dt))
+  expect_identical(res[["type"]], c("control", rep(gDRutils::get_supported_experiments("combo"), length(conc))))
+
+  expect_warning(identify_data_type(data.table::copy(dt), codilution_conc = 2), "deprecated and ignored")
+  expect_warning(identify_data_type(data.table::copy(dt), matrix_conc = 1), "deprecated and ignored")
+})
