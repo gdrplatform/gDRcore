@@ -48,7 +48,7 @@ test_that("combo_triple: test_synthetic_data", {
   # A co-treatment series takes its x_0 from the single-agent fit of the fixed drug; where that
   # fit does not converge, the series is fitted with a free x_0 (4-parameter Hill). For a few
   # series this depends on the build (4 of 1764 fits on the CI image), so the fit types are
-  # compared as a share and the values, curve parameters included, on the fits of the same type.
+  # compared as a share and the values on the fits of the same type.
   metrics <- lapply(list(original = original, reprocessed = mae$result), function(x) {
     data.table::as.data.table(gDRutils::convert_mae_assay_to_dt(x, "Metrics"))
   })
@@ -59,8 +59,15 @@ test_that("combo_triple: test_synthetic_data", {
   expect_identical(NROW(met), NROW(metrics$original))
   same_type <- met$fit_type_original == met$fit_type_reprocessed
   expect_gte(mean(same_type), 0.99)
-  for (metric in c("x_mean", "x_AOC", "x_max", "xc50", "x_inf")) {
+  for (metric in c("x_mean", "x_AOC", "x_max", "x_inf")) {
     expect_equal(met[same_type][[paste0(metric, "_reprocessed")]], met[same_type][[paste0(metric, "_original")]],
                  tolerance = combo_tolerance)
   }
+  # an xc50 far below the tested doses is -Inf on some builds and a tiny value on others (5 of the
+  # fits on the CI image), so the finite xc50 values are compared and the rest as a share
+  finite_o <- is.finite(met$xc50_original)
+  finite_r <- is.finite(met$xc50_reprocessed)
+  expect_gte(mean(finite_o[same_type] == finite_r[same_type]), 0.99)
+  both <- same_type & finite_o & finite_r
+  expect_equal(met[both]$xc50_reprocessed, met[both]$xc50_original, tolerance = combo_tolerance)
 })
