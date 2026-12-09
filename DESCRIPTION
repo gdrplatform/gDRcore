@@ -2,8 +2,8 @@ Type: Package
 Package: gDRcore
 Title: Processing functions and interface to process and analyze drug
     dose-response data
-Version: 1.13.15
-Date: 2026-12-08
+Version: 1.13.16
+Date: 2026-12-09
 Authors@R: c(
     person("Bartosz", "Czech", , "czech.bartosz@external.gene.com", role = "aut",
            comment = c(ORCID = "0000-0002-9908-3007")),
@@ -31,7 +31,7 @@ Imports:
     checkmate,
     drc,
     futile.logger,
-    gDRutils (>= 1.11.31),
+    gDRutils (>= 1.13.13),
     jsonlite,
     MultiAssayExperiment,
     purrr,
