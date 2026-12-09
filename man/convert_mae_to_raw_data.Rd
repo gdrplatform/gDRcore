@@ -13,7 +13,8 @@ convert_mae_to_raw_data(mae)
 data.table with raw data
 }
 \description{
-Transform mae into raw data
+The raw data uses the default identifiers, also for experiments built with
+custom ones. The session identifiers are the same after the call as before.
 }
 \examples{
 mae <- gDRutils::get_synthetic_data("finalMAE_small")

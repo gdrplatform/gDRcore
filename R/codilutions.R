@@ -26,6 +26,10 @@ fit_combo_codilutions <- function(measured,
   }))
   valid <- ratios[keep]
 
+  # a co-dilution pair follows the significance rule of the single agents and the co-treatment
+  # series; the diagonals of a matrix keep their fit, as the isobolograms are computed from them
+  force_fit <- !identical(.pair_layout(measured[[id]], measured[[id2]]), "codilution")
+
   fits <- vector("list", length(valid))
   for (i in seq_along(fits)) {
     fits[[i]] <- fit_codilution_series(
@@ -35,7 +39,8 @@ fit_combo_codilutions <- function(measured,
       e_0 = e_0,
       GR_0 = GR_0,
       normalization_type,
-      fit_args = fit_args
+      fit_args = fit_args,
+      force_fit = force_fit
     )
   }
 
@@ -54,7 +59,8 @@ fit_codilution_series <- function(measured,
                                   e_0,
                                   GR_0,
                                   normalization_type,
-                                  fit_args = list()) {
+                                  fit_args = list(),
+                                  force_fit = TRUE) {
   ratio <- unique(
     gDRutils::round_concentration(
       measured[[series_2]] / measured[[series_1]],
@@ -74,10 +80,32 @@ fit_codilution_series <- function(measured,
     GR_0 = GR_0,
     normalization_type = normalization_type,
     cap = 0.2,
-    force_fit = TRUE,
+    force_fit = force_fit,
     fit_args = fit_args
   )
 
   codilution_fit$ratio <- ratio
   codilution_fit
+}
+
+
+#' Layout of one drug pair and cell line
+#'
+#' @param conc_1 numeric vector with the concentrations of drug 1 in the wells with both drugs
+#' @param conc_2 numeric vector with the concentrations of drug 2 in the same wells
+#'
+#' @return string with the layout of \code{gDRutils::get_combo_layout()}: \code{"matrix"},
+#'   \code{"cotreatment"} or \code{"codilution"}; \code{NA} without wells with both drugs
+#' @keywords internal
+.pair_layout <- function(conc_1, conc_2) {
+  ids <- gDRutils::get_env_identifiers(c("drug_name", "drug_name2", "cellline_name", "concentration", "concentration2"),
+                                       simplify = FALSE)
+  dt <- data.table::data.table("drug_1", "drug_2", "cell_line", conc_1, conc_2)
+  data.table::setnames(dt, unlist(ids))
+  layout <- gDRutils::get_combo_layout(dt)$combo_layout
+  if (length(layout)) {
+    layout
+  } else {
+    NA_character_
+  }
 }

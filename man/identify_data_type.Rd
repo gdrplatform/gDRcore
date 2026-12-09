@@ -4,27 +4,24 @@
 \alias{identify_data_type}
 \title{Identify type of data}
 \usage{
-identify_data_type(dt, codilution_conc = 2, matrix_conc = 1)
+identify_data_type(dt, codilution_conc = NULL, matrix_conc = NULL)
 }
 \arguments{
 \item{dt}{data.table of raw drug response data
 containing both treated and untreated values}
 
-\item{codilution_conc}{integer of maximum number of concentration ratio
-of co-treatment to classify as codilution data type;
-defaults to \code{2}}
+\item{codilution_conc}{deprecated and ignored; co-dilution data are labelled as combination}
 
-\item{matrix_conc}{integer of minimum number of concentration pairs
-of co-treatment to classify
-as co-treatment or matrix data type;
-defaults to \code{1}}
+\item{matrix_conc}{deprecated and ignored}
 }
 \value{
 data.table of raw drug response data with additional column \code{type}
 with the info of data type for a given row of data.table
 }
 \description{
-Identify type of data
+Labels each row as control, single-agent, time-course or combination. Every row with a
+second drug is a combination, whatever its layout (matrix, co-treatment or co-dilution);
+the layout of a drug pair is given by \code{gDRutils::get_combo_layout}.
 }
 \examples{
 conc <- rep(seq(0, 0.3, 0.1), 2)

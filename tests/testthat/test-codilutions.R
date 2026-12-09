@@ -55,3 +55,29 @@ test_that("fit_codilution_series works as expected", {
   expect_true(all(c("ratio", "fit_message") %in% colnames(obs)))
   expect_equal(obs$ratio, ratio, tolerance = 10e-3)
 })
+
+test_that("fit_combo_codilutions fits co-dilution pairs with the significance rule", {
+  concs <- 10 * 3 ^ seq(0, -8, -1)
+  nested_identifiers <- c("Concentration", "Concentration_2")
+
+  # a co-dilution pair without effect: one ratio, a flat response
+  # small noise that alternates along the first drug, so that every diagonal varies
+  noise <- function(conc) 0.01 * (-1) ^ match(conc, concs)
+  flat_codil <- data.table::data.table(Concentration = concs, Concentration_2 = concs,
+                                       x = 1 + noise(concs), normalization_type = "GR")
+  obs <- fit_combo_codilutions(flat_codil, nested_identifiers, "GR")
+  expect_identical(obs$fit_type, "DRCConstantFitResult")
+  # the same series fitted with force_fit, as before, keeps a curve
+  forced <- purrr::quietly(fit_codilution_series)(flat_codil, "Concentration", "Concentration_2",
+                                                  e_0 = 1, GR_0 = 1, normalization_type = "GR",
+                                                  force_fit = TRUE)$result
+  expect_false(forced$fit_type == "DRCConstantFitResult")
+
+  # the diagonals of a matrix keep their fit, as the isobolograms are computed from them
+  flat_matrix <- data.table::data.table(Concentration = rep(concs, length(concs)),
+                                        Concentration_2 = rep(concs, each = length(concs)),
+                                        normalization_type = "GR")
+  flat_matrix$x <- 1 + noise(flat_matrix$Concentration)
+  obs_matrix <- purrr::quietly(fit_combo_codilutions)(flat_matrix, nested_identifiers, "GR")$result
+  expect_false(any(obs_matrix$fit_type == "DRCConstantFitResult"))
+})
