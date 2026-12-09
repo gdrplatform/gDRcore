@@ -1,3 +1,6 @@
+## gDRcore 1.13.17 - 2026-12-09
+* remove three unused regular expressions that `.onLoad()` computed from the session identifiers and that no function read
+
 ## gDRcore 1.13.16 - 2026-12-09
 * update the tests of co-dilution data, which gDRtestData now stores as combination experiments
 
