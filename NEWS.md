@@ -1,5 +1,8 @@
+## gDRcore 1.13.18 - 2026-12-10
+* change `apply_combo_isobolograms()` to skip co-dilution pairs, which have no drug matrix
+
 ## gDRcore 1.13.17 - 2026-12-09
-* change `apply_combo_isobolograms()` to skip the drug pairs that are not a matrix; their isobolograms stay empty
+* remove three unused regular expressions that `.onLoad()` computed from the session identifiers and that no function read
 
 ## gDRcore 1.13.16 - 2026-12-09
 * update the tests of co-dilution data, which gDRtestData now stores as combination experiments
