@@ -168,5 +168,8 @@ test_that("add_PRISM_metrics reads the identifiers the SE stores, not the sessio
   cols <- c("lua", "x_0", "x_inf", "ec50", "h", "r2", "prism_auc", "prism_ic50", "N_conc")
   data.table::setorder(got, lua)
   data.table::setorder(ref, lua)
-  expect_equal(as.data.frame(got[, cols, with = FALSE]), as.data.frame(ref[, cols, with = FALSE]))
+  expect_equal(
+    data.table::as.data.table(got[, cols, with = FALSE]), data.table::as.data.table(ref[, cols, with = FALSE]),
+    ignore_attr = TRUE
+  )
 })

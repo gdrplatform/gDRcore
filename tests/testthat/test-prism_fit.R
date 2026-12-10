@@ -172,7 +172,10 @@ test_that("add_PRISM_refit_metrics reads the identifiers the SE stores, not the 
   got <- refit_rows(out)
   expect_identical(NROW(got), 3L)
   cols <- c("lua", "x_0", "x_inf", "ec50", "h", "r2", "prism_auc", "N_conc")
-  expect_equal(as.data.frame(got[, cols, with = FALSE]), as.data.frame(ref[, cols, with = FALSE]))
+  expect_equal(
+    data.table::as.data.table(got[, cols, with = FALSE]), data.table::as.data.table(ref[, cols, with = FALSE]),
+    ignore_attr = TRUE
+  )
 })
 
 test_that("prism_fit_fn fits gDR-processed data through apply_fit", {

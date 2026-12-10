@@ -54,7 +54,7 @@ test_that("apply_combo_scores reads the concentration columns the SE names, not 
   ref <- suppressWarnings(apply_combo_scores(se))
   got <- expect_session_unchanged(suppressWarnings(apply_combo_scores(custom)))
   to_dt <- function(x) gDRutils::convert_se_assay_to_dt(x, "scores")
-  expect_equal(as.data.frame(to_dt(got)), as.data.frame(to_dt(ref)), ignore_attr = TRUE)
+  expect_equal(data.table::as.data.table(to_dt(got)), data.table::as.data.table(to_dt(ref)), ignore_attr = TRUE)
 })
 
 

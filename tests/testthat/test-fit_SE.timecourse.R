@@ -1081,9 +1081,9 @@ test_that("compute_growth_rates reads the duration column the SE names, not the 
   data_only <- function(dt) {
     dt <- data.table::copy(dt)
     data.table::setattr(dt, "growth_rates_step", NULL)
-    as.data.frame(dt)
+    data.table::as.data.table(dt)
   }
-  expect_equal(data_only(got), data_only(ref))
+  expect_equal(data_only(got), data_only(ref), ignore_attr = TRUE)
 })
 
 test_that("fit_SE.timecourse fits an SE that names its duration column differently", {
