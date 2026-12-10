@@ -1044,3 +1044,58 @@ test_that("compute_growth_rates reports sd_NormalizedGrowthRate on every path", 
   none <- compute_growth_rates(.make_tc_plates_se(), list(early = c(0, 24)), c(early = "None"))
   expect_equal(none$sd_NormalizedGrowthRate, none$sd_GrowthRate)
 })
+
+
+# ---------------------------------------------------------------------------
+# identifiers: the SE's own, not the session's
+# ---------------------------------------------------------------------------
+
+# the same SE with the duration column under another name and the identifiers saying so;
+# .tc_session is a session that disagrees with the SE on that one column (the SE stores only
+# its duration, so every other identifier is the session's, as it should be)
+.tc_session <- list(duration = "Elapsed")
+.tc_custom_duration <- function(se, name = "Time_h") {
+  assay <- SummarizedExperiment::assay(se, "LogFoldChange")
+  SummarizedExperiment::assay(se, "LogFoldChange") <-
+    gDRutils::rename_bumpy(assay, c(Duration = name))
+  suppressWarnings(gDRutils::set_SE_identifiers(se, list(duration = name)))
+}
+
+test_that("get_period_timepoints reads the duration column the SE names, not the session's", {
+  custom <- .tc_custom_duration(se_tc_small)
+  ref <- get_period_timepoints(se_tc_small, periods_std)
+  expect_true(all(ref$n > 0L))
+
+  got <- expect_session_unchanged(suppressWarnings(get_period_timepoints(custom, periods_std)), .tc_session)
+  expect_identical(got, ref)
+})
+
+test_that("compute_growth_rates reads the duration column the SE names, not the session's", {
+  custom <- .tc_custom_duration(se_tc_small)
+  ref <- compute_growth_rates(se_tc_small, periods_std, norm_map_std)
+
+  got <- expect_session_unchanged(
+    suppressWarnings(compute_growth_rates(custom, periods_std, norm_map_std)), .tc_session
+  )
+  # the table records the rate function, which names the duration column: compare the data
+  data_only <- function(dt) {
+    dt <- data.table::copy(dt)
+    data.table::setattr(dt, "growth_rates_step", NULL)
+    data.table::as.data.table(dt)
+  }
+  expect_equal(data_only(got), data_only(ref), ignore_attr = TRUE)
+})
+
+test_that("fit_SE.timecourse fits an SE that names its duration column differently", {
+  custom <- .tc_custom_duration(se_tc_small)
+  ref <- suppressWarnings(fit_SE.timecourse(se_tc_small, periods_std, norm_map_std))
+
+  got <- expect_session_unchanged(
+    suppressWarnings(fit_SE.timecourse(custom, periods_std, norm_map_std)), .tc_session
+  )
+  expect_identical(SummarizedExperiment::assayNames(got), SummarizedExperiment::assayNames(ref))
+  expect_identical(
+    NROW(gDRutils::convert_se_assay_to_dt(got, "Metrics")),
+    NROW(gDRutils::convert_se_assay_to_dt(ref, "Metrics"))
+  )
+})
