@@ -818,6 +818,7 @@ apply_combo_scores <- function(se,
                                score_FUN = calculate_score,
                                isobolograms_assay = "isobolograms") {
   checkmate::assert_class(se, "SummarizedExperiment")
+  gDRutils::local_SE_identifiers(se)
   checkmate::assert_string(scores_assay)
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)

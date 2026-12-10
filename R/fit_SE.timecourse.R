@@ -151,6 +151,10 @@ fit_SE.timecourse <- function(se,
     ))
   }
 
+  # Both stages read the SE with its own identifiers, not the session's
+  checkmate::assert_class(se, "SummarizedExperiment")
+  gDRutils::local_SE_identifiers(se)
+
   # --- Stage 1: growth rates ---
   se_gr <- growth_rates_to_se(
     compute_growth_rates(
@@ -306,6 +310,7 @@ compute_growth_rates <- function(se,
                                  rate_fn = NULL) {
 
   checkmate::assert_class(se, "SummarizedExperiment")
+  gDRutils::local_SE_identifiers(se)
   .assert_periods(periods)
   checkmate::assert_character(normalization_map, min.len = 1L, names = "named",
                               any.missing = FALSE)
@@ -524,6 +529,7 @@ growth_rates_to_se <- function(growth_dt) {
 #' @export
 get_period_timepoints <- function(se, periods, lfc_assay = NULL) {
   checkmate::assert_class(se, "SummarizedExperiment")
+  gDRutils::local_SE_identifiers(se)
   .assert_periods(periods)
   checkmate::assert_string(lfc_assay, null.ok = TRUE)
 

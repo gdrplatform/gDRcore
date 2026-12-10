@@ -1,5 +1,10 @@
-## gDRcore 1.13.18 - 2026-12-10
+## gDRcore 1.13.19 - 2026-12-10
 * change `apply_combo_isobolograms()` to skip co-dilution pairs, which have no drug matrix
+
+## gDRcore 1.13.18 - 2026-12-09
+* read the identifiers an SE stores, not the session's, in the seven functions that take one (needs gDRutils 1.13.15)
+* fix `get_period_timepoints()` returning no timepoints for an SE whose duration column is not the session's
+* add tests that these functions leave the session identifiers alone, and one recording the pipeline's known leak
 
 ## gDRcore 1.13.17 - 2026-12-09
 * remove three unused regular expressions that `.onLoad()` computed from the session identifiers and that no function read
