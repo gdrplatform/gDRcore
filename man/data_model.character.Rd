@@ -7,13 +7,15 @@
 \method{data_model}{character}(x)
 }
 \arguments{
-\item{x}{character with experiment name}
+\item{x}{string with experiment name}
 }
 \value{
-string with the information of the raw data follows single-agent or
-combination data model
+string with the data model (the experiment group) of the experiment:
+single-agent, combination or time-course for the built-in experiments
 }
 \description{
-Detect model of data from experiment name
+The data model is the group of the record of the experiment type in the
+experiment-type registry, see \code{gDRutils::get_experiment_type()}: the
+co-dilution experiment, for example, follows the single-agent data model.
 }
 \keyword{utils}

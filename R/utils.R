@@ -242,18 +242,23 @@ data_model.data.table <- function(x) {
 
 #' Detect model of data from experiment name
 #'
-#' @param x character with experiment name
+#' The data model is the group of the record of the experiment type in the
+#' experiment-type registry, see \code{gDRutils::get_experiment_type()}: the
+#' co-dilution experiment, for example, follows the single-agent data model.
 #'
-#' @return string with the information of the raw data follows single-agent or
-#' combination data model
+#' @param x string with experiment name
+#'
+#' @return string with the data model (the experiment group) of the experiment:
+#' single-agent, combination or time-course for the built-in experiments
 #' @keywords utils
 #' @export
 data_model.character <- function(x) {
 
+  checkmate::assert_string(x)
   checkmate::assert_subset(x, gDRutils::get_supported_experiments())
 
-  exp_v <- gDRutils::get_experiment_groups()
-  names(exp_v[grep(x, exp_v)])
+  # the group of the record of the experiment type (single-agent for co-dilution)
+  gDRutils::get_experiment_type(x)[["group"]]
 }
 
 
@@ -267,10 +272,11 @@ validate_data_models_availability <- function(d_types, s_d_models) {
   checkmate::assert_character(d_types)
   checkmate::assert_character(s_d_models, null.ok = TRUE)
 
-  dm_v <- gDRutils::get_experiment_groups()
-
-  req_d_models <-
-    unique(names(dm_v)[vapply(dm_v, function(x) any(d_types %in% x), logical(1))])
+  # the groups of the registry records, in the order of get_experiment_groups()
+  recs <- gDRutils::get_experiment_types()
+  groups <- vapply(recs, function(r) r[["group"]], character(1))
+  req_d_models <- unique(groups)
+  req_d_models <- req_d_models[req_d_models %in% groups[names(recs) %in% d_types]]
   f_models <- req_d_models[!req_d_models %in% s_d_models]
   if (length(f_models)) {
     msg1 <-
@@ -286,7 +292,13 @@ validate_data_models_availability <- function(d_types, s_d_models) {
 #'
 #' @param x data.table with raw data or \code{SummarizedExperiment} object
 #' with gDR assays
-#' @param data_model single-agent vs combination
+#' @param data_model data model (experiment group), for example single-agent
+#' vs combination
+#'
+#' @details The nested identifiers of a data model are the nested roles of its
+#' record in the experiment-type registry (\code{gDRutils::get_experiment_type()}),
+#' resolved to column names: those of the session for a \code{data.table}, those
+#' stored in the object for a \code{SummarizedExperiment}.
 #'
 #' @examples
 #' get_default_nested_identifiers(data.table::data.table())
@@ -306,11 +318,7 @@ get_default_nested_identifiers <- function(x, data_model = NULL) {
 get_default_nested_identifiers.data.table <- function(x, data_model = NULL) {
 
   checkmate::assert_data_table(x)
-  checkmate::assert_choice(
-    data_model,
-    gDRutils::get_supported_experiments(),
-    null.ok = TRUE
-  )
+  checkmate::assert_choice(data_model, .data_model_choices(), null.ok = TRUE)
 
   .get_default_nested_identifiers(se = NULL, data_model = NULL)
 
@@ -326,78 +334,108 @@ get_default_nested_identifiers.SummarizedExperiment <- function(
   .get_default_nested_identifiers(x, data_model)
 }
 
+# The nested identifiers of every experiment group, or of one group: the nested roles of the
+# registry record of the group, resolved to column names by resolve_roles().
 #' @keywords utils
 #' @keywords internal
 .get_default_nested_identifiers <- function(se = NULL, data_model = NULL) {
 
-  checkmate::assert_choice(
-    data_model, gDRutils::get_supported_experiments(),
-    null.ok = TRUE
-  )
+  checkmate::assert_choice(data_model, .data_model_choices(), null.ok = TRUE)
 
-  tc_name <- gDRutils::get_supported_experiments("time-course")
-  sa_name <- gDRutils::get_supported_experiments("sa")
-  combo_name <- gDRutils::get_supported_experiments("combo")
-
-  ml <- list()
-  ml[[sa_name]] <- .get_default_single_agent_nested_identifiers(se)
-  ml[[combo_name]] <- .get_default_combination_nested_identifiers(se)
-  ml[[tc_name]] <- .get_default_time_course_nested_identifiers(se)
-
-  if (is.null(data_model)) {
-    ml
-  } else {
-    ml[[data_model]]
+  groups <- names(gDRutils::get_experiment_groups())
+  # a name that is not a group (co-dilution) has no entry, as before
+  if (!is.null(data_model)) {
+    return(if (data_model %in% groups) .group_nested_identifiers(data_model, se))
   }
 
+  stats::setNames(lapply(groups, .group_nested_identifiers, se = se), groups)
+}
+
+# What a data model can be called: an experiment name, or the name of a group (the two are
+# the same for the built-in experiments, except for co-dilution, which has no group of its own).
+#' @keywords utils
+#' @keywords internal
+.data_model_choices <- function() {
+  union(gDRutils::get_supported_experiments(), names(gDRutils::get_experiment_groups()))
+}
+
+# The record that stands for an experiment group: the record that bears the name of the
+# group (single-agent for the group of single-agent and co-dilution), otherwise the first
+# record of the group in the order of the registry (built-in types, then registration order).
+#' @keywords utils
+#' @keywords internal
+.group_record <- function(group) {
+  recs <- gDRutils::get_experiment_types()
+  in_group <- recs[vapply(recs, function(r) identical(r[["group"]], group), logical(1))]
+  if (length(in_group) == 0L) {
+    stop(sprintf("No experiment type belongs to the group '%s'", group))
+  }
+  if (group %in% names(in_group)) in_group[[group]] else in_group[[1L]]
+}
+
+#' @keywords utils
+#' @keywords internal
+.group_nested_identifiers <- function(group, se = NULL) {
+  resolve_roles(.group_record(group)[["nested_roles"]], se = se)
+}
+
+# The nested identifiers of one experiment type, by name or key: the nested roles of its
+# record, resolved to column names.
+#' @keywords utils
+#' @keywords internal
+.type_nested_identifiers <- function(type, se = NULL) {
+  resolve_roles(gDRutils::get_experiment_type(type)[["nested_roles"]], se = se)
 }
 
 #' @keywords utils
 #' @keywords internal
 .get_default_single_agent_nested_identifiers <- function(se = NULL) {
-  if (is.null(se)) {
-    gDRutils::get_env_identifiers("concentration")
-  } else {
-    gDRutils::get_SE_identifiers(se, "concentration")
-  }
+  .type_nested_identifiers(gDRutils::get_supported_experiments("sa"), se)
 }
 
 #' @keywords utils
 #' @keywords internal
 .get_default_combination_nested_identifiers <- function(se = NULL) {
-  identifiers <- if (is.null(se)) {
-    gDRutils::get_env_identifiers(
-      k = c("concentration", "concentration2"),
-      simplify = FALSE
-    )
-  } else {
-    gDRutils::get_SE_identifiers(
-      se = se,
-      id_type = c("concentration", "concentration2"),
-      simplify = FALSE
-    )
-  }
-
-  as.character(unlist(identifiers))
+  .type_nested_identifiers(gDRutils::get_supported_experiments("combo"), se)
 }
 
 #' @keywords utils
 #' @keywords internal
 .get_default_time_course_nested_identifiers <- function(se = NULL) {
-  identifiers <- if (is.null(se)) {
-    gDRutils::get_env_identifiers(
-      k = c("concentration", "duration"),
-      simplify = FALSE
-    )
+  .type_nested_identifiers(gDRutils::get_supported_experiments("time-course"), se)
+}
+
+# Resolve identifier roles (the keys of the identifier list, for example "concentration") to
+# column names. This is the one place where a role becomes a name, for the nested identifiers
+# and for whatever reads the roles of a registry record next:
+#   - identifiers: an explicit named list or vector, role -> column name(s), takes precedence;
+#   - se: the identifiers stored in the SummarizedExperiment (gDRutils::get_SE_identifiers());
+#   - neither: the identifiers of the session, for a table (gDRutils::get_env_identifiers()).
+# Returns the column names as an unnamed character vector, in the order of the roles; a role
+# that has several names contributes all of them.
+#' @keywords utils
+#' @keywords internal
+resolve_roles <- function(roles, se = NULL, identifiers = NULL) {
+  checkmate::assert_character(roles, any.missing = FALSE)
+  checkmate::assert_class(se, "SummarizedExperiment", null.ok = TRUE)
+  checkmate::assert_multi_class(identifiers, c("list", "character"), null.ok = TRUE)
+
+  resolved <- if (!is.null(identifiers)) {
+    missing_roles <- setdiff(roles, names(identifiers))
+    if (length(missing_roles) > 0L) {
+      stop(sprintf(
+        "'identifiers' lacks the role(s): %s. It names: %s",
+        toString(shQuote(missing_roles)), toString(shQuote(names(identifiers)))
+      ))
+    }
+    identifiers[roles]
+  } else if (is.null(se)) {
+    gDRutils::get_env_identifiers(k = roles, simplify = FALSE)
   } else {
-    gDRutils::get_SE_identifiers(
-      se = se,
-      id_type = c("concentration", "duration"),
-      simplify = FALSE
-    )
+    gDRutils::get_SE_identifiers(se = se, id_type = roles, simplify = FALSE)
   }
 
-  as.character(unlist(identifiers))
+  as.character(unlist(resolved, use.names = FALSE))
 }
 
 #' @keywords utils

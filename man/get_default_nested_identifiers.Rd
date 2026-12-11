@@ -16,13 +16,20 @@ get_default_nested_identifiers(x, data_model = NULL)
 \item{x}{data.table with raw data or \code{SummarizedExperiment} object
 with gDR assays}
 
-\item{data_model}{single-agent vs combination}
+\item{data_model}{data model (experiment group), for example single-agent
+vs combination}
 }
 \value{
 vector of nested identifiers
 }
 \description{
 Get default nested identifiers
+}
+\details{
+The nested identifiers of a data model are the nested roles of its
+record in the experiment-type registry (\code{gDRutils::get_experiment_type()}),
+resolved to column names: those of the session for a \code{data.table}, those
+stored in the object for a \code{SummarizedExperiment}.
 }
 \examples{
 get_default_nested_identifiers(data.table::data.table())
