@@ -260,7 +260,11 @@ Time-course data is recognized by repeated readings of the same well on a
 plate that also has a reading at exactly time zero and at least three time
 points; a plate read repeatedly without a reading at time zero is processed
 as end-point data, with a warning. Time-course data
-is created and normalized, and stops at the \code{"LogFoldChange"} assay: growth
+is created, normalized and averaged like the other types: next to the
+\code{"LogFoldChange"} assay it gets the vehicle wells in \code{"Controls"}
+and the RV of every frame after time zero in \code{"Normalized"} and
+\code{"Averaged"} (the readout over the trimmed mean of the vehicle readouts
+of the same plate, cell line and time). The fit step passes it through: growth
 rates depend on time windows chosen per experiment, so they are computed
 afterwards with \code{\link{compute_growth_rates}} or
 \code{\link{fit_SE.timecourse}}.

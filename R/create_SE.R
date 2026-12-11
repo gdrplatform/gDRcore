@@ -145,9 +145,6 @@ create_SE <- function(df_,
   if (data_type == tc_name) {
     trt_conditions <- seq_len(NROW(mapping_entries))
     sa_conditions <- c()
-    map_untreated <- function(x) {
-      FALSE
-    }
   }
 
   treated <- mapping_entries[trt_conditions, ]
@@ -187,8 +184,13 @@ create_SE <- function(df_,
   data_fields <- c(md$data_fields, "row_id", "col_id", "swap_sa")
 
   # Pre-compute values used identically in every iteration.
-  untrt_cols <- intersect(c("CorrectedReadout", "record_id", nested_confounders), names(dfs))
   duration_col <- gDRutils::get_env_identifiers("duration")
+  # a time-course control reading belongs to a time: its Duration travels with it
+  untrt_cols <- intersect(
+    c("CorrectedReadout", "record_id", nested_confounders,
+      if (data_type == tc_name) duration_col),
+    names(dfs)
+  )
   empty_untrt <- data.table::data.table(CorrectedReadout = NA, isDay0 = FALSE)
   empty_day0 <- data.table::data.table(CorrectedReadout = NA, isDay0 = FALSE)
 

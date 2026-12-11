@@ -1,3 +1,8 @@
+## gDRcore 1.13.20 - 2026-12-11
+* add the vehicle wells to `Controls`, and the RV of every frame to `Normalized` and `Averaged`, of time-course data
+* change the pipeline to normalize and average time-course data; `normalize_SE()` upgrades old objects
+* fix `aggregate_ref()` for two nested confounders; add `period` to the default series identifiers of time-course
+
 ## gDRcore 1.13.19 - 2026-12-10
 * change `apply_combo_isobolograms()` to skip co-dilution pairs, which have no drug matrix
 

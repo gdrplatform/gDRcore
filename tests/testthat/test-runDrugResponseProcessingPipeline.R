@@ -124,19 +124,26 @@ test_that("runDrugResponseProcessingPipeline processes time-course data", {
                                            (1 - Concentration / (Concentration + potency[Gnumber])))]
   input_dt[, replicate := NULL]
 
-  expect_message(
+  # the pipeline no longer stops at the LogFoldChange assay: the normalize and average steps
+  # make the RV of every frame; only the fit step passes time-course data through
+  msgs <- testthat::capture_messages(
     mae <- runDrugResponseProcessingPipeline(data.table::copy(input_dt),
-                                             nested_confounders = "Barcode"),
-    "Time-course data stops at the LogFoldChange assay"
+                                             nested_confounders = "Barcode")
   )
+  expect_false(any(grepl("stops at the LogFoldChange", msgs)))
   expect_equal(names(MultiAssayExperiment::experiments(mae)), tc_name)
   expect_equal(SummarizedExperiment::assayNames(mae[[tc_name]]),
-               c("RawTreated", "Controls", "LogFoldChange"))
+               c("RawTreated", "Controls", "LogFoldChange", "Normalized", "Averaged"))
+  av <- gDRutils::convert_se_assay_to_dt(mae[[tc_name]], "Averaged")
+  expect_identical(unique(av$normalization_type), "RV")
+  expect_equal(av[DrugName == "DrugA" & Concentration == 0.1 & Duration == 48, x], 0.5)
 
   # the same SE as the time-course report builds step by step
   .drop_record_id <- function(dt) dt[, setdiff(names(dt), "record_id"), with = FALSE]
-  se_ref <- normalize_SE(create_SE(data.table::copy(input_dt), data_type = tc_name),
-                         data_type = tc_name)
+  se_ref <- average_SE(
+    normalize_SE(create_SE(data.table::copy(input_dt), data_type = tc_name), data_type = tc_name),
+    data_type = tc_name
+  )
   for (assay_name in SummarizedExperiment::assayNames(se_ref)) {
     expect_equal(
       .drop_record_id(gDRutils::convert_se_assay_to_dt(mae[[tc_name]], assay_name)),
@@ -144,6 +151,23 @@ test_that("runDrugResponseProcessingPipeline processes time-course data", {
       ignore_attr = TRUE
     )
   }
+
+  # a partial run starts from the average step of a time-course object
+  p_dir <- file.path(tempdir(), "tc_partial")
+  dir.create(p_dir)
+  on.exit(unlink(p_dir, TRUE), add = TRUE)
+  mae1 <- suppressMessages(runDrugResponseProcessingPipeline(
+    data.table::copy(input_dt), nested_confounders = "Barcode", data_dir = p_dir
+  ))
+  mae2 <- suppressMessages(runDrugResponseProcessingPipeline(
+    data.table::copy(input_dt), nested_confounders = "Barcode", data_dir = p_dir,
+    partial_run = TRUE, start_from = "average_SE"
+  ))
+  expect_equal(SummarizedExperiment::assayNames(mae2[[tc_name]]),
+               SummarizedExperiment::assayNames(mae1[[tc_name]]))
+  expect_equal(gDRutils::convert_se_assay_to_dt(mae2[[tc_name]], "Averaged"),
+               gDRutils::convert_se_assay_to_dt(mae1[[tc_name]], "Averaged"),
+               ignore_attr = TRUE)
 })
 
 test_that("read_intermediate_data returns the SE saved after each step", {

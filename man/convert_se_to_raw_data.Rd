@@ -17,6 +17,13 @@ The SE is first standardized, so the raw data uses the default identifiers
 also when the SE was built with custom ones. The session identifiers are the
 same after the call as before.
 }
+\details{
+A reading that is both a treated well and a control comes back from
+both assays: the vehicle wells of a time-course SE are rows of
+\code{"RawTreated"} and are also stored in \code{"Controls"}, once for every
+row of the SE. Use \code{\link{convert_mae_to_raw_data}}, which keeps one
+record per \code{record_id}, to get each reading once.
+}
 \examples{
 mae <- gDRutils::get_synthetic_data("finalMAE_small")
 se <- mae[[1]]

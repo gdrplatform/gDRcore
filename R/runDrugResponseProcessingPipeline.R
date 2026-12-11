@@ -121,7 +121,11 @@
 #' plate that also has a reading at exactly time zero and at least three time
 #' points; a plate read repeatedly without a reading at time zero is processed
 #' as end-point data, with a warning. Time-course data
-#' is created and normalized, and stops at the \code{"LogFoldChange"} assay: growth
+#' is created, normalized and averaged like the other types: next to the
+#' \code{"LogFoldChange"} assay it gets the vehicle wells in \code{"Controls"}
+#' and the RV of every frame after time zero in \code{"Normalized"} and
+#' \code{"Averaged"} (the readout over the trimmed mean of the vehicle readouts
+#' of the same plate, cell line and time). The fit step passes it through: growth
 #' rates depend on time windows chosen per experiment, so they are computed
 #' afterwards with \code{\link{compute_growth_rates}} or
 #' \code{\link{fit_SE.timecourse}}.
@@ -369,23 +373,13 @@ runDrugResponseProcessingPipeline <- function(x,
       )
 
       is_time_course <- data_type == gDRutils::get_supported_experiments("time-course")
-      if (is_time_course) {
-        message("Time-course data stops at the LogFoldChange assay, ",
-                "see compute_growth_rates() and fit_SE.timecourse()")
-      }
 
       # 3rd step - Average SE
-      # time-course passes its SE through, so that partial runs keep their steps
-      if (is_time_course) {
-        average_fun <- .pass_se
-      } else {
-        average_fun <- average_SE
-      }
       se <- run_pipeline_step(
         run_vars = run_vars,
         step = "average_SE",
         se = se,
-        step_fun = average_fun,
+        step_fun = average_SE,
         step_args = list(
           se = se$result,
           data_type = data_type,
@@ -397,6 +391,7 @@ runDrugResponseProcessingPipeline <- function(x,
       )
 
       # 4th step - Fit SE
+      # time-course passes its SE through, so that partial runs keep their steps
       if (is_time_course) {
         step_args <- list(se = se$result)
         step_fun <- .pass_se
