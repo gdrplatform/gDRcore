@@ -1,3 +1,6 @@
+## gDRcore 1.13.20 - 2026-12-11
+* fix `fit_SE()` recording the top-level fit settings instead of those given in `fit_args`, which the fit uses
+
 ## gDRcore 1.13.19 - 2026-12-10
 * change `apply_combo_isobolograms()` to skip co-dilution pairs, which have no drug matrix
 

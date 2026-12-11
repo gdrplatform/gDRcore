@@ -398,6 +398,23 @@ test_that("fit_SE records the gDR fit by reference with its settings", {
 })
 
 
+test_that("fit_SE records the fit parameters given in fit_args", {
+  maeReal <- gDRutils::get_synthetic_data("finalMAE_combo_2dose_nonoise2")
+  se <- MultiAssayExperiment::experiments(maeReal)["single-agent"][[1]]
+  SummarizedExperiment::assay(se, "Metrics") <- NULL
+  S4Vectors::metadata(se)[[".internal"]] <- NULL
+  S4Vectors::metadata(se)[["fit_parameters"]] <- NULL
+
+  fit_se <- suppressWarnings(fit_SE(se, cap = 0.2, fit_args = list(pcutoff = 0.2)))
+  recipe <- gDRutils::get_fit_provenance(fit_se, "Metrics", "gDR")
+  expect_identical(recipe$fit_args$pcutoff, 0.2)
+  params <- gDRutils::get_SE_fit_parameters(fit_se)
+  expect_identical(params$pcutoff, 0.2)
+  expect_identical(params$cap, 0.2)
+  expect_identical(params$n_point_cutoff, 4)
+})
+
+
 test_that("fit_SE.combinations records each step with its arguments", {
   fmae_cms <- gDRutils::get_synthetic_data("finalMAE_combo_matrix_small")
   se1 <- fmae_cms[[gDRutils::get_supported_experiments("combo")]]
