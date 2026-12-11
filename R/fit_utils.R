@@ -635,6 +635,15 @@ apply_combo_isobolograms <- function(se,
       ))
     }
 
+    # a co-dilution pair has no drug matrix for isobolograms and CIScore, so it gets the empty entry
+    # of a grid too sparse below; co-treatment pairs go through the density check, which accepts a
+    # few fixed concentrations of one drug with enough of the other
+    both_drugs <- avg_combo[[id]] > 0 & avg_combo[[id2]] > 0
+    if (identical(.pair_layout(avg_combo[[id]][both_drugs], avg_combo[[id2]][both_drugs]), "codilution")) {
+      empty <- data.table::data.table(row_id = i, col_id = j, normalization_type = normalization_types)
+      return(list(isobolograms = empty, iso_points = data.table::copy(empty)))
+    }
+
     iso_curves_list <- vector("list", length(normalization_types))
     iso_points_list <- vector("list", length(normalization_types))
 
