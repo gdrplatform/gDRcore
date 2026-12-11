@@ -48,7 +48,7 @@
   data.table::rbindlist(list(one("P1", 1), one("P2", 1.5)))
 }
 
-# E = c / (c + potency)
+# the effect E of a drug: the concentration over the sum of concentration and potency
 .tc_effect <- function(conc, drug) unname(conc / (conc + .tc_potency[drug]))
 
 # the RV the plate has by construction
@@ -293,7 +293,8 @@ test_that("the default series identifiers of time-course data are the concentrat
   )
   SummarizedExperiment::assay(se, "Normalized", withDimnames = FALSE) <- bm
   av <- data.table::as.data.table(gDRutils::convert_se_assay_to_dt(average_SE(se, data_type = tc_name), "Averaged"))
-  w <- av[normalization_type == "GR" & Duration == 48 & Concentration == 0.1 & DrugName == "DrugA" & DrugName_2 == "vehicle"]
+  w <- av[normalization_type == "GR" & Duration == 48 & Concentration == 0.1 &
+            DrugName == "DrugA" & DrugName_2 == "vehicle"]
   expect_setequal(w$period, c("early", "late"))
   expect_equal(w[order(period), x], c(0.2, 0.4))
 })
