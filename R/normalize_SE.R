@@ -314,9 +314,12 @@ normalize_SE <- function(se,
     normalized_assay = normalized_assay
   )
   if (is_time_course) {
-    settings$logfoldchange <- lfc_settings[
-      intersect(names(lfc_settings), c("method", "keys", "n_without_time0"))
-    ]
+    # method, keys and n_without_time0 stay at the top level, where the readers
+    # of the provenance (gDRplots) find them
+    settings <- c(
+      settings,
+      lfc_settings[intersect(names(lfc_settings), c("method", "keys", "n_without_time0"))]
+    )
     settings$rv <- paste(
       "CorrectedReadout over the control_mean_fxn of the vehicle readouts",
       "of the same plate, cell line and duration; no RV at time 0"

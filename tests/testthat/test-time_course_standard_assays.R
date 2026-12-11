@@ -218,7 +218,11 @@ test_that("time-course normalize_SE does not make a GR value", {
   settings <- gDRutils::get_SE_provenance(se)$steps$normalize$settings
   expect_null(settings$gr)
   expect_match(settings$rv, "vehicle")
-  expect_identical(settings$logfoldchange$n_without_time0, 0L)
+  # the LogFoldChange record stays at the top level, where gDRplots reads it
+  expect_identical(settings$n_without_time0, 0L)
+  expect_match(settings$method, "log2\\(ReadoutValue\\)")
+  expect_true(length(settings$keys) > 0L)
+  expect_null(settings$logfoldchange)
   expect_identical(settings$nested_confounders, c("Barcode", "Duration"))
 })
 
