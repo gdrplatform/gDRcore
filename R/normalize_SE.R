@@ -63,6 +63,9 @@ normalize_SE <- function(se,
   )
 
   if (is_time_course) {
+    # An object made before gDRcore 1.11.10 holds the duration in rowData: stop
+    # here, before anything is rebuilt or made.
+    .assert_time_course_layout(se, raw_treated_assay)
     # An object made before the vehicle wells were stored has placeholders in
     # its controls: they are rebuilt from the vehicle rows of RawTreated.
     se <- .rebuild_time_course_controls(se, control_assay, raw_treated_assay)
@@ -477,6 +480,72 @@ normalize_SE_time_course <- function(se_tc) {
 }
 
 
+#' Stop on a time-course SE that predates gDRcore 1.11.10
+#'
+#' Before gDRcore 1.11.10 the duration of a time-course SE was not a nested
+#' identifier: \code{create_SE()} left it among the treatment columns
+#' (\code{gDRutils::split_SE_components()} counts the duration as a drug
+#' column), so every duration was a row of the SE with the duration in
+#' \code{rowData}, and the nested data of \code{RawTreated} had no duration
+#' column. Since 1.11.10 the duration is nested (see
+#' \code{.get_default_time_course_nested_identifiers()}), is absent from
+#' \code{rowData}, and one row of the SE holds all the durations of a
+#' treatment. The standard steps read the duration from the nested data and
+#' cannot process the old layout: the nested data have no duration column, so
+#' every well is dropped as a reading at time 0, and the rows that only have
+#' readings at time 0 make the assay shorter than the SE.
+#'
+#' The old layout is told apart by where the duration is held: it is a column of
+#' \code{rowData} and it is not a column of the nested data of the raw treated
+#' assay. That assay is the one to read: the \code{LogFoldChange} of an old
+#' object does have a duration column, because
+#' \code{normalize_SE_time_course()} merges \code{rowData} into it. The current
+#' layout is never rejected: its \code{rowData} has no duration column, and an SE
+#' that has the duration both in \code{rowData} and in the nested data is taken
+#' as current, since the standard steps read the nested one. The controls are
+#' not read, so the placeholder controls of an object made since 1.11.10 (nested
+#' duration) pass; \code{.rebuild_time_course_controls()} rebuilds them.
+#'
+#' @param se time-course \code{SummarizedExperiment}.
+#' @param raw_treated_assay name of the raw treated assay.
+#' @return \code{se}, invisibly, when the layout is the current one; otherwise
+#' an error of class \code{"gDRcore_legacy_time_course_layout"} that names the
+#' duration column, its place and the assay.
+#' @keywords internal
+#' @noRd
+.assert_time_course_layout <- function(se, raw_treated_assay) {
+  duration_name <- gDRutils::get_SE_identifiers(se, "duration", simplify = TRUE)
+  row_data <- SummarizedExperiment::rowData(se)
+  in_row_data <- duration_name %in% colnames(row_data)
+  nested <- duration_name %in% BumpyMatrix::commonColnames(
+    SummarizedExperiment::assay(se, raw_treated_assay, withDimnames = FALSE)
+  )
+  if (!in_row_data || nested) {
+    return(invisible(se))
+  }
+
+  msg <- sprintf(
+    paste(
+      "This time-course SE predates gDRcore 1.11.10 and cannot be normalized:",
+      "its duration ('%s') is a column of rowData (%d distinct value(s) over %d rows)",
+      "and not a column of the nested '%s' data.",
+      "Rebuild the object with create_SE() from its raw data."
+    ),
+    duration_name,
+    length(unique(row_data[[duration_name]])),
+    NROW(se),
+    raw_treated_assay
+  )
+  stop(errorCondition(
+    msg,
+    duration = duration_name,
+    raw_treated_assay = raw_treated_assay,
+    class = "gDRcore_legacy_time_course_layout",
+    call = NULL
+  ))
+}
+
+
 #' Rebuild the controls of a time-course SE from its vehicle wells
 #'
 #' An SE made before the vehicle wells were stored has placeholders in its
@@ -485,7 +554,9 @@ normalize_SE_time_course <- function(se_tc) {
 #' \code{create_SE()} makes them: the vehicle readings of the cell line, with the
 #' plate and the duration, copied into every row of the SE, and the Day0
 #' placeholder (each well has its own reading at time 0). An SE whose controls
-#' hold readings with a duration is returned as it is.
+#' hold readings with a duration is returned as it is. An SE of the layout
+#' before gDRcore 1.11.10 is refused (\code{.assert_time_course_layout()}): its
+#' nested data have no duration to rebuild the controls from.
 #'
 #' @param se time-course \code{SummarizedExperiment}.
 #' @param control_assay,raw_treated_assay names of the assays.
@@ -493,6 +564,7 @@ normalize_SE_time_course <- function(se_tc) {
 #' @keywords internal
 #' @noRd
 .rebuild_time_course_controls <- function(se, control_assay, raw_treated_assay) {
+  .assert_time_course_layout(se, raw_treated_assay)
   duration_name <- gDRutils::get_SE_identifiers(se, "duration", simplify = TRUE)
   ctl <- data.table::as.data.table(BumpyMatrix::unsplitAsDataFrame(
     SummarizedExperiment::assays(se)[[control_assay]]

@@ -77,6 +77,40 @@
   )
 }
 
+# The layout of an SE made before gDRcore 1.11.10, where the duration was not a nested identifier:
+# every duration is a row of the SE, with the duration in rowData, and the nested data of RawTreated
+# have no Duration column. It is built from the current layout by moving the duration out of the
+# nested data into rowData, one row for each row and duration, so that the rows of time 0 hold only
+# readings at time 0. The controls are placeholders, LogFoldChange is made by
+# normalize_SE_time_course() as it was, and there is no provenance (it came later).
+.tc_pre_1_11_10 <- function(se = .tc_se()) {
+  dur <- gDRutils::get_env_identifiers("duration")
+  nested <- data.table::as.data.table(
+    BumpyMatrix::unsplitAsDataFrame(SummarizedExperiment::assay(se, "RawTreated"))
+  )
+  key <- unique(nested[, c("row", dur), with = FALSE])
+  key[, rn := paste(row, get(dur), sep = "_")]
+  row_data <- SummarizedExperiment::rowData(se)[match(key$row, rownames(se)), , drop = FALSE]
+  row_data[[dur]] <- key[[dur]]
+  rownames(row_data) <- key$rn
+  nested <- key[nested, on = c("row", dur)]
+  trt <- BumpyMatrix::splitAsBumpyMatrix(
+    S4Vectors::DataFrame(nested[, !c("row", "column", "rn", dur), with = FALSE]),
+    row = factor(nested$rn, levels = key$rn),
+    column = factor(nested$column, levels = colnames(se))
+  )
+  md <- S4Vectors::metadata(se)
+  md$provenance <- NULL
+  old <- SummarizedExperiment::SummarizedExperiment(
+    assays = list(RawTreated = trt),
+    rowData = row_data,
+    colData = SummarizedExperiment::colData(se),
+    metadata = md
+  )
+  SummarizedExperiment::assay(old, "Controls", withDimnames = FALSE) <- .tc_old_controls(old)
+  normalize_SE_time_course(old)
+}
+
 tc_name <- gDRutils::get_supported_experiments("time-course")
 
 test_that("create_SE stores the vehicle wells of time-course data in Controls", {
@@ -340,6 +374,81 @@ test_that("normalize_SE upgrades a time-course object made before the vehicle we
     gDRutils::convert_se_assay_to_dt(again, "Controls"),
     gDRutils::convert_se_assay_to_dt(upgraded, "Controls")
   )
+})
+
+test_that("normalize_SE stops on a time-course object made before gDRcore 1.11.10", {
+  old <- .tc_pre_1_11_10()
+
+  # the layout: the duration is a column of rowData and not of the nested data of RawTreated, and the
+  # rows of time 0 hold nothing else; LogFoldChange has a Duration column, merged from rowData
+  dur <- gDRutils::get_env_identifiers("duration")
+  rd_dur <- SummarizedExperiment::rowData(old)[[dur]]
+  expect_identical(SummarizedExperiment::assayNames(old), c("RawTreated", "Controls", "LogFoldChange"))
+  expect_false(dur %in% BumpyMatrix::commonColnames(SummarizedExperiment::assay(old, "RawTreated")))
+  expect_true(dur %in% BumpyMatrix::commonColnames(SummarizedExperiment::assay(old, "LogFoldChange")))
+  expect_identical(sort(unique(rd_dur)), seq(0, 72, 12))
+  expect_identical(NROW(old), 4L * 7L)
+  # four rows, one for each treatment, have no reading after time 0
+  expect_identical(sum(rd_dur == 0), 4L)
+
+  cond <- tryCatch(normalize_SE(old, data_type = tc_name), error = function(e) e)
+  expect_s3_class(cond, "gDRcore_legacy_time_course_layout")
+  # it names what was detected and what to do
+  msg <- conditionMessage(cond)
+  expect_match(msg, "predates gDRcore 1.11.10", fixed = TRUE)
+  expect_match(msg, "duration ('Duration') is a column of rowData (7 distinct value(s) over 28 rows)", fixed = TRUE)
+  expect_match(msg, "not a column of the nested 'RawTreated' data", fixed = TRUE)
+  expect_match(msg, "Rebuild the object with create_SE() from its raw data", fixed = TRUE)
+  expect_identical(cond$duration, "Duration")
+  expect_identical(cond$raw_treated_assay, "RawTreated")
+  expect_error(normalize_SE(old, data_type = tc_name), class = "gDRcore_legacy_time_course_layout")
+
+  # the same without the LogFoldChange, and at the entry point of the controls
+  no_lfc <- old
+  SummarizedExperiment::assays(no_lfc)[["LogFoldChange"]] <- NULL
+  expect_error(normalize_SE(no_lfc, data_type = tc_name), class = "gDRcore_legacy_time_course_layout")
+  expect_error(.rebuild_time_course_controls(old, "Controls", "RawTreated"),
+               class = "gDRcore_legacy_time_course_layout")
+
+  # the stop makes nothing: the object is not changed
+  expect_identical(SummarizedExperiment::assayNames(old), c("RawTreated", "Controls", "LogFoldChange"))
+})
+
+test_that("normalize_SE does not stop on an object of the current layout", {
+  se <- .tc_se()
+  # the layout: the duration is nested, and not in rowData
+  expect_true("Duration" %in% BumpyMatrix::commonColnames(SummarizedExperiment::assay(se, "RawTreated")))
+  expect_false("Duration" %in% colnames(SummarizedExperiment::rowData(se)))
+
+  # a fresh object, one that was upgraded and one with placeholder controls (made since 1.11.10, before
+  # the vehicle wells were stored) are all processed
+  fresh <- normalize_SE(se, data_type = tc_name)
+  expect_s4_class(fresh, "SummarizedExperiment")
+  expect_true("Normalized" %in% SummarizedExperiment::assayNames(fresh))
+  expect_gt(NROW(gDRutils::convert_se_assay_to_dt(fresh, "Normalized")), 0L)
+  expect_s4_class(normalize_SE(fresh, data_type = tc_name), "SummarizedExperiment")
+  placeholders <- normalize_SE_time_course(se)
+  SummarizedExperiment::assay(placeholders, "Controls", withDimnames = FALSE) <- .tc_old_controls(se)
+  up <- normalize_SE(placeholders, data_type = tc_name)
+  expect_s4_class(up, "SummarizedExperiment")
+  expect_equal(gDRutils::convert_se_assay_to_dt(up, "Normalized"),
+               gDRutils::convert_se_assay_to_dt(fresh, "Normalized"), ignore_attr = TRUE)
+})
+
+test_that("the layout check refuses the duration in rowData only when it is not nested as well", {
+  se <- .tc_se()
+  expect_identical(.assert_time_course_layout(se, "RawTreated"), se)
+
+  # the duration in both places: the current layout with an annotation, read from the nested data
+  both <- se
+  SummarizedExperiment::rowData(both)[["Duration"]] <- 24
+  expect_true("Duration" %in% colnames(SummarizedExperiment::rowData(both)))
+  expect_identical(.assert_time_course_layout(both, "RawTreated"), both)
+
+  # in rowData only: the old layout; the assay is the one named, the others do not count
+  old <- .tc_pre_1_11_10(se)
+  expect_error(.assert_time_course_layout(old, "RawTreated"), class = "gDRcore_legacy_time_course_layout")
+  expect_identical(.assert_time_course_layout(old, "LogFoldChange"), old)
 })
 
 test_that("an upgraded MAE of time-course data converts to its raw data without loss", {

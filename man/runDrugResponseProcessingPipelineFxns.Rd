@@ -267,7 +267,11 @@ and the RV of every frame after time zero in \code{"Normalized"} and
 of the same plate, cell line and time). The fit step passes it through: growth
 rates depend on time windows chosen per experiment, so they are computed
 afterwards with \code{\link{compute_growth_rates}} or
-\code{\link{fit_SE.timecourse}}.
+\code{\link{fit_SE.timecourse}}. \code{normalize_SE()} upgrades a stored
+time-course SE made by gDRcore 1.11.10 or later. An SE made before, which holds
+the duration in \code{rowData} instead of in the nested data, is refused with an
+error of class \code{"gDRcore_legacy_time_course_layout"}: rebuild it with
+\code{create_SE()} from its raw data.
 
 Pipeline can be run for the selected experiments by changing the default
 value of \code{selected_experiments} param. This scenario only works when
