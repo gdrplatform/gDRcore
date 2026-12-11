@@ -562,6 +562,61 @@ test_that("normalize_SE upgrades a time-course object made before the vehicle we
   )
 })
 
+test_that("a row that has no frame in the windows, or time 0 only, leaves an empty cell and does not stop the steps", {
+  # DrugC is read on both plates at time 0 only: its readings are those of DrugA alone, in other wells
+  extra <- .tc_input()[Gnumber == "DrugA" & Gnumber_2 == "vehicle" & Duration == 0]
+  extra[, `:=`(Gnumber = "DrugC", DrugName = "DrugC", WellRow = LETTERS[match(WellRow, LETTERS) + 4L])]
+  input <- rbind(.tc_input(), extra)
+
+  # a window with the frame at time 0: RV of the frame (1), GR needs two frames
+  res <- .tc_warnings(.tc_normalized(input))
+  nz <- res$value
+  expect_identical(unique(nz[DrugName == "DrugC", period]), "early")
+  expect_equal(unique(nz[DrugName == "DrugC" & normalization_type == "RV", x]), 1)
+  expect_true(all(is.na(nz[DrugName == "DrugC" & normalization_type == "GR", x])))
+  expect_match(res$warnings, "fewer than two frames in the window", all = FALSE)
+
+  # a window without its frames: the cell of DrugC has no value, the assay has the dimensions of the SE
+  se <- normalize_SE(.tc_se(input), data_type = tc_name, periods = list(late = c(48, 96)))
+  expect_identical(dim(SummarizedExperiment::assay(se, "Normalized")), dim(se))
+  nz_late <- data.table::as.data.table(gDRutils::convert_se_assay_to_dt(se, "Normalized"))
+  expect_identical(NROW(nz_late[DrugName == "DrugC"]), 0L)
+  expect_identical(NROW(nz_late), 2L * 28L * 2L)
+  # and the next steps go on without it
+  fit <- .tc_fitted(input, periods = list(late = c(48, 96)))
+  expect_identical(NROW(.tc_metrics_of(fit)[DrugName == "DrugC"]), 0L)
+  expect_identical(NROW(.tc_metrics_of(fit)), 6L)
+})
+
+test_that("the upgrade of an old object matches the vehicle on every nested confounder, not on the plate only", {
+  # One plate with two batches, in other wells; the second reads 3 times the first, so that a vehicle
+  # pooled over the batches would be wrong for both. DrugA at 0.1 has RV 0.7857 in [0, 48) in both.
+  one <- .tc_input()[Barcode == "P1"]
+  other <- data.table::copy(one)
+  other[, `:=`(WellRow = LETTERS[match(WellRow, LETTERS) + 3L], ReadoutValue = ReadoutValue * 3)]
+  one[, Batch := "b1"]
+  other[, Batch := "b2"]
+  input <- rbind(one, other)
+  input[, record_id := .I]
+  conf <- c("Barcode", "Batch")
+  se <- suppressMessages(create_SE(input, data_type = tc_name, nested_confounders = conf))
+  fresh <- normalize_SE(se, data_type = tc_name, nested_confounders = conf, periods = .tc_periods)
+
+  old <- normalize_SE_time_course(se)
+  SummarizedExperiment::assay(old, "Controls", withDimnames = FALSE) <- .tc_old_controls(se)
+  upgraded <- normalize_SE(old, data_type = tc_name, nested_confounders = conf, periods = .tc_periods)
+
+  ctl <- gDRutils::convert_se_assay_to_dt(upgraded, "Controls")
+  expect_true(all(c("Barcode", "Batch", "Duration") %in% names(ctl)))
+  expect_setequal(ctl[control_type == "UntrtReadout", Batch], c("b1", "b2"))
+  nz_up <- gDRutils::convert_se_assay_to_dt(upgraded, "Normalized")
+  nz_new <- gDRutils::convert_se_assay_to_dt(fresh, "Normalized")
+  expect_equal(nz_up, nz_new, ignore_attr = TRUE)
+  a <- nz_up[DrugName == "DrugA" & Concentration == 0.1 & Concentration_2 == 0 & normalization_type == "RV" &
+               period == "early", x]
+  expect_equal(a, rep(0.7857, 4))
+})
+
 test_that("normalize_SE stops on a time-course object made before gDRcore 1.11.10", {
   old <- .tc_pre_1_11_10()
 

@@ -129,3 +129,8 @@
   se <- average_SE(se, data_type = tc)
   .tc_quiet(fit_SE(se, data_type = tc, ...))
 }
+
+# the Metrics assay of an SE as a table
+.tc_metrics_of <- function(se) {
+  data.table::as.data.table(gDRutils::convert_se_assay_to_dt(se, "Metrics"))
+}

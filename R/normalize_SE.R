@@ -70,7 +70,7 @@ normalize_SE <- function(se,
     .assert_time_course_layout(se, raw_treated_assay)
     # An object made before the vehicle wells were stored has placeholders in
     # its controls: they are rebuilt from the vehicle rows of RawTreated.
-    se <- .rebuild_time_course_controls(se, control_assay, raw_treated_assay)
+    se <- .rebuild_time_course_controls(se, control_assay, raw_treated_assay, nested_confounders)
     # LogFoldChange: the log2 ratio to the reading at time 0 of the same well
     se <- normalize_SE_time_course(se)
     if (!"LogFoldChange" %in% SummarizedExperiment::assayNames(se)) {
@@ -594,10 +594,12 @@ normalize_SE_time_course <- function(se_tc) {
 #'
 #' @param se time-course \code{SummarizedExperiment}.
 #' @param control_assay,raw_treated_assay names of the assays.
+#' @param nested_confounders character vector; the columns the vehicle is matched on, besides the
+#' duration; the plate is always one of them.
 #' @return \code{se}.
 #' @keywords internal
 #' @noRd
-.rebuild_time_course_controls <- function(se, control_assay, raw_treated_assay) {
+.rebuild_time_course_controls <- function(se, control_assay, raw_treated_assay, nested_confounders = NULL) {
   .assert_time_course_layout(se, raw_treated_assay)
   duration_name <- gDRutils::get_SE_identifiers(se, "duration", simplify = TRUE)
   ctl <- data.table::as.data.table(BumpyMatrix::unsplitAsDataFrame(
@@ -617,7 +619,11 @@ normalize_SE_time_course <- function(se_tc) {
   barcode_cols <- intersect(
     gDRutils::get_SE_identifiers(se, "barcode", simplify = TRUE), names(trt)
   )
-  keep <- intersect(c("CorrectedReadout", "record_id", barcode_cols, duration_name), names(vehicle))
+  # the columns that create_SE() keeps in the controls: the nested confounders, so that the
+  # vehicle is matched on all of them (not on the plate only), and the duration
+  keep <- intersect(
+    c("CorrectedReadout", "record_id", barcode_cols, nested_confounders, duration_name), names(vehicle)
+  )
   rn <- rownames(se)
   cn <- colnames(se)
 

@@ -6,9 +6,7 @@
 
 tc_name <- gDRutils::get_supported_experiments("time-course")
 
-.tc_metrics <- function(se) {
-  data.table::as.data.table(gDRutils::convert_se_assay_to_dt(se, "Metrics"))
-}
+.tc_metrics <- .tc_metrics_of
 
 # the fit of one row, cell line, type and window of the Averaged assay, with the given x_0
 .tc_direct_fit <- function(se, row_filter, type, window, x_0 = 1) {
