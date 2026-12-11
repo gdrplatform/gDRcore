@@ -79,6 +79,12 @@
 #' @param selected_experiments character vector with experiments for which
 #' pipeline should be run. This option works only for the pipeline being run
 #' partially (i.e. with `partial_run` flag set to `TRUE`)
+#' @param periods \code{NULL} or a named list of time windows for time-course data,
+#' each \code{c(start, end)} in the unit of the duration, half-open: a frame at
+#' the start belongs to the window, one at the end to the next. The RV and the GR
+#' of the time-course data are computed for these windows. \code{NULL} (default)
+#' is one window named \code{"all"} that covers the whole series. It is recorded
+#' in the settings of the normalize step and ignored for other data types.
 #'
 #' @details
 #' \code{runDrugResponseProcessingPipeline} is made up of 3 separate steps:
@@ -121,10 +127,30 @@
 #' plate that also has a reading at exactly time zero and at least three time
 #' points; a plate read repeatedly without a reading at time zero is processed
 #' as end-point data, with a warning. Time-course data
-#' is created and normalized, and stops at the \code{"LogFoldChange"} assay: growth
-#' rates depend on time windows chosen per experiment, so they are computed
-#' afterwards with \code{\link{compute_growth_rates}} or
-#' \code{\link{fit_SE.timecourse}}.
+#' goes through the same steps as the other types, for the windows given in
+#' \code{periods}. Next to the \code{"LogFoldChange"} assay it gets the vehicle wells
+#' in \code{"Controls"} and, as normalization types RV and GR, the values of every
+#' window (\code{period}) in \code{"Normalized"}, \code{"Averaged"} and
+#' \code{"Metrics"}; the duration stays the time key of \code{"RawTreated"},
+#' \code{"Controls"} and \code{"LogFoldChange"}. No value of a single frame is
+#' stored. Per well, the RV of a window is the mean over the frames of the window
+#' of the readout over the trimmed mean of the vehicle readouts of the same plate,
+#' cell line and frame; frames without a vehicle reading are left out of the mean,
+#' with a warning. The GR of a window is \code{2^(slope / control slope) - 1}: the
+#' slope of the \code{LogFoldChange} over the duration, in doublings per day, over all
+#' the frames of the window, and the mean slope of the vehicle wells of the same
+#' plate, cell line and window as control; it is \code{NA}, with a warning, for a
+#' well with fewer than two frames in the window or without a positive control
+#' slope. The values of replicate wells are averaged by \code{average_SE()}. The fit
+#' makes one curve for each normalization type and window; in a combination arm, a
+#' row of its own, the upper asymptote is the response of the row of the partner
+#' alone (same cell line, normalization type and window), and a row without a
+#' concentration above zero has no Metrics. \code{normalize_SE()} upgrades a stored
+#' time-course SE made by gDRcore 1.11.10 or later. An SE made before, which holds
+#' the duration in \code{rowData} instead of in the nested data, is refused with an
+#' error of class \code{"gDRcore_legacy_time_course_layout"}: rebuild it with
+#' \code{create_SE()} from its raw data. The older growth-rate analysis of
+#' \code{\link{fit_SE.timecourse}} is not changed.
 #'
 #' Pipeline can be run for the selected experiments by changing the default
 #' value of `selected_experiments` param. This scenario only works when
@@ -239,7 +265,8 @@ runDrugResponseProcessingPipeline <- function(x,
                                               cap = 0.1,
                                               curve_type = c("GR", "RV"),
                                               fit_fn = gDRutils::fit_drug_response_metrics,
-                                              fit_args = list()) {
+                                              fit_args = list(),
+                                              periods = NULL) {
 
   checkmate::assert_multi_class(x, c("data.table", "MultiAssayExperiment"))
   if (data.table::is.data.table(x)) {
@@ -269,6 +296,9 @@ runDrugResponseProcessingPipeline <- function(x,
   checkmate::assert_character(selected_experiments, null.ok = TRUE)
   checkmate::assert_subset(selected_experiments,
                            gDRutils::get_supported_experiments())
+  if (!is.null(periods)) {
+    .assert_time_course_periods(periods)
+  }
 
   if (!is.null(selected_experiments) && !partial_run) {
     stop("Selected experiments are only supported with partial_run enabled")
@@ -363,29 +393,18 @@ runDrugResponseProcessingPipeline <- function(x,
           control_assay = control_assay,
           raw_treated_assay = raw_treated_assay,
           normalized_assay = normalized_assay,
-          ndigit_rounding = ndigit_rounding
+          ndigit_rounding = ndigit_rounding,
+          periods = periods
         ),
         if_paste_warnings = TRUE
       )
 
-      is_time_course <- data_type == gDRutils::get_supported_experiments("time-course")
-      if (is_time_course) {
-        message("Time-course data stops at the LogFoldChange assay, ",
-                "see compute_growth_rates() and fit_SE.timecourse()")
-      }
-
       # 3rd step - Average SE
-      # time-course passes its SE through, so that partial runs keep their steps
-      if (is_time_course) {
-        average_fun <- .pass_se
-      } else {
-        average_fun <- average_SE
-      }
       se <- run_pipeline_step(
         run_vars = run_vars,
         step = "average_SE",
         se = se,
-        step_fun = average_fun,
+        step_fun = average_SE,
         step_args = list(
           se = se$result,
           data_type = data_type,
@@ -397,10 +416,7 @@ runDrugResponseProcessingPipeline <- function(x,
       )
 
       # 4th step - Fit SE
-      if (is_time_course) {
-        step_args <- list(se = se$result)
-        step_fun <- .pass_se
-      } else if (data_type == gDRutils::get_supported_experiments("combo")) {
+      if (data_type == gDRutils::get_supported_experiments("combo")) {
         step_args <- list(
           se = se$result,
           data_type = data_type,
@@ -444,9 +460,4 @@ runDrugResponseProcessingPipeline <- function(x,
 
   gDRutils::reset_env_identifiers()
   MultiAssayExperiment::MultiAssayExperiment(experiments = sel)
-}
-
-#' @keywords internal
-.pass_se <- function(se, ...) {
-  se
 }

@@ -622,16 +622,7 @@ get_period_timepoints <- function(se, periods, lfc_assay = NULL) {
   )
 
   # --- Stage 1a: per-well growth rate per period ---
-  all_rates <- data.table::rbindlist(lapply(names(periods), function(period_name) {
-    cutoff <- as.numeric(periods[[period_name]])
-    window <- all_data[.in_period(get(dur_col), cutoff)]
-    if (NROW(window) == 0L) {
-      return(data.table::data.table())
-    }
-    rates <- window[, .(rate = rate_fn(.SD)), by = rate_by]
-    rates[, period := period_name]
-    rates
-  }))
+  all_rates <- .well_rates_by_window(all_data, periods, rate_fn, dur_col, rate_by)
 
   if (NROW(all_rates) == 0L) return(data.table::data.table())
 
@@ -732,6 +723,64 @@ get_period_timepoints <- function(se, periods, lfc_assay = NULL) {
 }
 
 
+#' Growth rate of every well in every time window
+#'
+#' Stage 1a of \code{.compute_growth_rates()}, also read by the time-course
+#' normalization of \code{\link{normalize_SE}}, so that both give the same rate
+#' for a well: \code{rate_fn} is applied to the rows of one well that fall in the
+#' half-open window (\code{.in_period()}).
+#'
+#' @param all_data \code{data.table} with one row per well and time.
+#' @param periods named list of two-element numeric windows.
+#' @param rate_fn function taking the rows of one well in one window and returning
+#'   one rate.
+#' @param dur_col string; duration column of \code{all_data}.
+#' @param rate_by character; columns that identify a well.
+#' @return \code{data.table} with \code{rate_by}, \code{rate} and \code{period}; a
+#'   window without any row of \code{all_data} adds none.
+#' @keywords internal
+#' @noRd
+.well_rates_by_window <- function(all_data, periods, rate_fn, dur_col, rate_by) {
+  data.table::rbindlist(lapply(names(periods), function(period_name) {
+    cutoff <- as.numeric(periods[[period_name]])
+    window <- all_data[.in_period(get(dur_col), cutoff)]
+    if (NROW(window) == 0L) {
+      return(data.table::data.table())
+    }
+    rates <- window[, .(rate = rate_fn(.SD)), by = rate_by]
+    rates[, period := period_name]
+    rates
+  }))
+}
+
+
+#' Mean control rate of every plate and cell line in every time window
+#'
+#' The control baseline of \code{.normalize_wells()}, also read by the time-course
+#' normalization of \code{\link{normalize_SE}}: the rates of the control wells are
+#' averaged per control arm first, then over the arms, so that one plate gives
+#' the pooled ratio whatever the number of wells in each arm.
+#'
+#' @param all_rates \code{data.table}; per-well rates with a \code{period} column.
+#' @param ctrl logical; which rows of \code{all_rates} are controls.
+#' @param agg_by character; columns that define a treatment arm and period.
+#' @param cl_col,plate_col character; cell line and plate columns (\code{plate_col}
+#'   may be empty).
+#' @return \code{data.table} with \code{cl_col}, \code{plate_col}, \code{period} and
+#'   \code{rate_0_plate}.
+#' @keywords internal
+#' @noRd
+.plate_baseline_rates <- function(all_rates, ctrl, agg_by, cl_col, plate_col) {
+  # Averaged per control arm first, as the pooled baseline is, so that one plate gives the
+  # pooled ratio whatever the number of wells in each arm.
+  plate_arms <- all_rates[ctrl, .(rate = mean(rate, na.rm = TRUE)), by = c(agg_by, plate_col)]
+  plate_arms[,
+    .(rate_0_plate = mean(rate, na.rm = TRUE)),
+    by = c(cl_col, plate_col, "period")
+  ]
+}
+
+
 #' Normalise per-well growth rates to the control of the same plate
 #'
 #' Divides every well by the control rate of its own plate and cell line in the
@@ -752,13 +801,7 @@ get_period_timepoints <- function(se, periods, lfc_assay = NULL) {
 #' @noRd
 .normalize_wells <- function(all_rates, ctrl, norm_dt, pooled, cl_col, barcode_col, agg_by) {
   plate_col <- intersect(barcode_col, names(all_rates))
-  # Averaged per control arm first, as the pooled baseline is, so that one plate gives the
-  # pooled ratio whatever the number of wells in each arm.
-  plate_arms <- all_rates[ctrl, .(rate = mean(rate, na.rm = TRUE)), by = c(agg_by, plate_col)]
-  plate_baselines <- plate_arms[,
-    .(rate_0_plate = mean(rate, na.rm = TRUE)),
-    by = c(cl_col, plate_col, "period")
-  ]
+  plate_baselines <- .plate_baseline_rates(all_rates, ctrl, agg_by, cl_col, plate_col)
   data.table::setnames(plate_baselines, "period", "norm_target")
 
   wells <- merge(all_rates, norm_dt[norm_target != "None"], by = "period")
