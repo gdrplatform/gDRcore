@@ -9,7 +9,8 @@
 # for the fits, on the fit of gDRutils. When those moved, the units say nothing about gDRcore: the
 # test that depends on them stands down (skips) until the fixture is re-pinned, so that a change that
 # main took on purpose does not fail an unrelated pull request. GDR_REGRESSION_GATE_STRICT=true makes
-# that an error instead, for a run that must not stand down quietly.
+# that an error instead, for a run that must not stand down quietly. The two tests that regenerate
+# the datasets take about four minutes; GDR_REGRESSION_GATE_SKIP=true skips them in a local run.
 
 fixture_path <- function() test_path("fixtures", "regression_gate_pipeline.json")
 
@@ -17,6 +18,12 @@ fixture_path <- function() test_path("fixtures", "regression_gate_pipeline.json"
 gate_units_now <- function() {
   if (is.null(.gate_cache$units)) .gate_cache$units <- gate_units()
   .gate_cache$units
+}
+
+skip_if_gate_disabled <- function() {
+  if (identical(tolower(Sys.getenv("GDR_REGRESSION_GATE_SKIP")), "true")) {
+    skip("GDR_REGRESSION_GATE_SKIP is set: the regression gate regenerates twelve datasets (about four minutes)")
+  }
 }
 
 stand_down <- function(msg) {
@@ -68,6 +75,7 @@ report <- function(moved, units) {
 }
 
 test_that("the pipeline outputs that carry no fit are the pinned ones, within the tolerance of the fixture", {
+  skip_if_gate_disabled()
   skip_if_not_installed("gDRtestData")
   fixture <- gate_read_fixture(fixture_path())
   skip_unless_synthetic_inputs_pinned(fixture)
@@ -82,6 +90,7 @@ test_that("the pipeline outputs that carry no fit are the pinned ones, within th
 })
 
 test_that("the pipeline outputs that carry a fit are the pinned ones, within the tolerance of the fixture", {
+  skip_if_gate_disabled()
   skip_if_not_installed("gDRtestData")
   fixture <- gate_read_fixture(fixture_path())
   skip_unless_synthetic_inputs_pinned(fixture)
@@ -142,13 +151,14 @@ test_that("the gate notices a change beyond the tolerance of its class, and not 
   expect_match(moved_by(all_other, "Metrics", fit_label), "'fit_type'.*rows changed value", all = FALSE)
 })
 
-# Runs `code` with GDR_REGRESSION_GATE_STRICT set to `value`, and restores the variable
-with_strict <- function(value, code) {
-  old <- Sys.getenv("GDR_REGRESSION_GATE_STRICT", unset = NA)
-  on.exit(if (is.na(old)) Sys.unsetenv("GDR_REGRESSION_GATE_STRICT") else Sys.setenv(GDR_REGRESSION_GATE_STRICT = old))
-  Sys.setenv(GDR_REGRESSION_GATE_STRICT = value)
+# Runs `code` with the environment variable `name` set to `value`, and restores the variable
+with_env <- function(name, value, code) {
+  old <- Sys.getenv(name, unset = NA)
+  on.exit(if (is.na(old)) Sys.unsetenv(name) else do.call(Sys.setenv, stats::setNames(list(old), name)))
+  do.call(Sys.setenv, stats::setNames(list(value), name))
   force(code)
 }
+with_strict <- function(value, code) with_env("GDR_REGRESSION_GATE_STRICT", value, code)
 
 test_that("the columns that the fits of a unit do not reproduce are not compared, the others of the unit are", {
   triple <- "regen::generateTripleComboMatrix::combination::Metrics"
@@ -190,6 +200,11 @@ test_that("the gate stands down when the synthetic inputs or the reference fit m
                  "differ from those the fixture was pinned on")
     expect_error(skip_unless_fit_pinned(fixture, moved_fit), "other numbers than the fit")
   })
+})
+
+test_that("the long tests can be skipped in a local run, and only when asked", {
+  expect_null(with_env("GDR_REGRESSION_GATE_SKIP", "", skip_if_gate_disabled()))
+  expect_condition(with_env("GDR_REGRESSION_GATE_SKIP", "true", skip_if_gate_disabled()), class = "skip")
 })
 
 test_that("the fixture states its tolerance, its inputs and the rule for re-pinning", {
