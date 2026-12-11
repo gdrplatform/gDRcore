@@ -1,3 +1,7 @@
+## gDRcore 1.13.20 - 2026-12-11
+* add a test that checks the pipeline output and the nested identifiers against each built-in experiment type
+* add a regression-gate fixture of the pipeline outputs and the time-course plate with the script that re-pins it
+
 ## gDRcore 1.13.19 - 2026-12-10
 * change `apply_combo_isobolograms()` to skip co-dilution pairs, which have no drug matrix
 
