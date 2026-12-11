@@ -56,7 +56,8 @@ normalize_SE(
   control_assay = "Controls",
   raw_treated_assay = "RawTreated",
   normalized_assay = "Normalized",
-  ndigit_rounding = 4
+  ndigit_rounding = 4,
+  periods = NULL
 )
 
 create_and_normalize_SE(
@@ -102,7 +103,8 @@ runDrugResponseProcessingPipeline(
   cap = 0.1,
   curve_type = c("GR", "RV"),
   fit_fn = gDRutils::fit_drug_response_metrics,
-  fit_args = list()
+  fit_args = list(),
+  periods = NULL
 )
 }
 \arguments{
@@ -209,6 +211,13 @@ run should be launched}
 \item{selected_experiments}{character vector with experiments for which
 pipeline should be run. This option works only for the pipeline being run
 partially (i.e. with \code{partial_run} flag set to \code{TRUE})}
+
+\item{periods}{\code{NULL} or a named list of time windows for time-course data,
+each \code{c(start, end)} in the unit of the duration, half-open: a frame at
+the start belongs to the window, one at the end to the next. The RV and the GR
+of the time-course data are computed for these windows. \code{NULL} (default)
+is one window named \code{"all"} that covers the whole series. It is recorded
+in the settings of the normalize step and ignored for other data types.}
 }
 \value{
 MAE object
@@ -260,18 +269,30 @@ Time-course data is recognized by repeated readings of the same well on a
 plate that also has a reading at exactly time zero and at least three time
 points; a plate read repeatedly without a reading at time zero is processed
 as end-point data, with a warning. Time-course data
-is created, normalized and averaged like the other types: next to the
-\code{"LogFoldChange"} assay it gets the vehicle wells in \code{"Controls"}
-and the RV of every frame after time zero in \code{"Normalized"} and
-\code{"Averaged"} (the readout over the trimmed mean of the vehicle readouts
-of the same plate, cell line and time). The fit step passes it through: growth
-rates depend on time windows chosen per experiment, so they are computed
-afterwards with \code{\link{compute_growth_rates}} or
-\code{\link{fit_SE.timecourse}}. \code{normalize_SE()} upgrades a stored
+goes through the same steps as the other types, for the windows given in
+\code{periods}. Next to the \code{"LogFoldChange"} assay it gets the vehicle wells
+in \code{"Controls"} and, as normalization types RV and GR, the values of every
+window (\code{period}) in \code{"Normalized"}, \code{"Averaged"} and
+\code{"Metrics"}; the duration stays the time key of \code{"RawTreated"},
+\code{"Controls"} and \code{"LogFoldChange"}. No value of a single frame is
+stored. Per well, the RV of a window is the mean over the frames of the window
+of the readout over the trimmed mean of the vehicle readouts of the same plate,
+cell line and frame; frames without a vehicle reading are left out of the mean,
+with a warning. The GR of a window is \code{2^(slope / control slope) - 1}: the
+slope of the \code{LogFoldChange} over the duration, in doublings per day, over all
+the frames of the window, and the mean slope of the vehicle wells of the same
+plate, cell line and window as control; it is \code{NA}, with a warning, for a
+well with fewer than two frames in the window or without a positive control
+slope. The values of replicate wells are averaged by \code{average_SE()}. The fit
+makes one curve for each normalization type and window; in a combination arm, a
+row of its own, the upper asymptote is the response of the row of the partner
+alone (same cell line, normalization type and window), and a row without a
+concentration above zero has no Metrics. \code{normalize_SE()} upgrades a stored
 time-course SE made by gDRcore 1.11.10 or later. An SE made before, which holds
 the duration in \code{rowData} instead of in the nested data, is refused with an
 error of class \code{"gDRcore_legacy_time_course_layout"}: rebuild it with
-\code{create_SE()} from its raw data.
+\code{create_SE()} from its raw data. The older growth-rate analysis of
+\code{\link{fit_SE.timecourse}} is not changed.
 
 Pipeline can be run for the selected experiments by changing the default
 value of \code{selected_experiments} param. This scenario only works when

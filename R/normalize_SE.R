@@ -36,7 +36,8 @@ normalize_SE <- function(se,
                          control_assay = "Controls",
                          raw_treated_assay = "RawTreated",
                          normalized_assay = "Normalized",
-                         ndigit_rounding = 4) {
+                         ndigit_rounding = 4,
+                         periods = NULL) {
 
   # Assertions
   checkmate::assert_class(se, "SummarizedExperiment")
@@ -49,6 +50,7 @@ normalize_SE <- function(se,
   checkmate::assert_string(raw_treated_assay)
   checkmate::assert_string(normalized_assay)
   checkmate::assert_number(ndigit_rounding)
+  checkmate::assert_list(periods, null.ok = TRUE)
 
   gDRutils::validate_se_assay_name(se, control_assay)
   gDRutils::validate_se_assay_name(se, raw_treated_assay)
@@ -71,7 +73,15 @@ normalize_SE <- function(se,
     se <- .rebuild_time_course_controls(se, control_assay, raw_treated_assay)
     # LogFoldChange: the log2 ratio to the reading at time 0 of the same well
     se <- normalize_SE_time_course(se)
+    if (!"LogFoldChange" %in% SummarizedExperiment::assayNames(se)) {
+      stop("the time-course data have no reading at time 0, the reference of the LogFoldChange")
+    }
     lfc_settings <- S4Vectors::metadata(se)[["provenance"]][["steps"]][["normalize"]][["settings"]]
+    lfc_dt <- data.table::as.data.table(BumpyMatrix::unsplitAsDataFrame(
+      SummarizedExperiment::assay(se, "LogFoldChange", withDimnames = FALSE)
+    ))
+    # the windows of RV and GR; none given is one window over the whole series
+    periods <- .resolve_time_course_periods(periods, lfc_dt[[duration_name]])
     # A control reading belongs to a time: the vehicle is matched on the plate
     # and on the duration of the reading, and the duration is kept in the output.
     nested_confounders <- unique(c(nested_confounders, duration_name))
@@ -160,8 +170,14 @@ normalize_SE <- function(se,
                                                names(trt),
                                                names(refs)))
 
-  # time-course: RV per frame; GR of a window is not made here
+  # time-course: the RV of every frame, an input of the RV of a window (below); the
+  # GR of a window is made from the LogFoldChange
   norm_cols <- if (is_time_course) "RV" else c("RV", "GR")
+  plate_cols <- well_cols <- character(0)
+  if (is_time_course) {
+    plate_cols <- setdiff(nested_confounders, duration_name)
+    well_cols <- intersect(gDRutils::get_SE_identifiers(se, "well_position"), names(trt))
+  }
   out <- vector("list", NROW(se) * NCOL(se))
   ref_rel_viability <- ref_GR_value <- div_time <-
     matrix(NA, nrow = NROW(se), ncol = NCOL(se), dimnames = dimnames(se))
@@ -204,13 +220,6 @@ normalize_SE <- function(se,
 
     ref_df <- refs[.(i, j)]
     trt_df <- trt[.(i, j)]
-    if (is_time_course) {
-      # the reading at time 0 is the start of a well, not a frame of the response
-      trt_df <- trt_df[!(trt_df[[duration_name]] %in% 0), ]
-      if (NROW(trt_df) == 0L) {
-        return(NULL)
-      }
-    }
 
     cache_key <- paste(i, j, sep = "_")
     cached <- ref_agg_cache[[cache_key]]
@@ -227,14 +236,11 @@ normalize_SE <- function(se,
       data.table::set(all_readouts_df, j = "UntrtReadout", value = NA_real_)
     }
 
-    # Normalized treated.
-    normalized$RV <- round(
-      all_readouts_df$CorrectedReadout / all_readouts_df$UntrtReadout,
-      ndigit_rounding
-    )
+    # Normalized treated. The RV of a time-course frame is not stored: the value
+    # of a window is the mean of its frames, rounded once.
+    rv <- all_readouts_df$CorrectedReadout / all_readouts_df$UntrtReadout
+    normalized$RV <- if (is_time_course) rv else round(rv, ndigit_rounding)
 
-    gr_method <- NULL
-    no_vehicle <- NULL
     if (is_time_course) {
       no_vehicle <- .frames_without_vehicle(
         all_readouts_df, nested_confounders, duration_name, cl_name
@@ -254,15 +260,16 @@ normalize_SE <- function(se,
 
     # Carry over present treated keys.
     keep <- intersect(
-      c(nested_identifiers, trt_keys), colnames(all_readouts_df)
+      c(nested_identifiers, trt_keys, if (is_time_course) c(plate_cols, well_cols)),
+      colnames(all_readouts_df)
     )
     normalized <- cbind(all_readouts_df[, keep, with = FALSE], normalized)
-    if (is_time_course) {
-      # RV belongs to a frame, not to a window: the window of a value is its period
-      normalized$period <- NA_character_
-    }
     normalized$row_id <- i
     normalized$col_id <- j
+    if (is_time_course) {
+      # the frames of a well, to be taken to the windows below
+      return(list(df = normalized, no_vehicle = no_vehicle))
+    }
     n_rows <- NROW(normalized)
     normalized <- data.table::melt(normalized,
                                    measure.vars = norm_cols,
@@ -275,36 +282,53 @@ normalize_SE <- function(se,
     )
     list(
       df = S4Vectors::DataFrame(normalized, row.names = rownames),
-      gr = if (!is_time_course) {
-        data.table::data.table(cell_line = as.character(cl_name), method = gr_method)
-      },
-      no_vehicle = no_vehicle
+      gr = data.table::data.table(cell_line = as.character(cl_name), method = gr_method)
     )
   })
 
-  # How GR was computed for each drug x cell line pair; the messages used to be
-  # collected inside the loop function, where they never reached this point.
-  gr_methods <- data.table::rbindlist(lapply(out, `[[`, "gr"))
   if (is_time_course) {
-    .warn_frames_without_vehicle(
-      data.table::rbindlist(lapply(out, `[[`, "no_vehicle"))
+    # the frames have no vehicle reading: one warning, for the frames that a window uses
+    no_vehicle <- data.table::rbindlist(lapply(out, `[[`, "no_vehicle"))
+    in_a_window <- Reduce(`|`, lapply(periods, function(w) .in_period(no_vehicle$time, w)))
+    .warn_frames_without_vehicle(no_vehicle[in_a_window])
+
+    # RV and GR of every well in every window; the frames are not stored
+    tag_info <- .get_untreated_tag_count(rdata)
+    vehicle_rows <- rdata[["rn"]][tag_info$ntag == tag_info$num_cols]
+    norm_dt <- .time_course_window_values(
+      frames = data.table::rbindlist(lapply(out, `[[`, "df")),
+      lfc = data.table::copy(lfc_dt),
+      periods = periods,
+      vehicle_rows = vehicle_rows,
+      duration_name = duration_name,
+      plate_cols = plate_cols,
+      well_cols = well_cols,
+      cell_lines = stats::setNames(as.character(cdata[[cl_names]]), cdata[["rn"]]),
+      ndigit_rounding = ndigit_rounding
     )
-  }
-  out <- lapply(out, `[[`, "df")
-  if (!is_time_course) {
+    norm <- BumpyMatrix::splitAsBumpyMatrix(
+      S4Vectors::DataFrame(norm_dt[, !c("row_id", "col_id"), with = FALSE]),
+      row = factor(norm_dt$row_id, levels = rownames(se)),
+      col = factor(norm_dt$col_id, levels = colnames(se))
+    )
+  } else {
+    # How GR was computed for each drug x cell line pair; the messages used to be
+    # collected inside the loop function, where they never reached this point.
+    gr_methods <- data.table::rbindlist(lapply(out, `[[`, "gr"))
+    out <- lapply(out, `[[`, "df")
     no_gr <- sort(unique(gr_methods$cell_line[gr_methods$method == "none"]))
     if (length(no_gr) > 0L) {
       futile.logger::flog.warn(.no_gr_message(no_gr))
     }
+
+    out <- S4Vectors::DataFrame(do.call("rbind", out))
+
+    norm <- BumpyMatrix::splitAsBumpyMatrix(
+      out[!colnames(out) %in% c("row_id", "col_id")],
+      row = out$row_id,
+      col = out$col_id
+    )
   }
-
-  out <- S4Vectors::DataFrame(do.call("rbind", out))
-
-  norm <- BumpyMatrix::splitAsBumpyMatrix(
-    out[!colnames(out) %in% c("row_id", "col_id")],
-    row = out$row_id,
-    col = out$col_id
-  )
 
   SummarizedExperiment::assays(se)[[normalized_assay]] <- norm
   settings <- list(
@@ -323,9 +347,19 @@ normalize_SE <- function(se,
       settings,
       lfc_settings[intersect(names(lfc_settings), c("method", "keys", "n_without_time0"))]
     )
+    settings$periods <- periods
+    # the frames that each window holds, as compute_growth_rates() reads them
+    frames_of <- get_period_timepoints(se, periods, lfc_assay = "LogFoldChange")
+    settings$timepoints <- stats::setNames(frames_of$timepoints, frames_of$period)
     settings$rv <- paste(
-      "CorrectedReadout over the control_mean_fxn of the vehicle readouts",
-      "of the same plate, cell line and duration; no RV at time 0"
+      "per well, the mean over the frames of the window [start, end) of CorrectedReadout over",
+      "the control_mean_fxn of the vehicle readouts of the same plate, cell line and duration;",
+      "frames without a value are left out"
+    )
+    settings$gr <- paste(
+      "per well, 2^(slope of LogFoldChange over Duration x 24 / control slope) - 1 over all the",
+      "frames of the window; the control slope is the mean over the vehicle wells of the same",
+      "plate, cell line and window"
     )
   } else {
     settings$gr <- .summarize_gr_methods(gr_methods)

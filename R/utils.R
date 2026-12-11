@@ -385,8 +385,9 @@ get_default_nested_identifiers.SummarizedExperiment <- function(
 #' @keywords internal
 .get_default_time_course_nested_identifiers <- function(se = NULL) {
   # the concentration and the duration, as for the other data models, and the
-  # literal "period", the window of a growth-rate value; a column that the data
-  # lack drops out where the identifiers are used
+  # literal "period", the window of a value; a column that the data lack drops out
+  # where the identifiers are used: the duration is the nested time key of the raw
+  # data, while the normalized and averaged assays hold the windows
   identifiers <- if (is.null(se)) {
     gDRutils::get_env_identifiers(
       k = c("concentration", "duration"),

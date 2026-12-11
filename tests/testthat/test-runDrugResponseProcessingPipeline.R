@@ -124,26 +124,38 @@ test_that("runDrugResponseProcessingPipeline processes time-course data", {
                                            (1 - Concentration / (Concentration + potency[Gnumber])))]
   input_dt[, replicate := NULL]
 
-  # the pipeline no longer stops at the LogFoldChange assay: the normalize and average steps
-  # make the RV of every frame; only the fit step passes time-course data through
+  # the pipeline no longer stops at the LogFoldChange assay: the RV and the GR of the windows are
+  # normalized, averaged and fitted
+  periods <- list(early = c(0, 48), late = c(48, 96))
   msgs <- testthat::capture_messages(
-    mae <- runDrugResponseProcessingPipeline(data.table::copy(input_dt),
-                                             nested_confounders = "Barcode")
+    mae <- .tc_quiet(runDrugResponseProcessingPipeline(data.table::copy(input_dt),
+                                                       nested_confounders = "Barcode", periods = periods))
   )
   expect_false(any(grepl("stops at the LogFoldChange", msgs)))
   expect_equal(names(MultiAssayExperiment::experiments(mae)), tc_name)
   expect_equal(SummarizedExperiment::assayNames(mae[[tc_name]]),
-               c("RawTreated", "Controls", "LogFoldChange", "Normalized", "Averaged"))
+               c("RawTreated", "Controls", "LogFoldChange", "Normalized", "Averaged", "Metrics"))
   av <- gDRutils::convert_se_assay_to_dt(mae[[tc_name]], "Averaged")
-  expect_identical(unique(av$normalization_type), "RV")
-  expect_equal(av[DrugName == "DrugA" & Concentration == 0.1 & Duration == 48, x], 0.5)
+  expect_setequal(av$normalization_type, c("RV", "GR"))
+  expect_setequal(av$period, c("early", "late"))
+  # DrugA at 0.1, E = 0.5: RV(t) is 2^(-t / 48), the mean over the frames 0, 12, 24, 36 h is 0.7857, and
+  # the GR is 2^0.5 - 1, that is 0.4142
+  expect_equal(av[DrugName == "DrugA" & Concentration == 0.1 & normalization_type == "RV" &
+                    period == "early", x], 0.7857)
+  expect_equal(av[DrugName == "DrugA" & Concentration == 0.1 & normalization_type == "GR" &
+                    period == "early", x], 0.4142)
+  expect_setequal(gDRutils::convert_se_assay_to_dt(mae[[tc_name]], "Metrics")$period, c("early", "late"))
 
-  # the same SE as the time-course report builds step by step
+  # the same SE as the steps one after another
   .drop_record_id <- function(dt) dt[, setdiff(names(dt), "record_id"), with = FALSE]
-  se_ref <- average_SE(
-    normalize_SE(create_SE(data.table::copy(input_dt), data_type = tc_name), data_type = tc_name),
+  se_ref <- .tc_quiet(fit_SE(
+    average_SE(
+      normalize_SE(create_SE(data.table::copy(input_dt), data_type = tc_name),
+                   data_type = tc_name, periods = periods),
+      data_type = tc_name
+    ),
     data_type = tc_name
-  )
+  ))
   for (assay_name in SummarizedExperiment::assayNames(se_ref)) {
     expect_equal(
       .drop_record_id(gDRutils::convert_se_assay_to_dt(mae[[tc_name]], assay_name)),
@@ -156,13 +168,13 @@ test_that("runDrugResponseProcessingPipeline processes time-course data", {
   p_dir <- file.path(tempdir(), "tc_partial")
   dir.create(p_dir)
   on.exit(unlink(p_dir, TRUE), add = TRUE)
-  mae1 <- suppressMessages(runDrugResponseProcessingPipeline(
-    data.table::copy(input_dt), nested_confounders = "Barcode", data_dir = p_dir
-  ))
-  mae2 <- suppressMessages(runDrugResponseProcessingPipeline(
+  mae1 <- .tc_quiet(suppressMessages(runDrugResponseProcessingPipeline(
+    data.table::copy(input_dt), nested_confounders = "Barcode", data_dir = p_dir, periods = periods
+  )))
+  mae2 <- .tc_quiet(suppressMessages(runDrugResponseProcessingPipeline(
     data.table::copy(input_dt), nested_confounders = "Barcode", data_dir = p_dir,
-    partial_run = TRUE, start_from = "average_SE"
-  ))
+    partial_run = TRUE, start_from = "average_SE", periods = periods
+  )))
   expect_equal(SummarizedExperiment::assayNames(mae2[[tc_name]]),
                SummarizedExperiment::assayNames(mae1[[tc_name]]))
   expect_equal(gDRutils::convert_se_assay_to_dt(mae2[[tc_name]], "Averaged"),

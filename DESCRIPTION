@@ -31,7 +31,7 @@ Imports:
     checkmate,
     drc,
     futile.logger,
-    gDRutils (>= 1.13.15),
+    gDRutils (>= 1.13.20),
     jsonlite,
     MultiAssayExperiment,
     purrr,

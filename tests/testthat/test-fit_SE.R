@@ -5,7 +5,7 @@ test_that("fit_SE errors as expected", {
   expect_error(fit_SE(se = se, data_type = 1),
                "'data_type' failed: Must be of type 'string', not 'double'")
   expect_error(fit_SE(se = se, data_type = "dummy"),
-               "'data_type' failed: Must be element of set {'single-agent','co-dilution'}, ",
+               "'data_type' failed: Must be element of set {'single-agent','co-dilution','time-course'}, ",
                fixed = TRUE)
   expect_error(fit_SE(se = se, data_type = "single-agent", nested_identifiers = 1),
                "'nested_identifiers' failed: Must be of type 'character' (or 'NULL'), not 'double'",
@@ -372,10 +372,10 @@ test_that("fit_SE.combinations passes score_FUN to apply_combo_scores", {
   expect_true(all(scores$hsa_score == 42 | is.na(scores$hsa_score)))
 })
 
-test_that("fit_SE points time-course data to fit_SE.timecourse", {
+test_that("fit_SE takes time-course data and needs its averaged assay", {
   se <- SummarizedExperiment::SummarizedExperiment()
   expect_error(fit_SE(se, data_type = gDRutils::get_supported_experiments("time-course")),
-               "use fit_SE.timecourse")
+               "Averaged")
 })
 
 

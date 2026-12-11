@@ -1,6 +1,6 @@
 ## gDRcore 1.13.20 - 2026-12-11
-* add the vehicle wells to `Controls`, and the RV of every frame to `Normalized` and `Averaged`, of time-course data
-* change the pipeline to normalize and average time-course data; `normalize_SE()` upgrades objects of 1.11.10 or later
+* add the vehicle wells to `Controls` of time-course data and the argument `periods` to the pipeline
+* change the pipeline to give time-course data `Normalized`, `Averaged` and `Metrics` with RV and GR per window
 * fix `aggregate_ref()` for two nested confounders; add `period` to the default series identifiers of time-course
 
 ## gDRcore 1.13.19 - 2026-12-10
