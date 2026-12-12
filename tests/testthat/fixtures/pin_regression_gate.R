@@ -6,7 +6,7 @@
 # reads (the diff of the fixture is the list of what moved). Before pinning, run
 #   Rscript tests/testthat/fixtures/pin_regression_gate.R --check
 # on the same commit: it computes the units twice and stops unless the two agree exactly, as the
-# selfcheck of the gdrgenesis script does.
+# selfcheck of the digest script of the CI pipeline does.
 #
 # Usage, from the root of the package, with gDRcore, gDRutils and gDRtestData installed (R CMD INSTALL
 # --library=<private>):

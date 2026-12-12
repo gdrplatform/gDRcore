@@ -1,102 +1,133 @@
-# The consistency check of the experiment-type registry: one function that reads the copies of what a
-# type says about itself and returns every place where they disagree.
+# Two checks of the experiment-type registry, each returning one sentence per disagreement, so that a
+# failing test says which copy to fix. They read their inputs as arguments, so that a test can hand them
+# a broken copy and check that they notice.
 #
-# A type is described in several places. The registry holds one record per type; the fit-profile
-# registry holds the profile(s) the record names; the identifier list holds the roles the record
-# nests by; the MAE JSON schema keeps its own list of experiment names; and the objects the pipeline
-# writes (the golden objects of gDRtestData, a time-course plate) hold the assays and the Metrics
-# columns the record declares. The function compares them for every built-in record and returns
-# one sentence per disagreement, so that a failing test says which copy to fix. It reads its inputs
-# as arguments, so that the tests can hand it a broken copy and check that it notices.
+# Mirrored in the other package: gDRutils and gDRcore carry the same file,
+# tests/testthat/helper-experiment_type_consistency.R; change both together.
 #
-# This file is kept identical in gDRutils and gDRcore (tests/testthat/helper-experiment_type_consistency.R);
-# change both together.
+# A type is described in several places: the record of the registry (get_experiment_types()), the
+# fit-profile registry, the identifier list that names the roles a record nests by, and the experiment
+# names that the MAE JSON schema accepts.
 #
-# records       the built-in records, as get_experiment_types() returns them
-# profiles      the fit profiles, as get_fit_profiles() returns them
-# roles         the valid identifier roles: the keys of the identifier list
-# schema_enum   the experiment names the MAE JSON schema accepts
-# observed      what the objects hold, by experiment name: a list with one entry per object, each
-#               list(assays = <assay names>, metrics = <column names of the Metrics assay or NULL>,
-#                    normalizations = <the normalization_type values of the object or NULL>)
-# unobserved    the types for which no object is available in the caller's test suite and that are
-#               not checked against objects here (a type that is neither observed nor named here
-#               is a violation: every type needs an object that shows what it looks like)
-experiment_type_violations <- function(records, profiles, roles, schema_enum, observed, unobserved = character(0)) {
-  out <- character(0)
-  add <- function(nm, ...) out <<- c(out, paste0(nm, ": ", paste0(...)))
+# The structural check, experiment_type_violations, is always on. For every record: the nested roles are
+# identifier roles; the required assays are declared; the fit profiles it names exist, nest by identifier
+# roles that the record nests by, read an assay the record declares and slice only by normalizations it
+# declares; the schema enum lists the type. The two assay rules have an exception that a record names in
+# invariant_exceptions. It reads no object and names no type: what to expect comes from the records.
+#   records       the records to check, as get_experiment_types() returns them
+#   profiles      the fit profiles, as get_fit_profiles() returns them
+#   roles         the valid identifier roles: the keys of the identifier list
+#   schema_enum   the experiment names the MAE JSON schema accepts
+#
+# The check against objects, experiment_object_violations, is opt-in because it needs data outside the
+# package (see helper-regression_gate.R for how to switch the opt-in tests on). The objects hold the
+# declared assays (all the required ones and no undeclared one), the declared Metrics columns and the
+# declared normalizations.
+#   observed      what the objects hold, by experiment name: a list with one entry per object, each
+#                 holding assays (the assay names), metrics (the column names of the Metrics assay, or NULL)
+#                 and normalizations (the normalization_type values of the object, or NULL)
+#   unobserved    the types that no object shows and that are not checked here (a type that is neither
+#                 observed nor named here is a violation: every type needs an object that shows it)
 
+# a character vector that a closure can append to (the linter does not allow a superassignment)
+.violations_collector <- function() {
+  found <- new.env(parent = emptyenv())
+  found$out <- character(0)
+  list(add = function(nm, ...) found$out <- c(found$out, paste0(nm, ": ", paste0(...))),
+       get = function() found$out)
+}
+
+.declared_assays <- function(rec) unlist(rec[["assays"]], use.names = FALSE)
+
+experiment_type_violations <- function(records, profiles, roles, schema_enum) {
+  v <- .violations_collector()
   for (nm in names(records)) {
     rec <- records[[nm]]
+    nested <- as.character(rec[["nested_roles"]])
+    declared <- .declared_assays(rec)
+    declared_norms <- vapply(rec[["normalizations"]], function(n) n[["id"]], character(1))
+    excused <- as.character(rec[["invariant_exceptions"]])
 
-    # 1. the fit profiles exist, and what they nest by is a role
-    for (p in rec$fit_profiles) {
+    bad <- setdiff(nested, roles)
+    if (length(bad)) v$add(nm, "the nested roles ", toString(bad), " are not identifier roles")
+
+    lost <- setdiff(as.character(rec[["required_assays"]]), declared)
+    if (length(lost) && !"required_assays_subset_of_assays" %in% excused) {
+      v$add(nm, "the record requires ", toString(lost), ", which it does not declare as assays")
+    }
+
+    for (p in rec[["fit_profiles"]]) {
       if (!p %in% names(profiles)) {
-        add(nm, "the fit profile '", p, "' does not exist (fit profiles: ", toString(names(profiles)), ")")
+        v$add(nm, "the fit profile '", p, "' does not exist (fit profiles: ", toString(names(profiles)), ")")
         next
       }
-      bad <- setdiff(profiles[[p]]$nested_cols, roles)
+      prof <- profiles[[p]]
+      cols <- as.character(prof[["nested_cols"]])
+      # the profile nests by roles, and by roles that the record nests by
+      bad <- setdiff(cols, roles)
       if (length(bad)) {
-        add(nm, "the fit profile '", p, "' nests by ", toString(bad), ", which is not an identifier role")
+        v$add(nm, "the fit profile '", p, "' nests by ", toString(bad), ", which is not an identifier role")
       }
-    }
-
-    # 2. the nested roles are valid identifier keys, and the first profile nests by the same roles
-    bad <- setdiff(rec$nested_roles, roles)
-    if (length(bad)) add(nm, "the nested roles ", toString(bad), " are not identifier roles")
-    first <- rec$fit_profiles[[1]]
-    first_cols <- as.character(profiles[[first]]$nested_cols)
-    if (first %in% names(profiles) && !identical(as.character(rec$nested_roles), first_cols)) {
-      add(nm, "the nested roles (", toString(rec$nested_roles), ") differ from the nested columns of the fit profile '",
-          first, "' (", toString(first_cols), ")")
-    }
-
-    # 3. the schema enum lists the type
-    if (!nm %in% schema_enum) add(nm, "the schema enum (", toString(schema_enum), ") does not list the type")
-
-    # 4. every slicing value of a profile that slices by normalization_type is a declared normalization
-    declared_norms <- vapply(rec$normalizations, function(n) n$id, character(1))
-    for (p in intersect(rec$fit_profiles, names(profiles))) {
-      if ("normalization_type" %in% profiles[[p]]$slicing_cols) {
-        miss <- setdiff(profiles[[p]]$slicing_values, declared_norms)
+      lost <- setdiff(setdiff(cols, bad), nested)
+      if (length(lost)) {
+        v$add(nm, "the fit profile '", p, "' nests by ", toString(lost), ", which the record does not nest by (",
+              toString(nested), ")")
+      }
+      # the profile reads an assay of the record
+      input <- as.character(prof[["input_assay"]])
+      if (length(input) && !input %in% declared && !"fit_profile_input_assays_declared" %in% excused) {
+        v$add(nm, "the fit profile '", p, "' reads the assay ", input, ", which the record does not declare")
+      }
+      # every slicing value of a profile that slices by normalization_type is a declared normalization
+      if ("normalization_type" %in% prof[["slicing_cols"]]) {
+        miss <- setdiff(as.character(unlist(prof[["slicing_values"]])), declared_norms)
         if (length(miss)) {
-          add(nm, "the fit profile '", p, "' slices by ", toString(miss),
-              ", which the record does not declare as a normalization")
+          v$add(nm, "the fit profile '", p, "' slices by ", toString(miss),
+                ", which the record does not declare as a normalization")
         }
       }
     }
 
-    # 5. the objects hold the declared assays, the declared metrics and the declared normalizations
-    declared_assays <- unlist(rec$assays, use.names = FALSE)
-    declared_metrics <- vapply(rec$metrics, function(m) m$name, character(1))
+    if (!nm %in% schema_enum) v$add(nm, "the schema enum (", toString(schema_enum), ") does not list the type")
+  }
+  v$get()
+}
+
+experiment_object_violations <- function(records, observed, unobserved = character(0)) {
+  v <- .violations_collector()
+  for (nm in names(records)) {
+    rec <- records[[nm]]
+    declared <- .declared_assays(rec)
+    declared_metrics <- vapply(rec[["metrics"]], function(m) m[["name"]], character(1))
+    declared_norms <- vapply(rec[["normalizations"]], function(n) n[["id"]], character(1))
     objs <- observed[[nm]]
     if (!length(objs)) {
-      if (!nm %in% unobserved) add(nm, "no object holds the type, so its assays are not checked against anything")
+      if (!nm %in% unobserved) v$add(nm, "no object holds the type, so its assays are not checked against anything")
       next
     }
     for (i in seq_along(objs)) {
       o <- objs[[i]]
       where <- if (is.null(o$label)) paste("object", i) else o$label
-      lost <- setdiff(rec$required_assays, o$assays)
-      if (length(lost)) add(nm, where, " lacks the required assays ", toString(lost))
-      lost <- setdiff(declared_assays, o$assays)
-      if (length(lost)) add(nm, where, " lacks the declared assays ", toString(lost))
-      extra <- setdiff(o$assays, declared_assays)
-      if (length(extra)) add(nm, where, " holds the assays ", toString(extra), ", which the record does not declare")
+      lost <- setdiff(rec[["required_assays"]], o$assays)
+      if (length(lost)) v$add(nm, where, " lacks the required assays ", toString(lost))
+      lost <- setdiff(declared, o$assays)
+      if (length(lost)) v$add(nm, where, " lacks the declared assays ", toString(lost))
+      extra <- setdiff(o$assays, declared)
+      if (length(extra)) v$add(nm, where, " holds the assays ", toString(extra), ", which the record does not declare")
       if (!is.null(o$metrics)) {
         lost <- setdiff(declared_metrics, o$metrics)
-        if (length(lost)) add(nm, where, " has no Metrics column for the declared metrics ", toString(lost))
+        if (length(lost)) v$add(nm, where, " has no Metrics column for the declared metrics ", toString(lost))
       }
       if (!is.null(o$normalizations) && !setequal(o$normalizations, declared_norms)) {
-        add(nm, where, " holds the normalizations ", toString(sort(o$normalizations)),
-            " but the record declares ", toString(sort(declared_norms)))
+        v$add(nm, where, " holds the normalizations ", toString(sort(o$normalizations)),
+              " but the record declares ", toString(sort(declared_norms)))
       }
     }
   }
-  out
+  v$get()
 }
 
-# What an experiment of an object holds, in the form experiment_type_violations() reads.
+# What an experiment of an object holds, in the form experiment_object_violations() reads.
 summarize_experiment <- function(se, label = NULL) {
   assays <- SummarizedExperiment::assayNames(se)
   cols <- function(a) if (a %in% assays) names(gDRutils::convert_se_assay_to_dt(se, a)) else NULL

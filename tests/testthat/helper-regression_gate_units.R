@@ -4,7 +4,7 @@
 # Metrics assays of twelve datasets regenerated from raw input with the generators of gDRcore (fixed
 # seed), and the assays of the synthetic time-course plate of the pipeline test, with the GrowthRates
 # and Metrics of fit_SE.timecourse(). The units that only convert a stored object are gDRutils'. The
-# same split as the scripts/regression_gate/baseline_digests.R of gdrgenesis: its "regen::" and
+# same split as in the digest script that the CI pipeline runs outside this package: its "regen::" and
 # "timecourse::" units.
 
 .GATE_ASSAYS <- c("Normalized", "Averaged", "Metrics")
@@ -31,7 +31,7 @@ gate_unreproducible_note <- paste(
 
 # What the units depend on besides the code of gDRcore: the synthetic cell lines and drugs that the
 # generators read (gDRtestData), and the fit of gDRutils, which every Metrics unit runs. The fixture
-# holds them; a test that finds them moved stands down (the units say nothing about gDRcore then).
+# holds them; with the gate on, a test that finds them moved fails (the units say nothing about gDRcore then).
 gate_fit_sentinel <- function() {
   dt <- data.table::data.table(Concentration = c(0.001, 0.01, 0.1, 1, 10), x = c(0.95, 0.8, 0.5, 0.2, 0.1),
                                normalization_type = "RV")

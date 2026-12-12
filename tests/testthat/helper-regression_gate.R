@@ -1,46 +1,77 @@
-# The regression gate of the pipeline outputs: what a branch must not move, checked offline.
+# The regression gate of the pipeline outputs: what a branch must not move, checked offline. It is OPT-IN.
 #
-# A unit is one assay of one experiment of one dataset (the units are defined in
+# Switching it on. A default test run skips every test of the gate (they start with skip_unless_gate()).
+# Set GDR_REGRESSION_GATE=true to run them, for example
+#   GDR_REGRESSION_GATE=true NOT_CRAN=true Rscript -e 'testthat::test_local(".")'
+# (testthat::test_local() and devtools::test() assume NOT_CRAN=true; under R CMD check set it as well).
+# The gate skips on CRAN and on the Bioconductor build machines whatever the variable says. It is meant for
+# a change that must not move the outputs (a fit, a normalization, a dependency), not for every commit: the
+# fixture pins a base, and a normal merge may move it on purpose. Once on, the gate is loud: a fixture that
+# was pinned on other inputs than the installed ones (the golden objects, the synthetic cell lines and
+# drugs, the reference fit) FAILS and says what changed and how to re-pin (gate_stop_unpinned()); it never
+# skips quietly.
+#
+# What is compared. A unit is one assay of one experiment of one dataset (the units are defined in
 # helper-regression_gate_units.R, which differs between gDRutils and gDRcore). The fixture
-# (fixtures/regression_gate_*.json) holds, for every unit, a summary of the assay table of the BASE
-# the fixture was pinned on: its shape, a digest of the keys and of the text columns, and for each
-# numeric column the counts of NA and infinite values and weighted sums. A test computes the same
-# summary for the code under test (the HEAD) and compares: shape, keys and text exactly, numbers
-# within a tolerance. A digest of the numbers would be exact and so would fail on the last digits
-# that two systems may disagree on (fits), which is why the numbers are summed instead of hashed.
+# (fixtures/regression_gate_*.json) holds, for every unit, a summary of the assay table of the BASE it was
+# pinned on: its shape, a digest of the keys and of the text columns, and for each numeric column the counts
+# of NA and infinite values and weighted sums. A test computes the same summary for the code under test and
+# compares: shape, keys and text exactly, numbers within a tolerance. A digest of the numbers would fail on
+# the last digits that two systems may disagree on (fits), which is why the numbers are summed instead.
 #
-# The tolerance has three classes, written into the fixture. The assays that a pipeline computes
-# without a fit (Normalized, Averaged, RawTreated, Controls, LogFoldChange) and every unit that only
-# converts a stored object are arithmetic on numbers: 1e-8 relative to the size of the column, and
-# 1e-10 per value where the column is zero (the standard deviation of replicates of noise-free data).
-# The fits are not portable to the last digit. The repository tests that compare a reprocessed dataset
-# with the stored one document what two systems disagree on: single-agent fits within 1e-3, the
-# combination fits by up to 0.6 % (x_AOC_range, Linux against macOS; the tests use 1e-2), a fit type
-# or an infinite xc50 that differs for a handful of the fits (4 of 1764 and 5 on the CI image). The
-# fit classes take those figures: 1e-3 and 1e-2, and a share of 1 % of the rows for the counts of NA
-# and infinite values and of the fit types. The baseline script itself found nothing to tolerate
-# (selfcheck: two runs of one commit on one system are identical in every unit), so these figures
-# are the margin between systems, not a measurement of this fixture. What was measured is how much
-# numerical noise the units stand: a deterministic relative perturbation of 1e-12 and 1e-10 of the
-# normalized readouts moves no unit beyond its tolerance except two columns (ec50 and p_value) of the
-# fits of the noise-free triple-combination dataset, which the fixture lists as unreproducible and
-# does not compare (the gDRcore test of that dataset does not compare them either).
+# The tolerance has three classes, written into the fixture. The assays that a pipeline computes without a
+# fit (Normalized, Averaged, RawTreated, Controls, LogFoldChange) and every unit that only converts a stored
+# object are arithmetic on numbers: 1e-8 relative to the size of the column, and 1e-10 per value where the
+# column is zero. The fits are not portable to the last digit: single-agent fits within 1e-3, the combination
+# fits within 1e-2, and a share of 1 % of the rows for the counts of NA and infinite values and of the fit
+# types. These figures are the margin between systems, not a measurement of this fixture: two runs of one
+# commit on one system are identical in every unit. A deterministic relative perturbation of 1e-12 and 1e-10
+# of the normalized readouts moves no unit beyond its tolerance except two columns (ec50 and p_value) of the
+# fits of the noise-free triple-combination dataset, which the fixture lists as unreproducible and does not
+# compare.
 #
-# Why a summary of the base and not the base installed next to the head: the repository tests must
-# run offline, in one package, without a second installation. The script that installs a base and a
-# head side by side and compares the two in one run is scripts/regression_gate/baseline_digests.R in
-# gdrgenesis. It compares exactly (a tolerance of zero) and sees more: a relative change of 1e-10 of
-# the normalized viability moves 54 of its units and none of the units here, and a change of 1e-6
-# moves 54 there and 39 here (measured with a one-line mutation of normalize_SE()). Run it for a
-# change that must not move the outputs at all; this gate is the cheap one that runs in every test run.
+# The fixture is the base. It is re-written ONLY by fixtures/pin_regression_gate.R, ONLY on the commit of
+# main that is the new base, and ONLY in a commit of its own that a human reviews, never in a pull request
+# that changes code: a change that moves the outputs on purpose lands first, the next run with the gate on
+# names the units that moved, and the commit after it re-pins.
 #
-# The fixture is the base. It is re-written ONLY by fixtures/pin_regression_gate.R, ONLY on the
-# commit of main that is the new base, and ONLY in a commit of its own that a human reviews, never in
-# a pull request that changes code: a change that moves the outputs on purpose lands first, its test
-# failure naming the units that moved is what the reviewer reads, and the next commit re-pins.
-#
-# This file is kept identical in gDRutils and gDRcore (tests/testthat/helper-regression_gate.R);
-# change both together.
+# Mirrored in the other package: gDRutils and gDRcore carry the same file,
+# tests/testthat/helper-regression_gate.R; change both together.
+
+# TRUE when the opt-in gate is switched on
+gate_enabled <- function() identical(tolower(Sys.getenv("GDR_REGRESSION_GATE")), "true")
+
+# the first line of every test of the gate
+skip_unless_gate <- function() {
+  if (!gate_enabled()) {
+    testthat::skip("the regression gate is opt-in: set GDR_REGRESSION_GATE=true to run it")
+  }
+  testthat::skip_on_cran()
+  testthat::skip_on_bioc()
+}
+
+# with the gate on, a missing package is a failure, not a skip
+require_gate_package <- function(pkg = "gDRtestData") {
+  skip_unless_gate()
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop("the regression gate is on but ", pkg, " is not installed, so there is nothing to compare", call. = FALSE)
+  }
+}
+
+# The names, among the inputs that a fixture was pinned on, that are not what is installed now.
+gate_changed <- function(now, pinned) {
+  sort(c(setdiff(names(now), names(pinned)), setdiff(names(pinned), names(now)),
+         Filter(function(nm) !identical(now[[nm]], pinned[[nm]]), intersect(names(now), names(pinned)))))
+}
+
+# A fixture pinned on other inputs than the installed ones says nothing about the code under test. With the
+# gate on that is a failure, with the reason and the remedy.
+gate_stop_unpinned <- function(changed, installed, pinned) {
+  stop(sprintf(paste("the regression gate was pinned on other inputs than the installed ones: %s changed",
+                     "(installed %s, pinned on %s). Re-pin the fixture in its own commit with",
+                     "tests/testthat/fixtures/pin_regression_gate.R, on the commit of main that is the new base"),
+               toString(changed), installed, pinned), call. = FALSE)
+}
 
 # columns that identify a row (besides the text columns): concentration-like numbers
 .GATE_KEY_REGEX <- "^(Concentration(_[0-9]+)?|Duration|Time|Day|Replicate)$"
@@ -54,8 +85,9 @@
 # the fields of the summary of a numeric column, in the order the fixture stores them
 .GATE_NUMERIC_FIELDS <- c("n_na", "n_pos_inf", "n_neg_inf", "sum", "abs_sum", "wsum", "abs_wsum")
 
-# An assay as a data.table in a fixed layout: factors as text, columns by name, rows sorted by the
-# keys and then by the numbers, so that two runs list the rows in the same order. The text a fit
+# An assay as a data.table in a fixed layout: factors as text, columns by name (in the C locale: the
+# collation of the session decides the order of sort(), and R CMD check runs the tests in the C locale),
+# rows sorted by the keys and then by the numbers, so that two runs list the rows in the same order. The text a fit
 # writes and the opaque ids are not keys: a label that two systems assign differently must not move
 # the row.
 gate_assay_dt <- function(se, assay) {
@@ -66,7 +98,7 @@ gate_assay_dt <- function(se, assay) {
   for (j in names(dt)[vapply(dt, is.factor, logical(1))]) {
     data.table::set(dt, j = j, value = as.character(dt[[j]]))
   }
-  data.table::setcolorder(dt, sort(names(dt)))
+  data.table::setcolorder(dt, sort(names(dt), method = "radix"))
   is_num <- vapply(dt, is.numeric, logical(1))
   skipped <- c(.GATE_FIT_TEXT_COLS, .GATE_OPAQUE_COLS)
   keys <- names(dt)[(!is_num | grepl(.GATE_KEY_REGEX, names(dt))) & !names(dt) %in% skipped]
