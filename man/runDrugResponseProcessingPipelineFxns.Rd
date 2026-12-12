@@ -113,7 +113,8 @@ runDrugResponseProcessingPipeline(
 \item{data_type}{single-agent vs combination}
 
 \item{series_identifiers}{character vector of identifiers in
-\code{measured} or \code{metric} which define a unique data point.}
+\code{measured} or \code{metric} which define a unique data point. For
+time-course data the window (\code{period}) is always added.}
 
 \item{normalized_assay}{string of the assay name containing the
 normalized data. Defaults to \code{"Normalized"}.}

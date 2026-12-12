@@ -27,7 +27,8 @@
 #' \code{nested_confounders} if passed through \code{create_and_normalize_SE}
 #' or \code{runDrugResponseProcessingPipeline}.
 #' @param series_identifiers character vector of identifiers in
-#' \code{measured} or \code{metric} which define a unique data point.
+#' \code{measured} or \code{metric} which define a unique data point. For
+#' time-course data the window (\code{period}) is always added.
 #' @param import_info list or \code{NULL}; record of the input files that
 #' gDRimport attaches to the loaded data (see
 #' \code{\link[gDRimport]{get_import_provenance}}). It is stored under

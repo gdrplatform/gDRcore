@@ -504,16 +504,24 @@ test_that("average_SE averages the RV and the GR of the replicate wells of every
   expect_equal(m$x_std.nz, m$x_std.av, tolerance = 1e-12)
 })
 
-test_that("the default series identifiers of time-course data are the concentration, duration and period", {
+test_that("the series identifiers of the processed time-course assays are the nested identifiers and the period", {
   se <- normalize_SE(.tc_se(), data_type = tc_name, periods = .tc_periods)
-  expect_identical(get_default_nested_identifiers(se, tc_name), c("Concentration", "Duration", "period"))
-  expect_identical(.get_default_nested_identifiers()[[tc_name]], c("Concentration", "Duration", "period"))
+  # the default nested identifiers are those of the record: the period is not an identifier role
+  expect_identical(get_default_nested_identifiers(se, tc_name), c("Concentration", "Duration"))
+  expect_identical(.get_default_nested_identifiers()[[tc_name]], c("Concentration", "Duration"))
   expect_identical(get_default_nested_identifiers(se, "single-agent"), "Concentration")
-  # the duration is not a column of the normalized assay: it drops out of the series
+  # the window is added where the series of the processed assays are built
+  # (the duration is not a column of the normalized assay: it drops out of the series)
   av <- average_SE(se, data_type = tc_name)
   settings <- gDRutils::get_SE_provenance(av)$steps$average$settings
   expect_identical(settings$series_identifiers, c("Concentration", "Duration", "period"))
   expect_false("Duration" %in% names(gDRutils::convert_se_assay_to_dt(av, "Averaged")))
+  # the window is kept also for series identifiers that are given
+  av_given <- average_SE(se, data_type = tc_name, series_identifiers = "Concentration")
+  expect_identical(
+    gDRutils::get_SE_provenance(av_given)$steps$average$settings$series_identifiers,
+    c("Concentration", "period")
+  )
   # the duration is still the nested time key of the raw data
   for (a in c("RawTreated", "LogFoldChange")) {
     expect_true("Duration" %in% BumpyMatrix::commonColnames(SummarizedExperiment::assay(av, a)))
