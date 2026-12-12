@@ -341,6 +341,50 @@ test_that("a group stands for the record that bears its name, otherwise for its 
   expect_error(.group_record("no-such-group"), "No experiment type")
 })
 
+test_that("a group stands for a live record; a legacy record only when the group has no live one", {
+  rec <- function(name, group, status) list(name = name, group = group, status = status)
+  pick <- function(recs, group) .pick_group_record(recs, group)[["name"]]
+
+  # no record bears the name of the group: the first live record, not the first record
+  recs <- list(
+    old = rec("old", "g", "legacy"), new = rec("new", "g", "live"), newer = rec("newer", "g", "live"),
+    elsewhere = rec("elsewhere", "h", "live")
+  )
+  expect_identical(pick(recs, "g"), "new")
+  expect_identical(pick(recs[c("newer", "old", "new")], "g"), "newer")
+
+  # the record that bears the name of the group wins among the live ones, in any position
+  recs <- list(
+    old = rec("old", "g", "legacy"), new = rec("new", "g", "live"), g = rec("g", "g", "live")
+  )
+  expect_identical(pick(recs, "g"), "g")
+  expect_identical(pick(recs[c("g", "old", "new")], "g"), "g")
+
+  # a legacy record that bears the name of the group does not stand for it while a live one exists
+  recs <- list(g = rec("g", "g", "legacy"), new = rec("new", "g", "live"))
+  expect_identical(pick(recs, "g"), "new")
+
+  # a group without a live record falls back to its legacy ones, by the same rule
+  legacy_only <- list(old = rec("old", "g", "legacy"), older = rec("older", "g", "legacy"))
+  expect_identical(pick(legacy_only, "g"), "old")
+  expect_identical(pick(c(legacy_only, list(g = rec("g", "g", "legacy"))), "g"), "g")
+
+  # a record without a status is not live
+  no_status <- list(a = list(name = "a", group = "g"), b = rec("b", "g", "live"))
+  expect_identical(pick(no_status, "g"), "b")
+  expect_error(pick(recs, "no-such-group"), "No experiment type")
+
+  # the registry: the group of single-agent and of the legacy co-dilution is the live single-agent
+  # record, and every group has a live record
+  expect_identical(.pick_group_record(gDRutils::get_experiment_types(), "single-agent"),
+                   .group_record("single-agent"))
+  for (g in names(gDRutils::get_experiment_groups())) {
+    expect_identical(.group_record(g)[["status"]], "live")
+    expect_identical(.group_record(g)[["group"]], g)
+  }
+  expect_identical(.group_record("single-agent")[["name"]], "single-agent")
+})
+
 test_that("validate_data_models_availability checks the groups of the registry", {
   expect_null(validate_data_models_availability("co-dilution", "single-agent"))
   expect_error(validate_data_models_availability("co-dilution", "combination"),

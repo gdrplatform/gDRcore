@@ -359,18 +359,29 @@ get_default_nested_identifiers.SummarizedExperiment <- function(
   union(gDRutils::get_supported_experiments(), names(gDRutils::get_experiment_groups()))
 }
 
-# The record that stands for an experiment group: the record that bears the name of the
-# group (single-agent for the group of single-agent and co-dilution), otherwise the first
-# record of the group in the order of the registry (built-in types, then registration order).
+# The record that stands for an experiment group: among the live records of the group (a legacy
+# record keeps old objects valid and has no pipeline behaviour), the one that bears the name of the
+# group (single-agent for the group of single-agent and co-dilution), otherwise the first one in
+# the order of the registry (built-in types, then registration order). A group without a live
+# record is represented in the same way by its legacy records.
 #' @keywords utils
 #' @keywords internal
 .group_record <- function(group) {
-  recs <- gDRutils::get_experiment_types()
+  .pick_group_record(gDRutils::get_experiment_types(), group)
+}
+
+# The rule of .group_record() on a list of records named by type, so that it can be checked on
+# records of any status.
+#' @keywords utils
+#' @keywords internal
+.pick_group_record <- function(recs, group) {
   in_group <- recs[vapply(recs, function(r) identical(r[["group"]], group), logical(1))]
   if (length(in_group) == 0L) {
     stop(sprintf("No experiment type belongs to the group '%s'", group))
   }
-  if (group %in% names(in_group)) in_group[[group]] else in_group[[1L]]
+  live <- in_group[vapply(in_group, function(r) identical(r[["status"]], "live"), logical(1))]
+  candidates <- if (length(live) > 0L) live else in_group
+  if (group %in% names(candidates)) candidates[[group]] else candidates[[1L]]
 }
 
 #' @keywords utils
