@@ -193,7 +193,7 @@ fit_SE.timecourse <- function(se,
 
   # Each column of se_gr IS one period (the BumpyMatrix col dimension).
   # Stage 2 uses the "time-course-metrics" profile (slicing by normalization_type="NGR",
-  # input_assay="GrowthRates", nested_cols=["concentration"]).
+  # input_assay="GrowthRates").
   gDRutils::apply_fit(
     se = se_gr,
     fit_fn = fit_fn,

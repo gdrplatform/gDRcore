@@ -1,3 +1,8 @@
+## gDRcore 1.13.20 - 2026-12-11
+* read the nested identifiers and the data model from the experiment-type registry (needs gDRutils 1.13.18)
+* add `resolve_roles()`, the one place that turns identifier roles into column names
+* add tests of the nested identifiers and the data model under custom session identifiers, one per design
+
 ## gDRcore 1.13.19 - 2026-12-10
 * change `apply_combo_isobolograms()` to skip co-dilution pairs, which have no drug matrix
 
