@@ -1,3 +1,7 @@
+## gDRcore 1.13.20 - 2026-12-11
+* add a test that checks the nested identifiers and pipeline assays against each built-in experiment type
+* add an opt-in regression gate (`GDR_REGRESSION_GATE=true`) of the pipeline outputs, with a fixture and re-pin script
+
 ## gDRcore 1.13.19 - 2026-12-10
 * change `apply_combo_isobolograms()` to skip co-dilution pairs, which have no drug matrix
 
