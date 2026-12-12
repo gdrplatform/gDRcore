@@ -10,7 +10,7 @@ get_default_annotation_package()
 string with the package name or \code{NULL}
 }
 \description{
-Returns the option \code{gDRcore.annotation_package} if set, otherwise \code{"gDRinternal"}
-if installed, otherwise \code{NULL}, which means no annotation package.
+Returns the option \code{gDRcore.annotation_package} if set, otherwise the optional default
+annotation package if installed, otherwise \code{NULL}, which means no annotation package.
 }
 \keyword{internal}
