@@ -32,7 +32,7 @@ test_that("get_cell_line_annotation stops when the annotation package is not ins
   )
 })
 
-test_that("get_default_annotation_package follows the option, then gDRinternal", {
+test_that("get_default_annotation_package follows the option, then the optional default annotation package", {
   old <- options(gDRcore.annotation_package = "gDRtestData")
   on.exit(options(old), add = TRUE)
   expect_equal(get_default_annotation_package(), "gDRtestData")

@@ -21,7 +21,7 @@ get_drug_annotation(
 \item{annotation_package}{string with the name of the package containing the annotation,
 or \code{NULL} for no package; in that case the identifiers are used as names and the other
 annotations are set to \code{fill}. The default is the option \code{gDRcore.annotation_package}
-if set, otherwise \code{"gDRinternal"} if installed, otherwise \code{NULL}.}
+if set, otherwise the optional default annotation package if installed, otherwise \code{NULL}.}
 }
 \value{
 data.table with drug annotations

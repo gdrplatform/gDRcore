@@ -1,3 +1,6 @@
+## gDRcore 1.13.20 - 2026-12-12
+* remove references to internal components from the documentation
+
 ## gDRcore 1.13.19 - 2026-12-10
 * change `apply_combo_isobolograms()` to skip co-dilution pairs, which have no drug matrix
 
@@ -25,7 +28,7 @@
 * add the missing help page of `restore_env_identifiers()` and update the raw data conversion help pages
 
 ## gDRcore 1.13.11 - 2026-12-02
-* use the identifiers as names when gDRinternal is absent, instead of falling back to gDRtestData
+* use the identifiers as names when the default annotation package is absent, instead of falling back to gDRtestData
 
 ## gDRcore 1.13.10 - 2026-12-01
 * add fit_prism_curve() and fits with PRISM's algorithm, of PRISM's replicate data or of gDR's Normalized assay
@@ -642,7 +645,7 @@
 * change identifier `drugname` to `drug_name`
 
 ## gDRcore 0.1.1.28 - 2022-02-09
-* switch from `gDRinternal` to `gDRinternalData` for internal annotations
+* switch to another package for internal annotations
 
 ## gDRcore 0.1.1.27 - 2022-02-08
 * issue with subsetting by list in R 4.2.0
@@ -755,7 +758,7 @@
 * release 1.0.0
 
 ## gDRcore 0.0.1.52 - 2021-04-29
-* remove all the gDRinternal-related files
+* remove all the files related to an internal package
 
 ## gDRcore 0.0.1.51 - 2021-04-27
 * fix wrong argument name in `fit_curves`
@@ -818,7 +821,7 @@
 * anonymize test data
 
 ## gDRcore 0.0.1.32 - 2020-12-24
-* switch from GeneDataScreenR to gDRinternal from QCS to gDR functions
+* switch the functions that convert the data of an internal system to gDR to another internal package
 
 ## gDRcore 0.0.1.31 - 2020-12-22
 * make createSE returning assays as 'BumpyMatrix' objects - previously 'matrix' objects only
