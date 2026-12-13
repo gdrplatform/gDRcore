@@ -1,3 +1,8 @@
+## gDRcore 1.13.21 - 2026-12-13
+* fix `merge_data()` failing on templates read from TSV files, whose `WellColumn` is an integer
+* fix the pipeline dropping the WARN and ERROR log lines of its steps; they now reach the console as messages
+* fix the vignettes on the fit model, the custom-fit entry point and the list of experiment types
+
 ## gDRcore 1.13.20 - 2026-12-11
 * read the nested identifiers and the data model from the experiment-type registry (needs gDRutils 1.13.18)
 * add `resolve_roles()`, the one place that turns identifier roles into column names
