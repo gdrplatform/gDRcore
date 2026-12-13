@@ -415,6 +415,31 @@ test_that("fit_SE records the fit parameters given in fit_args", {
 })
 
 
+test_that("fit_SE records every fit setting given in fit_args over the argument", {
+  maeReal <- gDRutils::get_synthetic_data("finalMAE_combo_2dose_nonoise2")
+  se <- MultiAssayExperiment::experiments(maeReal)["single-agent"][[1]]
+  SummarizedExperiment::assay(se, "Metrics") <- NULL
+  S4Vectors::metadata(se)[[".internal"]] <- NULL
+  S4Vectors::metadata(se)[["fit_parameters"]] <- NULL
+
+  fit_args <- list(n_point_cutoff = 3, range_conc = c(1e-3, 10), force_fit = TRUE, pcutoff = 0.2, cap = 0.3)
+  fit_se <- suppressWarnings(fit_SE(
+    se,
+    n_point_cutoff = 5,
+    range_conc = c(1, 2),
+    force_fit = FALSE,
+    pcutoff = 0.01,
+    cap = 0.5,
+    fit_args = fit_args
+  ))
+  params <- gDRutils::get_SE_fit_parameters(fit_se)
+  recipe <- gDRutils::get_fit_provenance(fit_se, "Metrics", "gDR")
+  expect_named(params, names(fit_args), ignore.order = TRUE)
+  expect_identical(params[names(fit_args)], fit_args)
+  expect_identical(params[names(fit_args)], recipe$fit_args[names(fit_args)])
+})
+
+
 test_that("fit_SE.combinations records each step with its arguments", {
   fmae_cms <- gDRutils::get_synthetic_data("finalMAE_combo_matrix_small")
   se1 <- fmae_cms[[gDRutils::get_supported_experiments("combo")]]
