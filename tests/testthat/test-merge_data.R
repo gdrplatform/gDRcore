@@ -85,3 +85,45 @@ test_that("merge_data keeps the import record of the loaded data", {
   expect_identical(attr(merged, "gDR_import"), gDRimport::get_import_provenance(l_data$data))
   expect_false(is.null(attr(merged, "gDR_import")))
 })
+
+
+test_that("merge_data joins templates whose WellColumn is an integer, as read from a TSV file", {
+  data_dir <- system.file(package = "gDRimport", "extdata", "data1")
+  l_data <- purrr::quietly(gDRimport::load_data)(
+    list.files(data_dir, pattern = "manifest", full.names = TRUE),
+    list.files(data_dir, pattern = "^Template", full.names = TRUE),
+    list.files(data_dir, pattern = "^RawData", full.names = TRUE)
+  )$result
+  # templates read from an xlsx file have WellColumn as character, the ones read from a TSV file as integer
+  expect_type(l_data$treatments$WellColumn, "character")
+  treatments_int <- data.table::copy(l_data$treatments)
+  data.table::set(treatments_int, j = "WellColumn", value = as.integer(treatments_int$WellColumn))
+
+  merged_chr <- purrr::quietly(merge_data)(l_data$manifest, l_data$treatments, l_data$data)$result
+  merged_int <- purrr::quietly(merge_data)(l_data$manifest, treatments_int, l_data$data)$result
+
+  expect_gt(NROW(merged_int), 0L)
+  expect_type(merged_int$WellColumn, "character")
+  expect_equal(merged_int, merged_chr)
+  # the table of the caller is not changed
+  expect_type(treatments_int$WellColumn, "integer")
+})
+
+
+test_that("merge_data merges the TSV test data of gDRimport", {
+  skip_if_not_installed("gDRimport")
+  skip_if_not("get_test_tsv_data" %in% getNamespaceExports("gDRimport"))
+
+  td <- gDRimport::get_test_tsv_data()
+  l_data <- purrr::quietly(gDRimport::load_data)(
+    td$m_file, td$t_files, td$r_files, instrument = "long_tsv"
+  )$result
+  # the premise: fread keeps WellColumn of the templates as an integer
+  expect_type(l_data$treatments$WellColumn, "integer")
+
+  merged <- purrr::quietly(merge_data)(l_data$manifest, l_data$treatments, l_data$data)$result
+  expect_identical(NROW(merged), NROW(l_data$data))
+  expect_type(merged$WellColumn, "character")
+  expect_false(anyNA(merged[[gDRutils::get_env_identifiers("drug")]]))
+  expect_false(anyNA(merged$ReadoutValue))
+})

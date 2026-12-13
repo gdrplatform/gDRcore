@@ -134,6 +134,12 @@ merge_data <- function(manifest, treatments, data,
   # should not happen
   stopifnot(NROW(cleanedup_metadata) == NROW(df_metadata_trimmed))
 
+  # The metadata and the data are joined on WellColumn, so it needs the same type on both sides:
+  # templates read from TSV files keep it as an integer, templates read from xlsx files have it
+  # as character, and the data have it as an integer.
+  if ("WellColumn" %in% names(cleanedup_metadata)) {
+    cleanedup_metadata$WellColumn <- as.character(cleanedup_metadata$WellColumn)
+  }
   data$WellColumn <- as.character(data$WellColumn)
 
   # Merge Data and Metadata
