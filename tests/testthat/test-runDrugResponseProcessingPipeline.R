@@ -208,6 +208,21 @@ test_that("runDrugResponseProcessingPipeline passes on the warnings and log mess
   expect_true(any(grepl("Found partial match", out$messages)))
 })
 
+# The tests below read what futile.logger prints to the standard output. Some setups send the log
+# lines to the message stream instead, so the appender and the threshold are fixed here and
+# restored afterwards.
+with_console_logger <- function(code) {
+  old_appender <- futile.logger::flog.appender()
+  old_threshold <- futile.logger::flog.threshold()
+  on.exit({
+    futile.logger::flog.appender(old_appender)
+    futile.logger::flog.threshold(old_threshold)
+  }, add = TRUE)
+  futile.logger::flog.appender(futile.logger::appender.console())
+  futile.logger::flog.threshold(futile.logger::INFO)
+  force(code)
+}
+
 test_that(".get_log_lines keeps the WARN, ERROR and FATAL lines of a futile.logger output", {
   output <- paste(
     c("INFO [2026-12-13 10:00:00] info line", "WARN [2026-12-13 10:00:01] warn line",
@@ -225,7 +240,7 @@ test_that(".get_log_lines keeps the WARN, ERROR and FATAL lines of a futile.logg
   expect_identical(.get_log_lines(""), character(0))
 
   # the layout assumed above is the one futile.logger prints by default
-  printed <- purrr::quietly(futile.logger::flog.warn)("a %s", "warning")$output
+  printed <- with_console_logger(purrr::quietly(futile.logger::flog.warn)("a %s", "warning")$output)
   expect_match(printed, "^WARN \\[[0-9: -]+\\] a warning$")
   expect_identical(.get_log_lines(printed), printed)
 })
@@ -240,9 +255,9 @@ test_that("run_pipeline_step passes on the WARN and ERROR log lines of a step, o
     message("a message of the step")
     x
   }
-  out <- purrr::quietly(run_pipeline_step)(
+  out <- with_console_logger(purrr::quietly(run_pipeline_step)(
     run_vars, "create_SE", se = list(), step_fun = step_fun, step_args = list(x = 1)
-  )
+  ))
 
   expect_identical(out$result$result, 1)
   logged <- grep("(warn|error|info) line$", unlist(strsplit(out$messages, "\n")), value = TRUE)
@@ -271,14 +286,14 @@ test_that("runDrugResponseProcessingPipeline passes on the log lines about GR va
     grep("^(WARN|ERROR|FATAL|INFO|DEBUG|TRACE) \\[", unlist(strsplit(out$messages, "\n")), value = TRUE)
   }
 
-  clean <- purrr::quietly(runDrugResponseProcessingPipeline)(raw)
+  clean <- with_console_logger(purrr::quietly(runDrugResponseProcessingPipeline)(raw))
   expect_length(log_lines(clean), 0L)
 
   # without the reference division time of one cell line (and with no day 0 plate), normalize_SE()
   # cannot calculate the GR values of that cell line and logs a WARN line
   no_gr <- data.table::copy(raw)
   data.table::set(no_gr, i = which(no_gr[[cl_name_col]] == first_line), j = div_col, value = NA_real_)
-  out <- purrr::quietly(runDrugResponseProcessingPipeline)(no_gr)
+  out <- with_console_logger(purrr::quietly(runDrugResponseProcessingPipeline)(no_gr))
   expect_length(log_lines(out), 1L)
   expect_match(
     log_lines(out),
