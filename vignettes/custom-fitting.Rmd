@@ -29,7 +29,9 @@ library(data.table)
 # Overview
 
 The standard gDR pipeline fits dose-response curves using a fixed
-4-parameter log-logistic model (`fit_SE()`).  Sometimes you need something
+3-parameter Hill (log-logistic) model (`fit_SE()`): the Hill slope, the lower
+asymptote and the half-maximal concentration are fitted, and the upper
+asymptote `x_0` is fixed at 1.  Sometimes you need something
 different: an alternative curve model, custom synergy metrics, Bayesian
 estimates, or bespoke pharmacology metrics for your assay.
 
@@ -43,7 +45,9 @@ call them as `gDRutils::apply_fit()` in new code.
 
 Key properties:
 
-- Works with **single-agent**, **combination**, and **time-course** data.
+- Works with **single-agent**, **combination**, **time-course** and the legacy
+  **co-dilution** data: `data_type` names one of the fit profiles listed by
+  `get_fit_profiles()`.
 - Each fit function writes to its **own named assay** — no risk of overwriting
   native gDR assays (`"Metrics"`, `"scores"`, `"excess"`, …).
 - Results are **idempotent**: calling twice with the same `fit_source`
@@ -279,9 +283,13 @@ head(hill_df[, c("row", "column", "normalization_type",
                   "ec50", "xc50", "h", "r2", "fit_type")])
 ```
 
-`ec50` is the raw model parameter (concentration at half-maximal effect);
-`xc50` is the capped version (capped at `capping_fold × max(Concentration)`)
-as reported in the native `"Metrics"` assay.
+`ec50` is the raw model parameter: the concentration at which the fitted curve
+is halfway between its asymptotes `x_0` and `x_inf`.  `xc50` is the concentration
+at which the fitted curve reaches a response of 0.5 (50% viability for RV, the
+GR50 for GR), as reported in the native `"Metrics"` assay.  It is set to `Inf`
+when it lies above `capping_fold × max(Concentration)` and to `-Inf` when it lies
+below the lowest non-zero concentration divided by `capping_fold`
+(see `gDRutils::cap_xc50()`).
 
 ## Changing the optimiser: solvers
 
