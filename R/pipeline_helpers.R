@@ -47,9 +47,14 @@ run_pipeline_step <- function(run_vars,
                               if_read_intermediate_data = TRUE) {
   if (!run_vars$partial_run || !do_skip_step(step, run_vars$start_from)) {
     se <- purrr::quietly(do.call)(step_fun, step_args)
-    # quietly() holds the messages back, the futile.logger output among them
+    # quietly() holds back what the step signals as messages and what it prints. The log lines of
+    # futile.logger are printed, so the WARN and ERROR ones are picked out of the output and passed
+    # on as messages; the INFO lines stay out, a clean run is silent.
     for (msg in se$messages) {
       message(msg, appendLF = FALSE)
+    }
+    for (line in .get_log_lines(se$output)) {
+      message(line)
     }
 
     if (!is.null(run_vars$data_dir)) {
@@ -66,6 +71,23 @@ run_pipeline_step <- function(run_vars,
   }
 
   invisible(se)
+}
+
+#' Pick the log lines of the severe levels out of the text a step printed
+#'
+#' futile.logger prints to stdout, one line per record in the layout \code{LEVEL [time] message}.
+#' Only the first line of a record that spans several lines carries the level, so only that line
+#' is returned.
+#'
+#' @param output string with the text a step printed, the \code{output} of
+#' \code{purrr::quietly()}.
+#' @param levels character vector with the log levels to keep.
+#' @return character vector with the matching lines; empty if there are none.
+#' @keywords internal
+#' @noRd
+.get_log_lines <- function(output, levels = c("FATAL", "ERROR", "WARN")) {
+  lines <- unlist(strsplit(output, "\n", fixed = TRUE), use.names = FALSE)
+  grep(sprintf("^(%s) \\[", paste(levels, collapse = "|")), lines, value = TRUE)
 }
 
 #' get pipeline steps

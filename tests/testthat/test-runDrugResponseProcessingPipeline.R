@@ -208,6 +208,85 @@ test_that("runDrugResponseProcessingPipeline passes on the warnings and log mess
   expect_true(any(grepl("Found partial match", out$messages)))
 })
 
+test_that(".get_log_lines keeps the WARN, ERROR and FATAL lines of a futile.logger output", {
+  output <- paste(
+    c("INFO [2026-12-13 10:00:00] info line", "WARN [2026-12-13 10:00:01] warn line",
+      "printed by the step itself", "ERROR [2026-12-13 10:00:02] error line",
+      "DEBUG [2026-12-13 10:00:03] debug line", "FATAL [2026-12-13 10:00:04] fatal line",
+      "TRACE [2026-12-13 10:00:05] WARN [not a record start]"),
+    collapse = "\n"
+  )
+  expect_identical(
+    .get_log_lines(output),
+    c("WARN [2026-12-13 10:00:01] warn line", "ERROR [2026-12-13 10:00:02] error line",
+      "FATAL [2026-12-13 10:00:04] fatal line")
+  )
+  expect_identical(.get_log_lines(output, levels = "INFO"), "INFO [2026-12-13 10:00:00] info line")
+  expect_identical(.get_log_lines(""), character(0))
+
+  # the layout assumed above is the one futile.logger prints by default
+  printed <- purrr::quietly(futile.logger::flog.warn)("a %s", "warning")$output
+  expect_match(printed, "^WARN \\[[0-9: -]+\\] a warning$")
+  expect_identical(.get_log_lines(printed), printed)
+})
+
+test_that("run_pipeline_step passes on the WARN and ERROR log lines of a step, once each", {
+  run_vars <- list(partial_run = FALSE, start_from = NULL, exp = "single-agent", data_dir = NULL)
+  step_fun <- function(x) {
+    futile.logger::flog.info("an info line")
+    futile.logger::flog.warn("a warn line")
+    futile.logger::flog.error("an error line")
+    cat("something the step printed\n")
+    message("a message of the step")
+    x
+  }
+  out <- purrr::quietly(run_pipeline_step)(
+    run_vars, "create_SE", se = list(), step_fun = step_fun, step_args = list(x = 1)
+  )
+
+  expect_identical(out$result$result, 1)
+  logged <- grep("(warn|error|info) line$", unlist(strsplit(out$messages, "\n")), value = TRUE)
+  expect_match(logged, "^(WARN|ERROR) \\[", all = TRUE)
+  expect_identical(sub("^.*\\] ", "", logged), c("a warn line", "an error line"))
+  expect_true(any(grepl("a message of the step", out$messages)))
+  expect_false(any(grepl("something the step printed", out$messages)))
+  expect_length(out$warnings, 0L)
+
+  # a log line that the appender signals as a message already is not passed on a second time
+  old_appender <- futile.logger::flog.appender()
+  on.exit(futile.logger::flog.appender(old_appender), add = TRUE)
+  futile.logger::flog.appender(function(line) message(line, appendLF = FALSE))
+  out <- purrr::quietly(run_pipeline_step)(
+    run_vars, "create_SE", se = list(), step_fun = step_fun, step_args = list(x = 1)
+  )
+  expect_identical(sum(grepl("a warn line", out$messages)), 1L)
+})
+
+test_that("runDrugResponseProcessingPipeline passes on the log lines about GR values, and a clean run is silent", {
+  raw <- convert_mae_to_raw_data(gDRutils::get_synthetic_data("finalMAE_small.qs2"))
+  cl_name_col <- gDRutils::get_env_identifiers("cellline_name")
+  div_col <- gDRutils::get_env_identifiers("cellline_ref_div_time")
+  first_line <- sort(unique(raw[[cl_name_col]]))[1L]
+  log_lines <- function(out) {
+    grep("^(WARN|ERROR|FATAL|INFO|DEBUG|TRACE) \\[", unlist(strsplit(out$messages, "\n")), value = TRUE)
+  }
+
+  clean <- purrr::quietly(runDrugResponseProcessingPipeline)(raw)
+  expect_length(log_lines(clean), 0L)
+
+  # without the reference division time of one cell line (and with no day 0 plate), normalize_SE()
+  # cannot calculate the GR values of that cell line and logs a WARN line
+  no_gr <- data.table::copy(raw)
+  data.table::set(no_gr, i = which(no_gr[[cl_name_col]] == first_line), j = div_col, value = NA_real_)
+  out <- purrr::quietly(runDrugResponseProcessingPipeline)(no_gr)
+  expect_length(log_lines(out), 1L)
+  expect_match(
+    log_lines(out),
+    sprintf("^WARN \\[.*\\] could not calculate GR values for 1 cell line\\(s\\): '%s'$", first_line)
+  )
+  expect_s4_class(out$result, "MultiAssayExperiment")
+})
+
 test_that("runDrugResponseProcessingPipeline reprocesses an MAE with custom identifiers", {
   mae <- gDRutils::get_synthetic_data("finalMAE_small")
   mae_custom <- mae
