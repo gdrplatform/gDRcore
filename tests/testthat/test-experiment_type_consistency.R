@@ -139,15 +139,17 @@ test_that("the check fails when a copy that gDRcore keeps disagrees with the rec
 # Opt-in: the records against what the pipeline writes (GDR_REGRESSION_GATE=true)
 ####
 
-# the synthetic time-course plate of test-runDrugResponseProcessingPipeline.R, through the pipeline
-# and through the two stages of fit_SE.timecourse()
+# the synthetic time-course plate of test-runDrugResponseProcessingPipeline.R, through the pipeline (one window,
+# named all, as the pipeline does when no window is given). The pipeline makes the standard assays that the record
+# declares: RawTreated, Controls, LogFoldChange, and Normalized, Averaged and Metrics with RV and GR per window.
+# The older fit_SE.timecourse() (its own profiles, the GrowthRates SE and the normalization NGR) is not declared
+# by the record, so it is not compared with it; its output is pinned by the regression gate only. The solver
+# warns on a plate without noise (it falls back to L-BFGS-B), which is not what the check is about.
 time_course_plate <- function() {
   tc_name <- gDRutils::get_supported_experiments("time-course")
-  mae <- suppressMessages(runDrugResponseProcessingPipeline(gate_time_course_input(), nested_confounders = "Barcode"))
-  se <- mae[[tc_name]]
-  se_fit <- suppressMessages(suppressWarnings(fit_SE.timecourse(
-    se, periods = list(early = c(0, 48), late = c(48, 96)), normalization_map = c(early = "None", late = "early"))))
-  list(pipeline = se, fitted = se_fit)
+  mae <- suppressWarnings(suppressMessages(runDrugResponseProcessingPipeline(gate_time_course_input(),
+                                                                           nested_confounders = "Barcode")))
+  mae[[tc_name]]
 }
 
 .pipeline_cache <- new.env(parent = emptyenv())
@@ -172,15 +174,9 @@ pipeline_objects <- function() {
   for (rec in Filter(function(r) identical(r[["status"]], "legacy"), builtin_records())) {
     observed[[rec[["name"]]]] <- observed[[rec[["group"]]]]
   }
-  # time-course: the assays of the pipeline, then the metrics and the normalizations of the Metrics assay
-  # of the second stage, which lives in the SE of fit_SE.timecourse()
+  # time-course: the assays, the Metrics columns and the normalizations that the pipeline writes
   plate <- time_course_plate()
-  tc <- summarize_experiment(plate$pipeline, "time-course plate (pipeline)")
-  fitted <- summarize_experiment(plate$fitted, "time-course plate (fit_SE.timecourse)")
-  observed[[tc_name]] <- list(
-    tc,
-    list(label = fitted$label, assays = tc$assays, metrics = fitted$metrics,
-         normalizations = names(table(gDRutils::convert_se_assay_to_dt(plate$fitted, "Metrics")$normalization_type))))
+  observed[[tc_name]] <- list(summarize_experiment(plate, "time-course plate (pipeline)"))
   .pipeline_cache$value <- list(observed = observed, plate = plate)
   .pipeline_cache$value
 }
@@ -200,7 +196,7 @@ test_that("every fit profile of a time-course record reads an assay that the pla
   skip_if_no_registry()
   rec <- gDRutils::get_experiment_type("time-course")
   plate <- pipeline_objects()$plate
-  held <- union(SummarizedExperiment::assayNames(plate$pipeline), SummarizedExperiment::assayNames(plate$fitted))
+  held <- SummarizedExperiment::assayNames(plate)
   inputs <- vapply(rec$fit_profiles, function(p) gDRutils::get_fit_profile(p)$input_assay, character(1))
   expect_true(all(inputs %in% held), info = paste("the plate holds", toString(held), "but the profiles read",
                                                   toString(inputs)))

@@ -2,8 +2,9 @@
 #
 # gDRcore owns the pipeline, so its units are what the pipeline computes: the Normalized, Averaged and
 # Metrics assays of twelve datasets regenerated from raw input with the generators of gDRcore (fixed
-# seed), and the assays of the synthetic time-course plate of the pipeline test, with the GrowthRates
-# and Metrics of fit_SE.timecourse(). The units that only convert a stored object are gDRutils'. The
+# seed), and the assays of the synthetic time-course plate of the pipeline test (RawTreated, Controls and
+# LogFoldChange, and the Normalized, Averaged and Metrics that the pipeline makes per window), with the
+# GrowthRates and Metrics of fit_SE.timecourse(). The units that only convert a stored object are gDRutils'. The
 # same split as in the digest script that the CI pipeline runs outside this package: its "regen::" and
 # "timecourse::" units.
 
@@ -18,7 +19,8 @@
 # Measured, not assumed: a deterministic relative perturbation of 1e-12 of the normalized viability
 # (of the size of the last digits of a double) moves the p_value of the fits of the noise-free
 # triple-combination dataset by 1.8 % of the column, and 1e-10 moves its ec50 by 6 % and its p_value
-# by 1.4 %; no other column of any of the 59 units moves beyond its tolerance by either. The curves
+# by 1.4 %; no other column of any of the first 59 units moves beyond its tolerance by either (the three
+# units of the standard time-course assays, added when the pipeline began to make them, were not perturbed). The curves
 # of that dataset have no noise, so their p-values and midpoints are decided by rounding errors. The
 # gDRcore test of that dataset (test-finalMAE_combo.R) does not compare them either.
 gate_unreproducible <- function() {
@@ -27,7 +29,7 @@ gate_unreproducible <- function() {
 gate_unreproducible_note <- paste(
   "ec50 and p_value of the fits of the noise-free triple-combination data move by 1.8 % (p_value) and 6 % (ec50)",
   "when the normalized viability is perturbed by 1e-12 and 1e-10 relative, so they are not compared;",
-  "no other column of any unit moves beyond its tolerance by such a perturbation")
+  "no other column of the units pinned first (59) moves beyond its tolerance by such a perturbation")
 
 # What the units depend on besides the code of gDRcore: the synthetic cell lines and drugs that the
 # generators read (gDRtestData), and the fit of gDRutils, which every Metrics unit runs. The fixture
@@ -84,8 +86,9 @@ gate_units <- function() {
 
   # the time-course plate: every assay of the pipeline, then the two stages of fit_SE.timecourse()
   tc_name <- gDRutils::get_supported_experiments("time-course")
-  mae <- suppressMessages(gDRcore::runDrugResponseProcessingPipeline(gate_time_course_input(),
-                                                                   nested_confounders = "Barcode"))
+  # the solver warns on a plate without noise (it falls back to L-BFGS-B): not what the gate is about
+  mae <- suppressWarnings(suppressMessages(gDRcore::runDrugResponseProcessingPipeline(gate_time_course_input(),
+                                                                                    nested_confounders = "Barcode")))
   se <- mae[[tc_name]]
   add("timecourse::pipeline", se, SummarizedExperiment::assayNames(se))
   se_fit <- suppressMessages(suppressWarnings(gDRcore::fit_SE.timecourse(
