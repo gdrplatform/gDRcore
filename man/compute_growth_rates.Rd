@@ -30,7 +30,8 @@ profile (see \code{\link{get_fit_profile}}).}
 \code{data.table} holding the timepoints of one well within one window —
 including the duration column and the log-fold-change column — and must
 return a single numeric value: the growth rate in doublings per day.
-\code{NULL} uses the slope of \code{lm(LogFoldChange ~ Duration)}.}
+\code{NULL} uses the slope of \code{lm(LogFoldChange ~ Duration)}; a timepoint
+whose log-fold-change is infinite (a readout of 0) is then left out, with a warning.}
 }
 \value{
 A \code{data.table} with one row per
