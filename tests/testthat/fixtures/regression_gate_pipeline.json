@@ -1,7 +1,7 @@
 {
   "comment": "Regression-gate fixture: the summary of the assay tables of the base that it was pinned on. Re-pin only with fixtures/pin_regression_gate.R, on the commit of main that is the new base, and only in a commit of its own that is reviewed; never in a pull request that changes code.",
-  "note": "gDRcore 1.13.19 at commit f7d6c865859b1c8573b677859ca1e4d01ce3c032, gDRutils 1.13.19, gDRtestData 1.13.5",
-  "pinned": "2026-12-12",
+  "note": "gDRcore 1.13.22 at commit 2e604635b9f8b72e723d3b102bfc58884de551a2, gDRutils 1.13.26, gDRtestData 1.13.5",
+  "pinned": "2026-12-14",
   "r_version": "R version 4.5.0 (2025-04-11)",
   "numeric_fields": ["n_na", "n_pos_inf", "n_neg_inf", "sum", "abs_sum", "wsum", "abs_wsum"],
   "tolerance": {
@@ -24,7 +24,7 @@
     "unreproducible": {
       "regen::generateTripleComboMatrix::combination::Metrics": ["ec50", "p_value"]
     },
-    "unreproducible_note": "ec50 and p_value of the fits of the noise-free triple-combination data move by 1.8 % (p_value) and 6 % (ec50) when the normalized viability is perturbed by 1e-12 and 1e-10 relative, so they are not compared; no other column of any unit moves beyond its tolerance by such a perturbation"
+    "unreproducible_note": "ec50 and p_value of the fits of the noise-free triple-combination data move by 1.8 % (p_value) and 6 % (ec50) when the normalized viability is perturbed by 1e-12 and 1e-10 relative, so they are not compared; no other column of the units pinned first (59) moves beyond its tolerance by such a perturbation"
   },
   "inputs": {
     "gDRtestData": "1.13.5",
@@ -41,7 +41,7 @@
       "h": 0.652303236699
     }
   },
-  "n_units": 59,
+  "n_units": 62,
   "units": {
     "regen::generateNoNoiseRawData::single-agent::Normalized": {
       "nrow": 5400,
@@ -1209,12 +1209,16 @@
       }
     },
     "timecourse::pipeline::Controls": {
-      "nrow": 6,
-      "columns": ["CellLineName", "CorrectedReadout", "DrugName", "Gnumber", "cId", "clid", "control_type", "drug_moa", "isDay0", "rId"],
-      "key_digest": "3da23e8273d2609b6c5281f8d1c2a763",
-      "text_digest": "3da23e8273d2609b6c5281f8d1c2a763",
+      "nrow": 87,
+      "columns": ["Barcode", "CellLineName", "CorrectedReadout", "DrugName", "Duration", "Gnumber", "cId", "clid", "control_type", "drug_moa", "isDay0", "rId", "record_id"],
+      "key_digest": "95cadf5d241d4e9e27c404cb6b2ff5ea",
+      "text_digest": "8486b46eef37ea17f45079eb86df584a",
       "text_counts": {},
-      "numeric": {}
+      "numeric": {
+        "CorrectedReadout": [3, 0, 0, 298793.939239, 298793.939239, 14210035.9236, 14210035.9236],
+        "Duration": [3, 0, 0, 3024, 3024, 144648, 144648],
+        "record_id": [3, 0, 0, 1218, 1218, 53844, 53844]
+      }
     },
     "timecourse::pipeline::LogFoldChange": {
       "nrow": 140,
@@ -1227,6 +1231,62 @@
         "Duration": [0, 0, 0, 5040, 5040, 371448, 371448],
         "LogFoldChange": [0, 0, 0, 126, 126, 6472.37263726, 6472.37263726],
         "record_id": [0, 0, 0, 9870, 9870, 884212, 884212]
+      }
+    },
+    "timecourse::pipeline::Normalized": {
+      "nrow": 40,
+      "columns": ["CellLineName", "Concentration", "DrugName", "Gnumber", "cId", "clid", "drug_moa", "normalization_type", "period", "rId", "x"],
+      "key_digest": "ed1d0e99fbeb1acfaccabd30611cbc43",
+      "text_digest": "75312a481710127b4b71c755705a1b7c",
+      "text_counts": {},
+      "numeric": {
+        "Concentration": [0, 0, 0, 88.88, 88.88, 3165.4, 3165.4],
+        "x": [0, 0, 0, 26.3402, 26.3402, 418.2731, 418.2731]
+      }
+    },
+    "timecourse::pipeline::Averaged": {
+      "nrow": 18,
+      "columns": ["CellLineName", "Concentration", "DrugName", "Gnumber", "cId", "clid", "drug_moa", "normalization_type", "period", "rId", "x", "x_std"],
+      "key_digest": "0c681b255b4e732014a80cad87cc19d4",
+      "text_digest": "2e9ed16618445ea2cc1ec47a2b11f622",
+      "text_counts": {},
+      "numeric": {
+        "Concentration": [0, 0, 0, 44.44, 44.44, 713.58, 713.58],
+        "x": [0, 0, 0, 11.1701, 11.1701, 82.5206, 82.5206],
+        "x_std": [0, 0, 0, 0, 0, 0, 0]
+      }
+    },
+    "timecourse::pipeline::Metrics": {
+      "nrow": 4,
+      "columns": ["CellLineName", "DrugName", "Gnumber", "N_conc", "cId", "clid", "drug_moa", "ec50", "fit_id", "fit_message", "fit_source", "fit_type", "h", "maxlog10Concentration", "normalization_type", "p_value", "period", "r2", "rId", "rss", "x_0", "x_AOC", "x_AOC_range", "x_inf", "x_max", "x_mean", "x_sd_avg", "xc50"],
+      "key_digest": "8c8036ca260dd3835890b54fad2d203e",
+      "text_digest": "8c8036ca260dd3835890b54fad2d203e",
+      "text_counts": {
+        "fit_type": {
+          "values": "DRC3pHillFitModelFixS0",
+          "counts": 4
+        },
+        "fit_message": {
+          "values": "",
+          "counts": 4
+        }
+      },
+      "numeric": {
+        "N_conc": [0, 0, 0, 16, 16, 40, 40],
+        "ec50": [0, 0, 0, 1.34202932014, 1.34202932014, 4.3443432703, 4.3443432703],
+        "h": [0, 0, 0, 4.05380732076, 4.05380732076, 10.1459430418, 10.1459430418],
+        "maxlog10Concentration": [0, 0, 0, 4, 4, 10, 10],
+        "p_value": [0, 0, 0, 6.89086715725e-07, 6.89086715725e-07, 2.64668875828e-06, 2.64668875828e-06],
+        "r2": [0, 0, 0, 3.99999931091, 3.99999931091, 9.99999735331, 9.99999735331],
+        "rss": [0, 0, 0, 1.51025001964e-07, 1.51025001964e-07, 5.49572741804e-07, 5.49572741804e-07],
+        "x_0": [0, 0, 0, 4, 4, 10, 10],
+        "x_AOC": [0, 0, 0, 1.74054428291, 1.74054428291, 3.65871510007, 3.65871510007],
+        "x_AOC_range": [0, 0, 0, 1.46178300814, 1.46178300814, 2.9992360073, 2.9992360073],
+        "x_inf": [0, 0, 0, 0.88950239722, 0.889644969074, 2.66831693863, 2.66874465419],
+        "x_max": [0, 0, 0, 0.9895, 0.9895, 2.9777, 2.9777],
+        "x_mean": [0, 0, 0, 2.25945571709, 2.25945571709, 6.34128489993, 6.34128489993],
+        "x_sd_avg": [0, 0, 0, 0, 0, 0, 0],
+        "xc50": [0, 0, 0, 5.65707315832, 5.65707315832, 20.8204647095, 20.8204647095]
       }
     },
     "timecourse::fit_SE.timecourse::GrowthRates": {
