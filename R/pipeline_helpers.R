@@ -49,7 +49,9 @@ run_pipeline_step <- function(run_vars,
     se <- purrr::quietly(do.call)(step_fun, step_args)
     # quietly() holds back what the step signals as messages and what it prints. The log lines of
     # futile.logger are printed, so the WARN and ERROR ones are picked out of the output and passed
-    # on as messages; the INFO lines stay out, a clean run is silent.
+    # on as messages; the INFO lines stay out, a clean run is silent. An appender that signals
+    # messages (the default of futile.logger 1.4.9 and later) delivers every log line in
+    # se$messages already, so those lines are passed on above and not a second time.
     for (msg in se$messages) {
       message(msg, appendLF = FALSE)
     }

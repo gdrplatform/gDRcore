@@ -188,6 +188,33 @@ test_that("runDrugResponseProcessingPipeline processes co-dilution data as combi
   expect_false(all(codil[["fit_type"]] == "DRCTooFewPointsToFit"))
 })
 
+# Some tests below depend on where futile.logger sends the log lines, and futile.logger does not
+# settle that: appender.console() prints to the standard output up to version 1.4.3 and signals a
+# message since version 1.4.9 (unless FUTILE_LOGGER_LEGACY is set when the package is loaded). So
+# these tests do not use appender.console(). They set an explicit appender and the INFO threshold
+# and restore both afterwards.
+with_logger <- function(appender, code) {
+  old_appender <- futile.logger::flog.appender()
+  old_threshold <- futile.logger::flog.threshold()
+  on.exit({
+    futile.logger::flog.appender(old_appender)
+    futile.logger::flog.threshold(old_threshold)
+  }, add = TRUE)
+  futile.logger::flog.appender(appender)
+  futile.logger::flog.threshold(futile.logger::INFO)
+  force(code)
+}
+
+# log lines are printed to the standard output, as appender.console() did up to futile.logger 1.4.3
+with_console_logger <- function(code) {
+  with_logger(function(line) cat(line, sep = ""), code)
+}
+
+# log lines are signalled as messages, as appender.console() does since futile.logger 1.4.9
+with_message_logger <- function(code) {
+  with_logger(function(line) message(line, appendLF = FALSE), code)
+}
+
 test_that("runDrugResponseProcessingPipeline passes on the warnings and log messages of create_SE", {
   td <- gDRimport::get_test_data()
   l_tbl <- purrr::quietly(gDRimport::load_data)(gDRimport::manifest_path(td),
@@ -200,28 +227,14 @@ test_that("runDrugResponseProcessingPipeline passes on the warnings and log mess
   )$result
 
   # identify_keys(), called by create_SE(), warns about a control that is not a column
-  # and logs the partial matches it finds with futile.logger
-  out <- purrr::quietly(runDrugResponseProcessingPipeline)(
+  # and logs the partial matches it finds with futile.logger (INFO lines, which reach the messages
+  # only when the appender signals them as messages)
+  out <- with_message_logger(purrr::quietly(runDrugResponseProcessingPipeline)(
     input, nested_confounders = NULL, override_untrt_controls = c(NotAColumn = "x")
-  )
+  ))
   expect_true(any(grepl("override_untrt_controls", out$warnings)))
   expect_true(any(grepl("Found partial match", out$messages)))
 })
-
-# The tests below read what futile.logger prints to the standard output. Some setups send the log
-# lines to the message stream instead, so the appender and the threshold are fixed here and
-# restored afterwards.
-with_console_logger <- function(code) {
-  old_appender <- futile.logger::flog.appender()
-  old_threshold <- futile.logger::flog.threshold()
-  on.exit({
-    futile.logger::flog.appender(old_appender)
-    futile.logger::flog.threshold(old_threshold)
-  }, add = TRUE)
-  futile.logger::flog.appender(futile.logger::appender.console())
-  futile.logger::flog.threshold(futile.logger::INFO)
-  force(code)
-}
 
 test_that(".get_log_lines keeps the WARN, ERROR and FATAL lines of a futile.logger output", {
   output <- paste(
@@ -268,12 +281,9 @@ test_that("run_pipeline_step passes on the WARN and ERROR log lines of a step, o
   expect_length(out$warnings, 0L)
 
   # a log line that the appender signals as a message already is not passed on a second time
-  old_appender <- futile.logger::flog.appender()
-  on.exit(futile.logger::flog.appender(old_appender), add = TRUE)
-  futile.logger::flog.appender(function(line) message(line, appendLF = FALSE))
-  out <- purrr::quietly(run_pipeline_step)(
+  out <- with_message_logger(purrr::quietly(run_pipeline_step)(
     run_vars, "create_SE", se = list(), step_fun = step_fun, step_args = list(x = 1)
-  )
+  ))
   expect_identical(sum(grepl("a warn line", out$messages)), 1L)
 })
 
