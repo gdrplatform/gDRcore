@@ -130,14 +130,19 @@ fit_SE <- function(se,
     SummarizedExperiment::assay(se, metrics_assay, withDimnames = FALSE) <- empty_bm
   }
 
-  se <- gDRutils::set_SE_fit_parameters(se,
-    value = list(
-      n_point_cutoff = n_point_cutoff,
-      range_conc = range_conc,
-      force_fit = force_fit,
-      pcutoff = pcutoff,
-      cap = cap)
+  # record the settings the fit used: a value in fit_args overrides the argument
+  fit_parameters <- list(
+    n_point_cutoff = n_point_cutoff,
+    range_conc = range_conc,
+    force_fit = force_fit,
+    pcutoff = pcutoff,
+    cap = cap
   )
+  fit_parameters <- utils::modifyList(
+    fit_parameters,
+    fit_args[intersect(names(fit_args), names(fit_parameters))]
+  )
+  se <- gDRutils::set_SE_fit_parameters(se, value = fit_parameters)
   # the versions that produced the fit, as in the provenance run block; the whole
   # sessionInfo() also listed every package loaded at that moment, so two fits of
   # the same data gave different objects. Other entries of .internal belong to other

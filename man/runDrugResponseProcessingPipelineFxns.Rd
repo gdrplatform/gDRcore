@@ -171,9 +171,12 @@ the gDR Hill fit. A replacement must return the Metrics columns
 \code{list(solver = my_solver)} to fit the Hill curve with another optimiser (see
 \code{gDRutils::get_solvers()}). Passed to \code{fit_fn} for single-agent data, and
 to \code{gDRutils::fit_drug_response_metrics()} for the single-agent fits of a
-combination. \code{range_conc}, \code{force_fit}, \code{pcutoff}, \code{cap},
-\code{curve_type} and \code{fit_fn} apply to single-agent data only; the fits of a
-combination take their settings from \code{fit_args} alone.}
+combination. For single-agent data, an entry named \code{n_point_cutoff},
+\code{range_conc}, \code{force_fit}, \code{pcutoff} or \code{cap} replaces the argument
+of that name and is the value recorded in \code{metadata(se)$fit_parameters}; the
+record lists the values handed to \code{fit_fn}. \code{range_conc}, \code{force_fit},
+\code{pcutoff}, \code{cap}, \code{curve_type} and \code{fit_fn} apply to single-agent data
+only; the fits of a combination take their settings from \code{fit_args} alone.}
 
 \item{control_mean_fxn}{function indicating how to average controls.
 Defaults to \code{mean(x, trim = 0.25)}.}

@@ -1,3 +1,6 @@
+## gDRcore 1.13.21 - 2026-12-13
+* fix `fit_SE()` recording the top-level fit settings instead of those given in `fit_args`, which the fit uses
+
 ## gDRcore 1.13.20 - 2026-12-11
 * read the nested identifiers and the data model from the experiment-type registry (needs gDRutils 1.13.18)
 * add `resolve_roles()`, the one place that turns identifier roles into column names
