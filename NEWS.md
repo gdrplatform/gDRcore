@@ -1,7 +1,15 @@
-## gDRcore 1.13.21 - 2026-12-13
+## gDRcore 1.13.23 - 2026-12-14
 * fix `merge_data()` failing on templates read from TSV files, whose `WellColumn` is an integer
 * fix the pipeline dropping the WARN and ERROR log lines of its steps; they now reach the console as messages
 * fix the vignettes on the fit model, the custom-fit entry point and the list of experiment types
+
+## gDRcore 1.13.22 - 2026-12-13
+* add the vehicle wells to `Controls` of time-course data and the argument `periods` to the pipeline
+* change the pipeline to give time-course data `Normalized`, `Averaged`, `Metrics` per window (needs gDRutils 1.13.24)
+* fix `aggregate_ref()` for two nested confounders; add `period` to the series identifiers of time-course averaging
+
+## gDRcore 1.13.21 - 2026-12-13
+* fix `fit_SE()` recording the top-level fit settings instead of those given in `fit_args`, which the fit uses
 
 ## gDRcore 1.13.20 - 2026-12-11
 * read the nested identifiers and the data model from the experiment-type registry (needs gDRutils 1.13.18)
