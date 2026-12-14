@@ -18,11 +18,10 @@ fit_SE <- function(se,
   # Assertions:
   checkmate::assert_class(se, "SummarizedExperiment")
   checkmate::assert_string(data_type)
-  if (data_type == gDRutils::get_supported_experiments("time-course")) {
-    stop("fit_SE() does not fit time-course data, use fit_SE.timecourse()")
-  }
+  is_time_course <- data_type == gDRutils::get_supported_experiments("time-course")
   checkmate::assert_choice(data_type, choices = c(gDRutils::get_supported_experiments("sa"),
-                                                  gDRutils::get_supported_experiments("cd")))
+                                                  gDRutils::get_supported_experiments("cd"),
+                                                  gDRutils::get_supported_experiments("time-course")))
   checkmate::assert_character(nested_identifiers, null.ok = TRUE)
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)
@@ -74,19 +73,24 @@ fit_SE <- function(se,
   }
 
   # slicing_values = curve_type filters to only the requested normalization types.
-  se <- gDRutils::apply_fit(
-    se = se,
-    fit_fn = fit_fn,
-    data_type = data_type,
-    slicing_cols = slicing_cols,
-    slicing_values = curve_type,
-    input_assay = averaged_assay,
-    output_assay = metrics_assay,
-    merge = "replace",
-    on_error = "warn",
-    fit_source = "gDR",
-    fit_args = fit_args
-  )
+  se <- if (is_time_course) {
+    # the profile fit, then the arms of the combinations (see .fit_time_course())
+    .fit_time_course(se, fit_fn, fit_args, averaged_assay, metrics_assay, curve_type)
+  } else {
+    gDRutils::apply_fit(
+      se = se,
+      fit_fn = fit_fn,
+      data_type = data_type,
+      slicing_cols = slicing_cols,
+      slicing_values = curve_type,
+      input_assay = averaged_assay,
+      output_assay = metrics_assay,
+      merge = "replace",
+      on_error = "warn",
+      fit_source = "gDR",
+      fit_args = fit_args
+    )
+  }
 
   # Plots, the report and the combination stages read the Metrics columns by name, so a
   # replacement fit function has to produce them; stop here rather than downstream.

@@ -786,11 +786,14 @@ se_fit <- fit_SE.timecourse(
 
 Starting from raw data, `runDrugResponseProcessingPipeline()` recognizes
 time-course plates by repeated readings of a well, starting at time zero, and
-returns them as a `"time-course"` experiment ending at the `LogFoldChange`
-assay, ready for this call:
+returns them as a `"time-course"` experiment. Next to the `LogFoldChange` assay
+it holds the `Normalized`, `Averaged` and `Metrics` assays of the standard
+steps, with RV and GR as `normalization_type` and the windows given as
+`periods` as `period` (without `periods`, one window `"all"` covers the whole
+series). The same object is ready for this call:
 
 ```{r timecourse-pipeline, eval = FALSE}
-mae <- runDrugResponseProcessingPipeline(merged_dt)  # output of merge_data()
+mae <- runDrugResponseProcessingPipeline(merged_dt, periods = periods)  # output of merge_data()
 se_fit <- fit_SE.timecourse(mae[["time-course"]],
                             periods = periods,
                             normalization_map = norm_map)

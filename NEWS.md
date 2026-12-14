@@ -1,3 +1,8 @@
+## gDRcore 1.13.22 - 2026-12-13
+* add the vehicle wells to `Controls` of time-course data and the argument `periods` to the pipeline
+* change the pipeline to give time-course data `Normalized`, `Averaged`, `Metrics` per window (needs gDRutils 1.13.24)
+* fix `aggregate_ref()` for two nested confounders; add `period` to the series identifiers of time-course averaging
+
 ## gDRcore 1.13.21 - 2026-12-13
 * fix `fit_SE()` recording the top-level fit settings instead of those given in `fit_args`, which the fit uses
 

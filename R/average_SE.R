@@ -45,6 +45,13 @@ average_SE <- function(se,
       data_model(data_type)
     )
   }
+  if (identical(data_type, gDRutils::get_supported_experiments("time-course"))) {
+    # The values of a time-course are values of a window: "period" labels the rows of the
+    # normalized assay. It is a column of the processed assays, not an identifier role, so the
+    # default nested identifiers (the nested roles of the record) do not hold it; the series of
+    # the processed assays do.
+    series_identifiers <- unique(c(series_identifiers, "period"))
+  }
 
   trt_keys <- gDRutils::get_SE_keys(se, "Trt")
 
