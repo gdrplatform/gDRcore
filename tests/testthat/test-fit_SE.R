@@ -5,7 +5,7 @@ test_that("fit_SE errors as expected", {
   expect_error(fit_SE(se = se, data_type = 1),
                "'data_type' failed: Must be of type 'string', not 'double'")
   expect_error(fit_SE(se = se, data_type = "dummy"),
-               "'data_type' failed: Must be element of set {'single-agent','co-dilution'}, ",
+               "'data_type' failed: Must be element of set {'single-agent','co-dilution','time-course'}, ",
                fixed = TRUE)
   expect_error(fit_SE(se = se, data_type = "single-agent", nested_identifiers = 1),
                "'nested_identifiers' failed: Must be of type 'character' (or 'NULL'), not 'double'",
@@ -372,10 +372,10 @@ test_that("fit_SE.combinations passes score_FUN to apply_combo_scores", {
   expect_true(all(scores$hsa_score == 42 | is.na(scores$hsa_score)))
 })
 
-test_that("fit_SE points time-course data to fit_SE.timecourse", {
+test_that("fit_SE takes time-course data and needs its averaged assay", {
   se <- SummarizedExperiment::SummarizedExperiment()
   expect_error(fit_SE(se, data_type = gDRutils::get_supported_experiments("time-course")),
-               "use fit_SE.timecourse")
+               "Averaged")
 })
 
 
@@ -395,6 +395,48 @@ test_that("fit_SE records the gDR fit by reference with its settings", {
   expect_true(gDRutils::check_reproducibility(fit_se)$reproducible)
   # fitting the same data again gives an identical object
   expect_identical(fit_se, suppressWarnings(fit_SE(se, pcutoff = 0.1)))
+})
+
+
+test_that("fit_SE records the fit parameters given in fit_args", {
+  maeReal <- gDRutils::get_synthetic_data("finalMAE_combo_2dose_nonoise2")
+  se <- MultiAssayExperiment::experiments(maeReal)["single-agent"][[1]]
+  SummarizedExperiment::assay(se, "Metrics") <- NULL
+  S4Vectors::metadata(se)[[".internal"]] <- NULL
+  S4Vectors::metadata(se)[["fit_parameters"]] <- NULL
+
+  fit_se <- suppressWarnings(fit_SE(se, cap = 0.2, fit_args = list(pcutoff = 0.2)))
+  recipe <- gDRutils::get_fit_provenance(fit_se, "Metrics", "gDR")
+  expect_identical(recipe$fit_args$pcutoff, 0.2)
+  params <- gDRutils::get_SE_fit_parameters(fit_se)
+  expect_identical(params$pcutoff, 0.2)
+  expect_identical(params$cap, 0.2)
+  expect_identical(params$n_point_cutoff, 4)
+})
+
+
+test_that("fit_SE records every fit setting given in fit_args over the argument", {
+  maeReal <- gDRutils::get_synthetic_data("finalMAE_combo_2dose_nonoise2")
+  se <- MultiAssayExperiment::experiments(maeReal)["single-agent"][[1]]
+  SummarizedExperiment::assay(se, "Metrics") <- NULL
+  S4Vectors::metadata(se)[[".internal"]] <- NULL
+  S4Vectors::metadata(se)[["fit_parameters"]] <- NULL
+
+  fit_args <- list(n_point_cutoff = 3, range_conc = c(1e-3, 10), force_fit = TRUE, pcutoff = 0.2, cap = 0.3)
+  fit_se <- suppressWarnings(fit_SE(
+    se,
+    n_point_cutoff = 5,
+    range_conc = c(1, 2),
+    force_fit = FALSE,
+    pcutoff = 0.01,
+    cap = 0.5,
+    fit_args = fit_args
+  ))
+  params <- gDRutils::get_SE_fit_parameters(fit_se)
+  recipe <- gDRutils::get_fit_provenance(fit_se, "Metrics", "gDR")
+  expect_named(params, names(fit_args), ignore.order = TRUE)
+  expect_identical(params[names(fit_args)], fit_args)
+  expect_identical(params[names(fit_args)], recipe$fit_args[names(fit_args)])
 })
 
 

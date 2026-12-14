@@ -1,6 +1,19 @@
-## gDRcore 1.13.20 - 2026-12-11
+## gDRcore 1.13.25 - 2026-12-14
 * add a test that checks the nested identifiers and pipeline assays against each built-in experiment type
 * add an opt-in regression gate (`GDR_REGRESSION_GATE=true`) of the pipeline outputs, with a fixture and re-pin script
+
+## gDRcore 1.13.22 - 2026-12-13
+* add the vehicle wells to `Controls` of time-course data and the argument `periods` to the pipeline
+* change the pipeline to give time-course data `Normalized`, `Averaged`, `Metrics` per window (needs gDRutils 1.13.24)
+* fix `aggregate_ref()` for two nested confounders; add `period` to the series identifiers of time-course averaging
+
+## gDRcore 1.13.21 - 2026-12-13
+* fix `fit_SE()` recording the top-level fit settings instead of those given in `fit_args`, which the fit uses
+
+## gDRcore 1.13.20 - 2026-12-11
+* read the nested identifiers and the data model from the experiment-type registry (needs gDRutils 1.13.18)
+* add `resolve_roles()`, the one place that turns identifier roles into column names
+* add tests of the nested identifiers and the data model under custom session identifiers, one per design
 
 ## gDRcore 1.13.19 - 2026-12-10
 * change `apply_combo_isobolograms()` to skip co-dilution pairs, which have no drug matrix
