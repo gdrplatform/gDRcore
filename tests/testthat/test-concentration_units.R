@@ -17,6 +17,23 @@ options(gDRcore.annotation_package = "gDRtestData")
   suppressMessages(suppressWarnings(runDrugResponseProcessingPipeline(x, ...)))
 }
 
+# the MAE with only the named experiments
+.keep_experiments <- function(mae, experiments) {
+  suppressMessages(suppressWarnings(mae[, , experiments]))
+}
+
+# the drugs of the rows of an experiment or of a raw table, in either slot
+.drugs_in <- function(x) {
+  df <- if (inherits(x, "SummarizedExperiment")) SummarizedExperiment::rowData(x) else x
+  sort(.drugs_of_rows(df))
+}
+
+# the unit table that gDRutils::get_drug_units() gives for an experiment, as a named vector
+.stored_units <- function(se) {
+  got <- gDRutils::get_drug_units(se)
+  stats::setNames(got$unit, got$drug)
+}
+
 # the warnings of class gDR_units_assumed that an expression gives
 .assumed_warnings <- function(expr) {
   got <- list()
@@ -201,15 +218,48 @@ test_that("create_SE stores a drug without an entry as uM, assumed, and records 
 })
 
 
-test_that("a table without units gives every drug uM, assumed, and no warning on the way", {
+test_that("a table without units stores no record, so that gDRutils keeps warning about the assumed unit", {
   raw <- .raw_small()
   expect_null(attr(raw, "gDR_import", exact = TRUE))
   mae <- NULL
   w <- .assumed_warnings(mae <- runDrugResponseProcessingPipeline(raw))
   expect_length(w, 0L)
-  got <- gDRutils::get_drug_units(mae[[1]])
+  for (e in names(mae)) {
+    expect_null(S4Vectors::metadata(mae[[e]])[["drug_units"]], info = e)
+  }
+
+  # the object reads as one stored before units were recorded: uM, assumed, with the warning of gDRutils
+  reset <- tryCatch(utils::getFromNamespace(".reset_units_warning", "gDRutils"), error = function(e) NULL)
+  skip_if(is.null(reset), "gDRutils has no way to reset the once-per-session warning")
+  reset()
+  got <- NULL
+  expect_warning(got <- gDRutils::get_drug_units(mae[[1]]), class = "gDR_units_assumed")
   expect_true(all(got$unit == "uM"))
   expect_true(all(got$unit_source == "assumed"))
+  reset()
+})
+
+
+test_that("an object without a unit record stays without one when it is processed again", {
+  # a stored object that predates units, with one experiment or with two
+  for (name in c("finalMAE_small", "finalMAE_combo_matrix_small")) {
+    mae <- gDRutils::get_synthetic_data(name)
+    again <- .run(mae)
+    expect_identical(names(again), names(mae), info = name)
+    for (e in names(again)) {
+      expect_null(S4Vectors::metadata(again[[e]])[["drug_units"]], info = paste(name, e))
+    }
+    expect_null(attr(convert_mae_to_raw_data(again), "gDR_import", exact = TRUE), info = name)
+  }
+
+  # an experiment of the result that the input did not have is without a record too
+  mae <- gDRutils::get_synthetic_data("finalMAE_combo_matrix_small")
+  combo <- gDRutils::get_supported_experiments("combo")
+  again <- .run(.keep_experiments(mae, combo))
+  expect_gt(length(setdiff(names(again), combo)), 0L)
+  for (e in names(again)) {
+    expect_null(S4Vectors::metadata(again[[e]])[["drug_units"]], info = e)
+  }
 })
 
 
@@ -349,6 +399,7 @@ test_that("the raw data round trip keeps the units, with their sources", {
   raw <- .raw_small()
   drugs <- .drugs_of(raw)
   expect_gt(length(drugs), 1L)
+  set_import_units(raw, .units_table(drugs, "uM", "declared", "run"))
   mae <- .run(raw)
   # set the units of the stored object: declared, read and converted
   se <- mae[[1]]
@@ -396,7 +447,106 @@ test_that("experiments that disagree on the unit of a drug are refused, equal un
 
 
 test_that("a unit record of a newer schema is not copied", {
-  se <- .run(.raw_small())[[1]]
+  raw <- .raw_small()
+  set_import_units(raw, .units_table(.drugs_of(raw), "nM", "declared", "run"))
+  se <- .run(raw)[[1]]
   S4Vectors::metadata(se)$drug_units$schema_version <- 2L
   expect_error(.units_of_se(se), "update gDRutils and gDRcore")
+})
+
+
+test_that("reprocessing an MAE after an experiment was dropped keeps one unit for each drug", {
+  sa <- gDRutils::get_supported_experiments("sa")
+  combo <- gDRutils::get_supported_experiments("combo")
+  raw <- convert_mae_to_raw_data(gDRutils::get_synthetic_data("finalMAE_combo_matrix_small"))
+  drugs <- .drugs_in(raw)
+  expect_gt(length(drugs), 3L)
+  units <- stats::setNames(rep(c("nM", "ng/mL", "uM", "pM", "mg/mL"), length.out = length(drugs)), drugs)
+  set_import_units(raw, .units_table(drugs, units, "declared", "drug_table"))
+  mae <- .run(raw)
+  expect_setequal(names(mae), c(sa, combo))
+
+  # the combination experiment alone: the split makes the single-agent experiment again, with the
+  # drugs of its own, which are not those of the combination experiment
+  only_combo <- .keep_experiments(mae, combo)
+  expect_identical(names(only_combo), combo)
+  again <- .run(only_combo)
+  expect_setequal(names(again), c(sa, combo))
+  expect_false(setequal(.drugs_in(again[[sa]]), .drugs_in(again[[combo]])))
+  for (e in names(again)) {
+    se <- again[[e]]
+    expect_no_warning(got <- gDRutils::get_drug_units(se))
+    expect_setequal(got$drug, .drugs_in(se))
+    expect_identical(stats::setNames(got$unit, got$drug), units[got$drug], info = e)
+    expect_true(all(got$unit_source == "declared"), info = e)
+  }
+
+  # one unit for a drug in the whole object: the raw data can be read back, and the object processed again
+  back <- convert_mae_to_raw_data(again)
+  stored <- attr(back, "gDR_import", exact = TRUE)$units
+  expect_identical(stats::setNames(stored$unit, stored$drug)[drugs], units)
+  third <- .run(again)
+  expect_setequal(names(third), c(sa, combo))
+  for (e in names(third)) {
+    expect_identical(.stored_units(third[[e]]), .stored_units(again[[e]]), info = e)
+  }
+
+  # the single-agent experiment alone: nothing is made up for the combination experiment
+  only_sa <- .run(.keep_experiments(mae, sa))
+  expect_identical(names(only_sa), sa)
+  expect_identical(.stored_units(only_sa[[sa]]), .stored_units(mae[[sa]]))
+})
+
+
+test_that("reprocessing an MAE gives every experiment the units that any experiment records", {
+  sa <- gDRutils::get_supported_experiments("sa")
+  combo <- gDRutils::get_supported_experiments("combo")
+  raw <- convert_mae_to_raw_data(gDRutils::get_synthetic_data("finalMAE_combo_matrix_small"))
+  drugs <- .drugs_in(raw)
+  units <- stats::setNames(rep(c("nM", "ng/mL", "uM", "pM", "mg/mL"), length.out = length(drugs)), drugs)
+  set_import_units(raw, .units_table(drugs, units, "declared", "drug_table"))
+  mae <- .run(raw)
+
+  # a record that lists only some of the drugs of its experiment
+  with_record <- function(se, listed) {
+    S4Vectors::metadata(se)[["drug_units"]] <- NULL
+    if (length(listed)) gDRutils::set_drug_units(se, units[listed], source = "declared") else se
+  }
+  check <- function(again, info) {
+    for (e in names(again)) {
+      se <- again[[e]]
+      expect_no_warning(got <- gDRutils::get_drug_units(se))
+      expect_setequal(got$drug, .drugs_in(se))
+      expect_identical(stats::setNames(got$unit, got$drug), units[got$drug], info = paste(info, e))
+      expect_true(all(got$unit_source == "declared"), info = paste(info, e))
+    }
+  }
+
+  # each experiment records other drugs than the other one does
+  partial <- mae
+  partial[[sa]] <- with_record(mae[[sa]], drugs[1:2])
+  partial[[combo]] <- with_record(mae[[combo]], drugs[-(1:2)])
+  check(.run(partial), "disjoint records")
+
+  # an experiment without a record has the units of the import that it recorded; the record of the
+  # other one adds its drugs
+  partial <- mae
+  partial[[sa]] <- with_record(mae[[sa]], character(0))
+  partial[[combo]] <- with_record(mae[[combo]], drugs[-(1:2)])
+  check(.run(partial), "provenance and record")
+})
+
+
+test_that("an MAE whose experiments disagree on the unit of a drug is not reprocessed", {
+  sa <- gDRutils::get_supported_experiments("sa")
+  combo <- gDRutils::get_supported_experiments("combo")
+  raw <- convert_mae_to_raw_data(gDRutils::get_synthetic_data("finalMAE_combo_matrix_small"))
+  drugs <- .drugs_in(raw)
+  set_import_units(raw, .units_table(drugs, "nM", "declared", "run"))
+  mae <- .run(raw)
+  mae[[combo]] <- gDRutils::set_drug_units(mae[[combo]], stats::setNames("uM", drugs[1]), source = "declared")
+  expect_error(
+    suppressMessages(suppressWarnings(runDrugResponseProcessingPipeline(mae))),
+    "more than one concentration unit"
+  )
 })

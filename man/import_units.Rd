@@ -35,7 +35,9 @@ functions keep. \code{set_import_units()} puts the units into that record, in th
 \code{create_SE()} stores the units in each experiment with
 \code{gDRutils::set_drug_units()}, and the import step of the provenance of the experiment
 (\code{provenance$steps$import}) keeps the table, with the level at which each unit was given.
-A drug without an entry is stored as uM with the source \code{assumed}.
+A drug without an entry is stored as uM with the source \code{assumed}. A table without
+\code{units} stores no record: the object is read like one stored before units were recorded,
+and \code{gDRutils::get_drug_units()} warns that the unit is assumed.
 }
 \details{
 \code{warn_assumed_units()} gives one warning of the class \code{gDR_units_assumed}, which

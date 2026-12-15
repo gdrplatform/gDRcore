@@ -1,6 +1,6 @@
 ## gDRcore 1.13.29 - 2026-12-15
 * add `set_import_units()` and `warn_assumed_units()` to carry the units in the import record and warn once if assumed
-* change `create_SE()` to store the unit of each drug with `set_drug_units()` in every experiment, uM assumed if none
+* change `create_SE()` to store the unit of each drug with `set_drug_units()`; data without units gets no record
 * change the raw data of `convert_se_to_raw_data()` and `convert_mae_to_raw_data()` to carry the units of the object
 
 ## gDRcore 1.13.27 - 2026-12-14

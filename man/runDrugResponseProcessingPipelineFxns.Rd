@@ -152,7 +152,7 @@ stores it with \code{gDRutils::set_drug_units()} on each experiment, and a drug 
 entry is stored as uM, assumed.}
 
 \item{units}{\code{NULL} or the table of the units of the drugs, as the element \code{units}
-of \code{import_info} (the default).}
+of \code{import_info} (the default). Without units \code{create_SE()} stores no unit record.}
 
 \item{metrics_assay}{string of the name of the metrics assay to output
 in the returned \linkS4class{SummarizedExperiment}

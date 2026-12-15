@@ -25,7 +25,9 @@
 #' \code{create_SE()} stores the units in each experiment with
 #' \code{gDRutils::set_drug_units()}, and the import step of the provenance of the experiment
 #' (\code{provenance$steps$import}) keeps the table, with the level at which each unit was given.
-#' A drug without an entry is stored as uM with the source \code{assumed}.
+#' A drug without an entry is stored as uM with the source \code{assumed}. A table without
+#' \code{units} stores no record: the object is read like one stored before units were recorded,
+#' and \code{gDRutils::get_drug_units()} warns that the unit is assumed.
 #'
 #' \code{warn_assumed_units()} gives one warning of the class \code{gDR_units_assumed}, which
 #' names the drugs (at most ten, then the number of the others), says what was assumed and how to
@@ -150,25 +152,26 @@ warn_assumed_units <- function(x) {
 
 # The units of an import record as stored on an experiment: the entries of the drugs that the
 # experiment has; a drug without an entry is assumed to be in uM. `drugs` are the values of the
-# drug identifiers of the rows of the experiment.
+# drug identifiers of the rows of the experiment. Without units nothing is stored: the data does
+# not say how its concentrations were given, and an experiment without a record is read by
+# gDRutils::get_drug_units() as uM, assumed, with a warning. A record of assumed units would
+# take that warning away.
 #' @keywords internal
 #' @noRd
 .store_drug_units <- function(se, units, drugs) {
-  if (!length(drugs)) {
+  if (is.null(units) || !length(drugs)) {
     return(se)
   }
   n <- length(drugs)
   unit <- rep("uM", n)
   source <- rep("assumed", n)
   converted_from <- rep(NA_character_, n)
-  if (!is.null(units)) {
-    idx <- match(drugs, as.character(units[["drug"]]))
-    has <- !is.na(idx)
-    unit[has] <- as.character(units[["unit"]])[idx[has]]
-    source[has] <- as.character(units[["source"]])[idx[has]]
-    if (!is.null(units[["converted_from"]])) {
-      converted_from[has] <- as.character(units[["converted_from"]])[idx[has]]
-    }
+  idx <- match(drugs, as.character(units[["drug"]]))
+  has <- !is.na(idx)
+  unit[has] <- as.character(units[["unit"]])[idx[has]]
+  source[has] <- as.character(units[["source"]])[idx[has]]
+  if (!is.null(units[["converted_from"]])) {
+    converted_from[has] <- as.character(units[["converted_from"]])[idx[has]]
   }
   gDRutils::set_drug_units(
     se,
