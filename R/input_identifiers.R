@@ -27,7 +27,7 @@
 #' names(dt)
 #' attr(dt, "gDR_input_identifiers")
 #'
-#' @keywords identifiers
+#' @keywords prepare_input
 #' @export
 apply_input_identifiers <- function(x, input_identifiers) {
   checkmate::assert_data_table(x)

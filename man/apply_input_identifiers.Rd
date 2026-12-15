@@ -39,4 +39,4 @@ names(dt)
 attr(dt, "gDR_input_identifiers")
 
 }
-\keyword{identifiers}
+\keyword{prepare_input}
