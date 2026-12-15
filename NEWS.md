@@ -1,3 +1,6 @@
+## gDRcore 1.13.26 - 2026-12-14
+* fix `normalize_SE()` recording the GR setting of time-course data as text, which stops the gDRplots reports
+
 ## gDRcore 1.13.22 - 2026-12-13
 * add the vehicle wells to `Controls` of time-course data and the argument `periods` to the pipeline
 * change the pipeline to give time-course data `Normalized`, `Averaged`, `Metrics` per window (needs gDRutils 1.13.24)
