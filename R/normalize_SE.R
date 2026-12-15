@@ -235,6 +235,11 @@ normalize_SE <- function(se,
     if (is_time_course && !"UntrtReadout" %in% names(all_readouts_df)) {
       data.table::set(all_readouts_df, j = "UntrtReadout", value = NA_real_)
     }
+    if (is_time_course) {
+      # a vehicle of 0 is no denominator: the frame has no RV, as one without a vehicle reading
+      data.table::set(all_readouts_df, i = which(all_readouts_df$UntrtReadout == 0),
+                      j = "UntrtReadout", value = NA_real_)
+    }
 
     # Normalized treated. The RV of a time-course frame is not stored: the value
     # of a window is the mean of its frames, rounded once.

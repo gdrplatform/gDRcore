@@ -1,3 +1,6 @@
+## gDRcore 1.13.23 - 2026-12-14
+* handle a readout of 0 in time-course data: leave its frame out of the slope, and a vehicle of 0 out of the RV
+
 ## gDRcore 1.13.22 - 2026-12-13
 * add the vehicle wells to `Controls` of time-course data and the argument `periods` to the pipeline
 * change the pipeline to give time-course data `Normalized`, `Averaged`, `Metrics` per window (needs gDRutils 1.13.24)
