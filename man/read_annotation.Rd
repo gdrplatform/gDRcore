@@ -13,16 +13,17 @@ read_annotation(annotation_package, type, fname, ids = NULL)
 
 \item{fname}{string with the name of the annotation file}
 
-\item{ids}{character vector of cell line identifiers, passed to gDRinternal}
+\item{ids}{character vector of cell line identifiers, passed to the optional default
+annotation package}
 }
 \value{
 data.table with the annotation
 }
 \description{
-Reads the cell line or drug annotation from an annotation package. gDRinternal provides
-the functions \code{get_cell_line_annotations()} and \code{get_drug_annotations()}; any other
-package provides the file \code{fname} in its \code{annotation_data} directory. Without a
-package, returns an empty table with the annotation columns, which the callers fill from the
-identifiers in the data.
+Reads the cell line or drug annotation from an annotation package. The optional default
+annotation package provides the functions \code{get_cell_line_annotations()} and
+\code{get_drug_annotations()}; any other package provides the file \code{fname} in its
+\code{annotation_data} directory. Without a package, returns an empty table with the
+annotation columns, which the callers fill from the identifiers in the data.
 }
 \keyword{internal}

@@ -8,7 +8,7 @@
 #' @param annotation_package string with the name of the package containing the annotation,
 #'   or \code{NULL} for no package; in that case the identifiers are used as names and the other
 #'   annotations are set to \code{fill}. The default is the option \code{gDRcore.annotation_package}
-#'   if set, otherwise \code{"gDRinternal"} if installed, otherwise \code{NULL}.
+#'   if set, otherwise the optional default annotation package if installed, otherwise \code{NULL}.
 #' @return data.table with cell line annotations
 #' @keywords annotation
 #' @examples
@@ -144,7 +144,7 @@ annotate_dt_with_cell_line <- function(
 #' @param annotation_package string with the name of the package containing the annotation,
 #'   or \code{NULL} for no package; in that case the identifiers are used as names and the other
 #'   annotations are set to \code{fill}. The default is the option \code{gDRcore.annotation_package}
-#'   if set, otherwise \code{"gDRinternal"} if installed, otherwise \code{NULL}.
+#'   if set, otherwise the optional default annotation package if installed, otherwise \code{NULL}.
 #' @return data.table with drug annotations
 #' @keywords annotation
 #' @examples
@@ -548,14 +548,14 @@ assert_drug_annotation <- function(drug_annotation) {
 
 #' Default annotation package
 #'
-#' Returns the option \code{gDRcore.annotation_package} if set, otherwise \code{"gDRinternal"}
-#' if installed, otherwise \code{NULL}, which means no annotation package.
+#' Returns the option \code{gDRcore.annotation_package} if set, otherwise the optional default
+#' annotation package if installed, otherwise \code{NULL}, which means no annotation package.
 #'
 #' @return string with the package name or \code{NULL}
 #' @keywords internal
 get_default_annotation_package <- function() {
   annotation_package <- getOption("gDRcore.annotation_package")
-  # gDRinternal exists only inside Roche, so DESCRIPTION does not list it; the name is
+  # the optional default annotation package is not listed in DESCRIPTION; its name is
   # kept in a variable so that R CMD check does not ask for it to be declared
   internal_package <- "gDRinternal"
   if (is.null(annotation_package) && requireNamespace(internal_package, quietly = TRUE)) {
@@ -566,16 +566,17 @@ get_default_annotation_package <- function() {
 
 #' Read the annotation
 #'
-#' Reads the cell line or drug annotation from an annotation package. gDRinternal provides
-#' the functions \code{get_cell_line_annotations()} and \code{get_drug_annotations()}; any other
-#' package provides the file \code{fname} in its \code{annotation_data} directory. Without a
-#' package, returns an empty table with the annotation columns, which the callers fill from the
-#' identifiers in the data.
+#' Reads the cell line or drug annotation from an annotation package. The optional default
+#' annotation package provides the functions \code{get_cell_line_annotations()} and
+#' \code{get_drug_annotations()}; any other package provides the file \code{fname} in its
+#' \code{annotation_data} directory. Without a package, returns an empty table with the
+#' annotation columns, which the callers fill from the identifiers in the data.
 #'
 #' @param annotation_package string with the package name, or \code{NULL} for no package
 #' @param type string, \code{"cell_line"} or \code{"drug"}
 #' @param fname string with the name of the annotation file
-#' @param ids character vector of cell line identifiers, passed to gDRinternal
+#' @param ids character vector of cell line identifiers, passed to the optional default
+#'   annotation package
 #' @return data.table with the annotation
 #' @keywords internal
 read_annotation <- function(annotation_package, type, fname, ids = NULL) {
