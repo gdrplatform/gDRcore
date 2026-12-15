@@ -264,7 +264,8 @@ fit_SE.timecourse <- function(se,
 #'   \code{data.table} holding the timepoints of one well within one window —
 #'   including the duration column and the log-fold-change column — and must
 #'   return a single numeric value: the growth rate in doublings per day.
-#'   \code{NULL} uses the slope of \code{lm(LogFoldChange ~ Duration)}.
+#'   \code{NULL} uses the slope of \code{lm(LogFoldChange ~ Duration)}; a timepoint
+#'   whose log-fold-change is infinite (a readout of 0) is then left out, with a warning.
 #'
 #' @return A \code{data.table} with one row per
 #'   \code{(CellLine, Drug, Concentration, partner slots, period)} — controls
@@ -589,7 +590,8 @@ get_period_timepoints <- function(se, periods, lfc_assay = NULL) {
   cl_col <- gDRutils::get_env_identifiers("cellline_name")
   drug_col <- gDRutils::get_env_identifiers("drug_name")
 
-  if (is.null(rate_fn)) {
+  default_rate <- is.null(rate_fn)
+  if (default_rate) {
     # convert_se_assay_to_dt() names the value column after the assay, so the assay name doubles
     # as the column name here. Assert it rather than letting lm() fail on a missing object.
     if (!lfc_assay %in% names(all_data)) {
@@ -622,6 +624,13 @@ get_period_timepoints <- function(se, periods, lfc_assay = NULL) {
   )
 
   # --- Stage 1a: per-well growth rate per period ---
+  if (default_rate) {
+    # lm() stops on an infinite LogFoldChange (a readout of 0)
+    all_data <- .drop_infinite_lfc(
+      all_data, lfc_assay, dur_col, periods,
+      intersect(barcode_col, names(all_data)), intersect(well_cols, names(all_data))
+    )
+  }
   all_rates <- .well_rates_by_window(all_data, periods, rate_fn, dur_col, rate_by)
 
   if (NROW(all_rates) == 0L) return(data.table::data.table())
@@ -751,6 +760,43 @@ get_period_timepoints <- function(se, periods, lfc_assay = NULL) {
     rates[, period := period_name]
     rates
   }))
+}
+
+
+#' Drop the frames of the windows whose LogFoldChange is infinite
+#'
+#' A readout of 0 has a \code{LogFoldChange} of \code{-Inf} (and a reading of 0 at
+#' time 0 makes the later frames \code{Inf}), on which \code{lm()} of
+#' \code{.default_rate_fn()} stops. Those frames are left out of the slope, with
+#' one warning that names the plate and well and counts the frames; a well left
+#' with fewer than two frames in a window has no rate (\code{NA}).
+#'
+#' @param dt \code{data.table} with one row per well and time.
+#' @param lfc_col,dur_col names of the LogFoldChange and the duration columns.
+#' @param periods named list of two-element numeric windows.
+#' @param plate_cols,well_cols names of the plate and the well columns of \code{dt}.
+#' @param n_shown integer; number of wells to name.
+#' @return \code{dt} without the infinite frames of the windows.
+#' @keywords internal
+#' @noRd
+.drop_infinite_lfc <- function(dt, lfc_col, dur_col, periods, plate_cols, well_cols, n_shown = 5L) {
+  in_a_window <- Reduce(`|`, lapply(periods, function(w) .in_period(dt[[dur_col]], w)))
+  infinite <- is.infinite(dt[[lfc_col]]) & in_a_window %in% TRUE
+  if (!any(infinite)) {
+    return(dt)
+  }
+  lost <- dt[infinite, list(n = .N), by = c(plate_cols, well_cols)]
+  join <- function(cols, sep) {
+    if (length(cols)) do.call(paste, c(lost[, cols, with = FALSE], sep = sep)) else "-"
+  }
+  detail <- sprintf("plate '%s', well '%s': %d frame(s)", join(plate_cols, "/"), join(well_cols, ""), lost$n)
+  more <- if (length(detail) > n_shown) sprintf(" and %d more", length(detail) - n_shown) else ""
+  warning(
+    sprintf("the LogFoldChange is infinite (a readout of 0), the slope leaves the frame out (%d well(s)): %s%s",
+            length(detail), toString(utils::head(detail, n_shown)), more),
+    call. = FALSE
+  )
+  dt[!infinite]
 }
 
 
