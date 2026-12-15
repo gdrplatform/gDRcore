@@ -1,0 +1,76 @@
+test_that("apply_input_identifiers renames the mapped columns to the defaults", {
+  dt <- data.table::data.table(Compound = "D1", Hours = 72, ReadoutValue = 1)
+  attr(dt, "gDR_import") <- list(files = "a.csv")
+  mapping <- c(Compound = "drug", Hours = "duration")
+
+  out <- apply_input_identifiers(dt, mapping)
+
+  defaults <- gDRutils::get_default_identifiers()
+  expect_equal(names(out), c(defaults$drug, defaults$duration, "ReadoutValue"))
+  expect_equal(attr(out, "gDR_input_identifiers"), list(Compound = "drug", Hours = "duration"))
+  expect_equal(attr(out, "gDR_import"), list(files = "a.csv"))
+  # the input is not modified by reference
+  expect_equal(names(dt), c("Compound", "Hours", "ReadoutValue"))
+})
+
+test_that("apply_input_identifiers stops on a missing mapped column", {
+  dt <- data.table::data.table(Compound = "D1", ReadoutValue = 1)
+  expect_error(
+    apply_input_identifiers(dt, c(Compound = "drug", Hours = "duration")),
+    "not found in the data: 'Hours'"
+  )
+})
+
+test_that("apply_input_identifiers rejects invalid mappings", {
+  dt <- data.table::data.table(Compound = "D1", Gnumber = "D2", ReadoutValue = 1)
+  expect_error(apply_input_identifiers(dt, c(Compound = "not_an_identifier")), "subset")
+  expect_error(apply_input_identifiers(dt, c(Compound = "untreated_tag")), "subset")
+  expect_error(apply_input_identifiers(dt, c(Compound = "drug")), "already has column\\(s\\) 'Gnumber'")
+  expect_error(apply_input_identifiers(dt, c(Compound = "drug", Gnumber = "drug")), "duplicated")
+})
+
+test_that("apply_input_identifiers stops if the session holds custom identifiers", {
+  on.exit(gDRutils::reset_env_identifiers())
+  gDRutils::set_env_identifier("drug", "Compound")
+  dt <- data.table::data.table(Compound = "D1", ReadoutValue = 1)
+  expect_error(apply_input_identifiers(dt, c(Compound = "drug")), "session holds custom identifiers")
+})
+
+test_that("runDrugResponseProcessingPipeline runs on custom column names given in input_identifiers", {
+  dataDir <- system.file("extdata", "data1", package = "gDRimport")
+  manifest <- list.files(dataDir, pattern = "manifest", full.names = TRUE)
+  template <- list.files(dataDir, pattern = "Template", full.names = TRUE)
+  raw_data <- list.files(dataDir, pattern = "^RawData", full.names = TRUE)
+  l_data <- purrr::quietly(gDRimport::load_data)(manifest, template, raw_data)$result
+  input_data <- purrr::quietly(merge_data)(l_data$manifest, l_data$treatments, l_data$data)$result
+  input_data <- input_data[input_data$CellLineName %in% unique(input_data$CellLineName)[1] &
+                             input_data$DrugName_2 %in% gDRutils::get_env_identifiers("untreated_tag"), ]
+
+  mapping <- c(`Cell line` = "cellline_name", Hours = "duration")
+  custom_data <- data.table::copy(input_data)
+  data.table::setnames(custom_data, c("CellLineName", "Duration"), names(mapping))
+
+  mae_default <- purrr::quietly(runDrugResponseProcessingPipeline)(input_data)$result
+  mae_custom <- purrr::quietly(runDrugResponseProcessingPipeline)(custom_data, input_identifiers = mapping)$result
+
+  se <- mae_custom[[gDRutils::get_supported_experiments("sa")]]
+  expect_equal(S4Vectors::metadata(se)$input_identifiers, as.list(mapping))
+  expect_equal(gDRutils::get_SE_identifiers(se), gDRutils::get_default_identifiers())
+  expect_true("CellLineName" %in% names(SummarizedExperiment::colData(se)))
+  expect_equal(
+    gDRutils::convert_se_assay_to_dt(se, "Metrics"),
+    gDRutils::convert_se_assay_to_dt(mae_default[[gDRutils::get_supported_experiments("sa")]], "Metrics")
+  )
+
+  # a processed MAE run again keeps the mapping
+  mae_again <- purrr::quietly(runDrugResponseProcessingPipeline)(mae_custom)$result
+  expect_equal(
+    S4Vectors::metadata(mae_again[[gDRutils::get_supported_experiments("sa")]])$input_identifiers,
+    as.list(mapping)
+  )
+
+  expect_error(
+    runDrugResponseProcessingPipeline(mae_custom, input_identifiers = mapping),
+    "only supported for a data.table input"
+  )
+})
