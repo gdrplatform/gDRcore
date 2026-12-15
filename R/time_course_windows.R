@@ -106,8 +106,12 @@
 #'
 #' GR needs two frames of the well in the window and a control slope that is
 #' positive (the rule of \code{\link{compute_growth_rates}}); otherwise it is
-#' \code{NA} with a warning. A window without any frame makes no row, with a
-#' warning.
+#' \code{NA} with a warning. A frame whose \code{LogFoldChange} is infinite (a
+#' readout of 0) is left out of the slope, with a warning. A window without any
+#' frame makes no row, with a warning.
+#'
+#' A vehicle of 0 is no denominator: the frame has no RV, as a frame without a
+#' vehicle reading.
 #'
 #' @param frames \code{data.table} of the RV of every well and frame: \code{row_id},
 #' \code{col_id}, the plate and well columns, the duration, \code{RV}, and the
@@ -176,6 +180,7 @@
 
   # GR of the windows: the slope of every well, over the control slope of its plate
   lfc <- lfc[!is.na(lfc[["LogFoldChange"]]) & !is.na(lfc[[duration_name]])]
+  lfc <- .drop_infinite_lfc(lfc, "LogFoldChange", duration_name, periods, plate_cols, well_cols)
   rate_by <- c("row", "column", plate_cols, well_cols)
   rates <- .well_rates_by_window(
     lfc, periods, .default_rate_fn(duration_name, "LogFoldChange"), duration_name, rate_by

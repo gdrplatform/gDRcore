@@ -274,6 +274,37 @@ test_that(".compute_growth_rates 'None' keeps raw GrowthRate, not DMSO-normalise
 })
 
 
+test_that(".compute_growth_rates leaves an infinite LogFoldChange out of the slope, with a warning", {
+  se <- .make_tc_se(noise_sd = 0)
+  clean <- gDRcore:::.compute_growth_rates(se, periods_std, norm_map_std, "LogFoldChange")
+  with_lfc <- function(se, idx) {
+    dt <- data.table::as.data.table(BumpyMatrix::unsplitAsDataFrame(SummarizedExperiment::assay(se, "LogFoldChange")))
+    dt[idx(dt), LogFoldChange := -Inf]
+    SummarizedExperiment::assay(se, "LogFoldChange") <- BumpyMatrix::splitAsBumpyMatrix(
+      dt[, !c("row", "column")],
+      row = factor(dt$row, levels = rownames(se)),
+      col = factor(dt$column, levels = colnames(se))
+    )
+    se
+  }
+  # a readout of 0 at 24 h: the slope of the window [0, 48) is made from 0, 12 and 36 h, the same on a linear
+  # LogFoldChange
+  se_dead <- with_lfc(se, function(dt) dt$DrugName == "DrugA" & dt$Concentration == 1 & dt$Duration == 24)
+  expect_warning(
+    gr <- gDRcore:::.compute_growth_rates(se_dead, periods_std, norm_map_std, "LogFoldChange"),
+    "slope leaves the frame out (1 well(s)): plate 'PL01', well 'A1': 1 frame(s)", fixed = TRUE
+  )
+  expect_equal(gr, clean, tolerance = 1e-10)
+
+  # one frame left in the window: no rate there, as for a window of one frame
+  se_dead3 <- with_lfc(se, function(dt) dt$DrugName == "DrugA" & dt$Concentration == 1 & dt$Duration < 36)
+  gr3 <- suppressWarnings(gDRcore:::.compute_growth_rates(se_dead3, periods_std, norm_map_std, "LogFoldChange"))
+  arm <- gr3$DrugName == "DrugA" & gr3$Concentration == 1
+  expect_true(is.na(gr3[arm & gr3$period == "early", GrowthRate]))
+  expect_equal(gr3[!(arm & gr3$period == "early")], clean[!(clean$DrugName == "DrugA" & clean$Concentration == 1 &
+                                                              clean$period == "early")], tolerance = 1e-10)
+})
+
 test_that(".compute_growth_rates returns empty data.table when no rows in window", {
   # Period range that has no data
   empty_periods <- list(impossible = c(1000, 2000))
