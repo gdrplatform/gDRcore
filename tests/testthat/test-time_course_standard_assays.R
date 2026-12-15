@@ -346,8 +346,8 @@ test_that("normalize_SE records the windows, and how RV and GR are made, in the 
   expect_identical(settings$timepoints, c(early = "0, 12, 24, 36", late = "48, 60, 72"))
   expect_match(settings$rv, "mean over the frames of the window")
   expect_match(settings$rv, "vehicle")
-  expect_match(settings$gr, "2^(slope", fixed = TRUE)
-  expect_match(settings$gr, "control slope")
+  expect_match(settings$gr$description, "2^(slope", fixed = TRUE)
+  expect_match(settings$gr$description, "control slope")
   expect_null(settings$logfoldchange)
   # the LogFoldChange record stays at the top level, where gDRplots reads it
   expect_identical(settings$n_without_time0, 0L)
@@ -355,6 +355,45 @@ test_that("normalize_SE records the windows, and how RV and GR are made, in the 
   expect_true(length(settings$keys) > 0L)
   # the vehicle is matched on the plate and on the duration of its reading
   expect_identical(settings$nested_confounders, c("Barcode", "Duration"))
+})
+
+test_that("normalize_SE records the GR of time-course data in the structure of the other types", {
+  # gDRplots reads settings$gr as NULL or as a list whose n_pairs names day0, ref_div_time and none
+  se <- normalize_SE(.tc_se(), data_type = tc_name, periods = .tc_periods)
+  gr <- gDRutils::get_SE_provenance(se)$steps$normalize$settings$gr
+  expect_type(gr, "list")
+  expect_true(all(c("day0", "ref_div_time", "none") %in% names(gr$n_pairs)))
+  expect_true(all(setdiff(names(gr), "description") %in%
+                    c("n_pairs", "ref_div_time_cell_lines", "no_gr_cell_lines")))
+  # the pairs of the reference plate: the vehicle, DrugA, DrugB and their arm, in one cell line
+  expect_identical(gr$n_pairs, c(day0 = 4L, ref_div_time = 0L, none = 0L))
+  expect_null(gr$no_gr_cell_lines)
+  expect_type(gr$description, "character")
+
+  # a window of one frame gives no GR: the pairs have no method, as in the end-point record
+  se_one <- suppressWarnings(normalize_SE(.tc_se(), data_type = tc_name, periods = list(first = c(0, 1))))
+  gr_one <- gDRutils::get_SE_provenance(se_one)$steps$normalize$settings$gr
+  expect_identical(gr_one$n_pairs, c(day0 = 0L, ref_div_time = 0L, none = 4L))
+  expect_identical(gr_one$no_gr_cell_lines, "CL1")
+})
+
+test_that(".time_course_gr_methods gives a pair the method day0 when a window has its GR", {
+  pairs <- data.table::data.table(
+    row_id = c("r1", "r1", "r2", "r2"), col_id = c("c1", "c2", "c1", "c2"),
+    gr_early = c(0.4, NA, NA, 0.5), gr_late = c(NA, NA, NA, 0.2)
+  )
+  norm_dt <- data.table::rbindlist(list(
+    pairs[, list(row_id, col_id, period = "early", normalization_type = "RV", x = 1)],
+    pairs[, list(row_id, col_id, period = "late", normalization_type = "RV", x = 1)],
+    pairs[, list(row_id, col_id, period = "early", normalization_type = "GR", x = gr_early)],
+    pairs[, list(row_id, col_id, period = "late", normalization_type = "GR", x = gr_late)]
+  ))
+  got <- .time_course_gr_methods(norm_dt, c(c1 = "CL1", c2 = "CL2"))
+  expect_identical(NROW(got), 4L)
+  expect_identical(
+    got[order(cell_line, method)],
+    data.table::data.table(cell_line = c("CL1", "CL1", "CL2", "CL2"), method = c("day0", "none", "day0", "none"))
+  )
 })
 
 test_that("time-course normalize_SE does not make a GR value with calculate_GR_value", {

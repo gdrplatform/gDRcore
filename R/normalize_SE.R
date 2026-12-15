@@ -300,6 +300,7 @@ normalize_SE <- function(se,
     # RV and GR of every well in every window; the frames are not stored
     tag_info <- .get_untreated_tag_count(rdata)
     vehicle_rows <- rdata[["rn"]][tag_info$ntag == tag_info$num_cols]
+    cell_lines <- stats::setNames(as.character(cdata[[cl_names]]), cdata[["rn"]])
     norm_dt <- .time_course_window_values(
       frames = data.table::rbindlist(lapply(out, `[[`, "df")),
       lfc = data.table::copy(lfc_dt),
@@ -308,9 +309,10 @@ normalize_SE <- function(se,
       duration_name = duration_name,
       plate_cols = plate_cols,
       well_cols = well_cols,
-      cell_lines = stats::setNames(as.character(cdata[[cl_names]]), cdata[["rn"]]),
+      cell_lines = cell_lines,
       ndigit_rounding = ndigit_rounding
     )
+    gr_methods <- .time_course_gr_methods(norm_dt, cell_lines)
     norm <- BumpyMatrix::splitAsBumpyMatrix(
       S4Vectors::DataFrame(norm_dt[, !c("row_id", "col_id"), with = FALSE]),
       row = factor(norm_dt$row_id, levels = rownames(se)),
@@ -361,10 +363,14 @@ normalize_SE <- function(se,
       "the control_mean_fxn of the vehicle readouts of the same plate, cell line and duration;",
       "frames without a value are left out"
     )
-    settings$gr <- paste(
-      "per well, 2^(slope of LogFoldChange over Duration x 24 / control slope) - 1 over all the",
-      "frames of the window; the control slope is the mean over the vehicle wells of the same",
-      "plate, cell line and window"
+    # the record of the other types, which gDRplots reads, and the definition of the window GR
+    settings$gr <- c(
+      .summarize_gr_methods(gr_methods),
+      list(description = paste(
+        "per well, 2^(slope of LogFoldChange over Duration x 24 / control slope) - 1 over all the",
+        "frames of the window; the control slope is the mean over the vehicle wells of the same",
+        "plate, cell line and window"
+      ))
     )
   } else {
     settings$gr <- .summarize_gr_methods(gr_methods)
@@ -392,6 +398,29 @@ normalize_SE <- function(se,
   more <- if (length(no_gr) > length(shown)) sprintf(" and %d more", length(no_gr) - length(shown)) else ""
   sprintf("could not calculate GR values for %d cell line(s): %s%s",
           length(no_gr), toString(sQuote(shown, FALSE)), more)
+}
+
+
+#' How GR was computed for each drug x cell line pair of time-course data
+#'
+#' The GR of a window is made from the \code{LogFoldChange}, the change from the
+#' reading at time 0 of the well (method \code{"day0"}); the division time is not
+#' used. A pair with no GR value in any window has the method \code{"none"}.
+#'
+#' @param norm_dt data.table of the RV and GR of the windows, with \code{row_id},
+#'   \code{col_id}, \code{normalization_type} and \code{x}.
+#' @param cell_lines named character vector; the cell line of every column of the SE.
+#' @return data.table with columns \code{cell_line} and \code{method}, one row
+#'   per pair, as \code{.summarize_gr_methods()} takes it.
+#' @keywords internal
+#' @noRd
+.time_course_gr_methods <- function(norm_dt, cell_lines) {
+  gr <- norm_dt[norm_dt$normalization_type == "GR"]
+  pairs <- gr[, list(has_gr = any(!is.na(x))), by = c("row_id", "col_id")]
+  data.table::data.table(
+    cell_line = unname(cell_lines[as.character(pairs$col_id)]),
+    method = ifelse(pairs$has_gr, "day0", "none")
+  )
 }
 
 

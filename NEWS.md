@@ -1,5 +1,11 @@
-## gDRcore 1.13.24 - 2026-12-15
+## gDRcore 1.13.28 - 2026-12-15
 * add `apply_input_identifiers()` and the argument `input_identifiers` to the pipeline to run on custom column names
+
+## gDRcore 1.13.27 - 2026-12-14
+* remove references to internal components from the documentation
+
+## gDRcore 1.13.26 - 2026-12-14
+* fix `normalize_SE()` recording the GR setting of time-course data as text, which stops the gDRplots reports
 
 ## gDRcore 1.13.23 - 2026-12-14
 * handle a readout of 0 in time-course data: leave its frame out of the slope, and a vehicle of 0 out of the RV
@@ -44,7 +50,7 @@
 * add the missing help page of `restore_env_identifiers()` and update the raw data conversion help pages
 
 ## gDRcore 1.13.11 - 2026-12-02
-* use the identifiers as names when gDRinternal is absent, instead of falling back to gDRtestData
+* use the identifiers as names when the default annotation package is absent, instead of falling back to gDRtestData
 
 ## gDRcore 1.13.10 - 2026-12-01
 * add fit_prism_curve() and fits with PRISM's algorithm, of PRISM's replicate data or of gDR's Normalized assay
@@ -661,7 +667,7 @@
 * change identifier `drugname` to `drug_name`
 
 ## gDRcore 0.1.1.28 - 2022-02-09
-* switch from `gDRinternal` to `gDRinternalData` for internal annotations
+* switch to another package for internal annotations
 
 ## gDRcore 0.1.1.27 - 2022-02-08
 * issue with subsetting by list in R 4.2.0
@@ -774,7 +780,7 @@
 * release 1.0.0
 
 ## gDRcore 0.0.1.52 - 2021-04-29
-* remove all the gDRinternal-related files
+* remove all the files related to an internal package
 
 ## gDRcore 0.0.1.51 - 2021-04-27
 * fix wrong argument name in `fit_curves`
@@ -837,7 +843,7 @@
 * anonymize test data
 
 ## gDRcore 0.0.1.32 - 2020-12-24
-* switch from GeneDataScreenR to gDRinternal from QCS to gDR functions
+* switch the functions that convert the data of an internal system to gDR to another internal package
 
 ## gDRcore 0.0.1.31 - 2020-12-22
 * make createSE returning assays as 'BumpyMatrix' objects - previously 'matrix' objects only
