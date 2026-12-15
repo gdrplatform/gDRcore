@@ -346,8 +346,8 @@ test_that("normalize_SE records the windows, and how RV and GR are made, in the 
   expect_identical(settings$timepoints, c(early = "0, 12, 24, 36", late = "48, 60, 72"))
   expect_match(settings$rv, "mean over the frames of the window")
   expect_match(settings$rv, "vehicle")
-  expect_match(settings$gr, "2^(slope", fixed = TRUE)
-  expect_match(settings$gr, "control slope")
+  expect_match(settings$gr$description, "2^(slope", fixed = TRUE)
+  expect_match(settings$gr$description, "control slope")
   expect_null(settings$logfoldchange)
   # the LogFoldChange record stays at the top level, where gDRplots reads it
   expect_identical(settings$n_without_time0, 0L)
@@ -355,6 +355,45 @@ test_that("normalize_SE records the windows, and how RV and GR are made, in the 
   expect_true(length(settings$keys) > 0L)
   # the vehicle is matched on the plate and on the duration of its reading
   expect_identical(settings$nested_confounders, c("Barcode", "Duration"))
+})
+
+test_that("normalize_SE records the GR of time-course data in the structure of the other types", {
+  # gDRplots reads settings$gr as NULL or as a list whose n_pairs names day0, ref_div_time and none
+  se <- normalize_SE(.tc_se(), data_type = tc_name, periods = .tc_periods)
+  gr <- gDRutils::get_SE_provenance(se)$steps$normalize$settings$gr
+  expect_type(gr, "list")
+  expect_true(all(c("day0", "ref_div_time", "none") %in% names(gr$n_pairs)))
+  expect_true(all(setdiff(names(gr), "description") %in%
+                    c("n_pairs", "ref_div_time_cell_lines", "no_gr_cell_lines")))
+  # the pairs of the reference plate: the vehicle, DrugA, DrugB and their arm, in one cell line
+  expect_identical(gr$n_pairs, c(day0 = 4L, ref_div_time = 0L, none = 0L))
+  expect_null(gr$no_gr_cell_lines)
+  expect_type(gr$description, "character")
+
+  # a window of one frame gives no GR: the pairs have no method, as in the end-point record
+  se_one <- suppressWarnings(normalize_SE(.tc_se(), data_type = tc_name, periods = list(first = c(0, 1))))
+  gr_one <- gDRutils::get_SE_provenance(se_one)$steps$normalize$settings$gr
+  expect_identical(gr_one$n_pairs, c(day0 = 0L, ref_div_time = 0L, none = 4L))
+  expect_identical(gr_one$no_gr_cell_lines, "CL1")
+})
+
+test_that(".time_course_gr_methods gives a pair the method day0 when a window has its GR", {
+  pairs <- data.table::data.table(
+    row_id = c("r1", "r1", "r2", "r2"), col_id = c("c1", "c2", "c1", "c2"),
+    gr_early = c(0.4, NA, NA, 0.5), gr_late = c(NA, NA, NA, 0.2)
+  )
+  norm_dt <- data.table::rbindlist(list(
+    pairs[, list(row_id, col_id, period = "early", normalization_type = "RV", x = 1)],
+    pairs[, list(row_id, col_id, period = "late", normalization_type = "RV", x = 1)],
+    pairs[, list(row_id, col_id, period = "early", normalization_type = "GR", x = gr_early)],
+    pairs[, list(row_id, col_id, period = "late", normalization_type = "GR", x = gr_late)]
+  ))
+  got <- .time_course_gr_methods(norm_dt, c(c1 = "CL1", c2 = "CL2"))
+  expect_identical(NROW(got), 4L)
+  expect_identical(
+    got[order(cell_line, method)],
+    data.table::data.table(cell_line = c("CL1", "CL1", "CL2", "CL2"), method = c("day0", "none", "day0", "none"))
+  )
 })
 
 test_that("time-course normalize_SE does not make a GR value with calculate_GR_value", {
@@ -437,6 +476,73 @@ test_that("a plate whose control slope is not positive has NA for GR, with a war
   expect_false(anyNA(nz[normalization_type == "RV", x]))
   expect_equal(nz[normalization_type == "GR" & !is.na(x) & DrugName == "DrugA" & Concentration == 0.1 &
                     Concentration_2 == 0 & period == "early", x], rep(0.4142, 2))
+})
+
+test_that("a readout of 0 is left out of the slope of its well, with a warning; the other values do not change", {
+  # The well A7 of P1 (DrugA at 0.1) is dead at 60 h: its LogFoldChange there is -Inf. The slope of the
+  # window [48, 96) is made from 48 and 72 h, the same on an exponential plate; the RV of 0 is a value.
+  input <- .tc_input()
+  base <- .tc_normalized(input)
+  input[Barcode == "P1" & WellRow == "A" & WellColumn == "7" & Duration == 60, ReadoutValue := 0]
+  res <- .tc_warnings(.tc_normalized(input))
+  nz <- res$value
+  expect_match(res$warnings, "the slope leaves the frame out (1 well(s)): plate 'P1', well 'A7': 1 frame(s)",
+               fixed = TRUE, all = FALSE)
+  expect_length(res$warnings, 1L)
+  # one value changes: the RV of the well in the window [48, 96), (0.5 + 0 + 0.3536) / 3
+  ord <- c("rId", "cId", "period", "normalization_type", "x")
+  data.table::setorderv(base, ord)
+  data.table::setorderv(nz, ord)
+  expect_identical(NROW(nz), NROW(base))
+  changed <- nz$x != base$x
+  expect_identical(sum(changed), 1L)
+  expect_identical(nz[changed, paste(DrugName, Concentration, Concentration_2, normalization_type, period)],
+                   "DrugA 0.1 0 RV late")
+  expect_equal(nz[changed, x], 0.2845)
+
+  # the pipeline goes on to the fit
+  fitted <- suppressWarnings(.tc_fitted(input))
+  expect_setequal(unique(.tc_metrics_of(fitted)$period), names(.tc_periods))
+
+  # dead at 48 and 60 h: one frame is left in the window [48, 96), so no GR there, as for a window of one frame
+  input[Barcode == "P1" & WellRow == "A" & WellColumn == "7" & Duration == 48, ReadoutValue := 0]
+  res2 <- .tc_warnings(.tc_normalized(input))
+  nz2 <- res2$value
+  expect_match(res2$warnings, "plate 'P1', well 'A7': 2 frame(s)", fixed = TRUE, all = FALSE)
+  expect_match(res2$warnings, "fewer than two frames in the window.*plate 'P1', cell line 'CL1', window 'late'",
+               all = FALSE)
+  expect_identical(nz2[is.na(x), paste(DrugName, Concentration, Concentration_2, normalization_type, period)],
+                   "DrugA 0.1 0 GR late")
+})
+
+test_that("a vehicle of 0 at a frame leaves the RV of the frame out, as a missing vehicle, and the GR as it is", {
+  # every vehicle well of P1 reads 0 at 24 h: the treated wells of P1 have no RV at that frame, and the slopes
+  # of the vehicle wells are made from the other frames, the same on an exponential plate
+  input <- .tc_input()
+  base <- .tc_normalized(input)
+  input[Barcode == "P1" & Gnumber == "vehicle" & Duration == 24, ReadoutValue := 0]
+  res <- .tc_warnings(.tc_normalized(input))
+  nz <- res$value
+  expect_false(anyNA(nz$x))
+  expect_true(all(is.finite(nz$x)))
+  expect_match(res$warnings, "plate 'P1', cell line 'CL1', time 24", fixed = TRUE, all = FALSE)
+  expect_match(res$warnings, "plate 'P1', cell line 'CL1', window 'early': 1 frame(s) dropped",
+               fixed = TRUE, all = FALSE)
+  expect_match(res$warnings, "the slope leaves the frame out (4 well(s))", fixed = TRUE, all = FALSE)
+  expect_false(any(grepl("plate 'P2'", res$warnings)))
+
+  # DrugA at 0.1 on P1, early: (1 + 0.8409 + 0.5946) / 3 = 0.8118; on P2 and late as before
+  a <- nz[DrugName == "DrugA" & Concentration == 0.1 & Concentration_2 == 0 & normalization_type == "RV"]
+  expect_equal(sort(a[period == "early", x]), c(0.7857, 0.7857, 0.8118, 0.8118))
+  expect_equal(a[period == "late", x], rep(0.4247, 4))
+  expect_equal(unique(nz[DrugName == "vehicle" & normalization_type == "RV", x]), 1)
+  # the GR, and the RV of the window [48, 96), do not change
+  ord <- c("rId", "cId", "period", "normalization_type", "x")
+  data.table::setorderv(base, ord)
+  data.table::setorderv(nz, ord)
+  expect_identical(NROW(nz), NROW(base))
+  same <- nz$normalization_type == "GR" | nz$period == "late"
+  expect_equal(nz[same, x], base[same, x])
 })
 
 test_that("RV of time-course data equals the RV of the end-point normalize_SE on the same wells", {

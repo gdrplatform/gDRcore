@@ -1,7 +1,13 @@
-## gDRcore 1.13.23 - 2026-12-14
+## gDRcore 1.13.28 - 2026-12-15
 * fix `merge_data()` failing on templates read from TSV files, whose `WellColumn` is an integer
 * fix the pipeline dropping the WARN and ERROR log lines of its steps; they now reach the console as messages
 * fix the vignettes on the fit model, the custom-fit entry point and the list of experiment types
+
+## gDRcore 1.13.26 - 2026-12-14
+* fix `normalize_SE()` recording the GR setting of time-course data as text, which stops the gDRplots reports
+
+## gDRcore 1.13.23 - 2026-12-14
+* handle a readout of 0 in time-course data: leave its frame out of the slope, and a vehicle of 0 out of the RV
 
 ## gDRcore 1.13.22 - 2026-12-13
 * add the vehicle wells to `Controls` of time-course data and the argument `periods` to the pipeline
