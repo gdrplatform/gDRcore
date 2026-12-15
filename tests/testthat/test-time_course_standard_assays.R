@@ -478,6 +478,73 @@ test_that("a plate whose control slope is not positive has NA for GR, with a war
                     Concentration_2 == 0 & period == "early", x], rep(0.4142, 2))
 })
 
+test_that("a readout of 0 is left out of the slope of its well, with a warning; the other values do not change", {
+  # The well A7 of P1 (DrugA at 0.1) is dead at 60 h: its LogFoldChange there is -Inf. The slope of the
+  # window [48, 96) is made from 48 and 72 h, the same on an exponential plate; the RV of 0 is a value.
+  input <- .tc_input()
+  base <- .tc_normalized(input)
+  input[Barcode == "P1" & WellRow == "A" & WellColumn == "7" & Duration == 60, ReadoutValue := 0]
+  res <- .tc_warnings(.tc_normalized(input))
+  nz <- res$value
+  expect_match(res$warnings, "the slope leaves the frame out (1 well(s)): plate 'P1', well 'A7': 1 frame(s)",
+               fixed = TRUE, all = FALSE)
+  expect_length(res$warnings, 1L)
+  # one value changes: the RV of the well in the window [48, 96), (0.5 + 0 + 0.3536) / 3
+  ord <- c("rId", "cId", "period", "normalization_type", "x")
+  data.table::setorderv(base, ord)
+  data.table::setorderv(nz, ord)
+  expect_identical(NROW(nz), NROW(base))
+  changed <- nz$x != base$x
+  expect_identical(sum(changed), 1L)
+  expect_identical(nz[changed, paste(DrugName, Concentration, Concentration_2, normalization_type, period)],
+                   "DrugA 0.1 0 RV late")
+  expect_equal(nz[changed, x], 0.2845)
+
+  # the pipeline goes on to the fit
+  fitted <- suppressWarnings(.tc_fitted(input))
+  expect_setequal(unique(.tc_metrics_of(fitted)$period), names(.tc_periods))
+
+  # dead at 48 and 60 h: one frame is left in the window [48, 96), so no GR there, as for a window of one frame
+  input[Barcode == "P1" & WellRow == "A" & WellColumn == "7" & Duration == 48, ReadoutValue := 0]
+  res2 <- .tc_warnings(.tc_normalized(input))
+  nz2 <- res2$value
+  expect_match(res2$warnings, "plate 'P1', well 'A7': 2 frame(s)", fixed = TRUE, all = FALSE)
+  expect_match(res2$warnings, "fewer than two frames in the window.*plate 'P1', cell line 'CL1', window 'late'",
+               all = FALSE)
+  expect_identical(nz2[is.na(x), paste(DrugName, Concentration, Concentration_2, normalization_type, period)],
+                   "DrugA 0.1 0 GR late")
+})
+
+test_that("a vehicle of 0 at a frame leaves the RV of the frame out, as a missing vehicle, and the GR as it is", {
+  # every vehicle well of P1 reads 0 at 24 h: the treated wells of P1 have no RV at that frame, and the slopes
+  # of the vehicle wells are made from the other frames, the same on an exponential plate
+  input <- .tc_input()
+  base <- .tc_normalized(input)
+  input[Barcode == "P1" & Gnumber == "vehicle" & Duration == 24, ReadoutValue := 0]
+  res <- .tc_warnings(.tc_normalized(input))
+  nz <- res$value
+  expect_false(anyNA(nz$x))
+  expect_true(all(is.finite(nz$x)))
+  expect_match(res$warnings, "plate 'P1', cell line 'CL1', time 24", fixed = TRUE, all = FALSE)
+  expect_match(res$warnings, "plate 'P1', cell line 'CL1', window 'early': 1 frame(s) dropped",
+               fixed = TRUE, all = FALSE)
+  expect_match(res$warnings, "the slope leaves the frame out (4 well(s))", fixed = TRUE, all = FALSE)
+  expect_false(any(grepl("plate 'P2'", res$warnings)))
+
+  # DrugA at 0.1 on P1, early: (1 + 0.8409 + 0.5946) / 3 = 0.8118; on P2 and late as before
+  a <- nz[DrugName == "DrugA" & Concentration == 0.1 & Concentration_2 == 0 & normalization_type == "RV"]
+  expect_equal(sort(a[period == "early", x]), c(0.7857, 0.7857, 0.8118, 0.8118))
+  expect_equal(a[period == "late", x], rep(0.4247, 4))
+  expect_equal(unique(nz[DrugName == "vehicle" & normalization_type == "RV", x]), 1)
+  # the GR, and the RV of the window [48, 96), do not change
+  ord <- c("rId", "cId", "period", "normalization_type", "x")
+  data.table::setorderv(base, ord)
+  data.table::setorderv(nz, ord)
+  expect_identical(NROW(nz), NROW(base))
+  same <- nz$normalization_type == "GR" | nz$period == "late"
+  expect_equal(nz[same, x], base[same, x])
+})
+
 test_that("RV of time-course data equals the RV of the end-point normalize_SE on the same wells", {
   input <- .tc_input()
   # the wells of one frame, as an end-point plate (single agents only)
