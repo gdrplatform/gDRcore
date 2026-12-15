@@ -1,3 +1,6 @@
+## gDRcore 1.13.26 - 2026-12-14
+* fix `normalize_SE()` recording the GR setting of time-course data as text, which stops the gDRplots reports
+
 ## gDRcore 1.13.23 - 2026-12-14
 * handle a readout of 0 in time-course data: leave its frame out of the slope, and a vehicle of 0 out of the RV
 
