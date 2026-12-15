@@ -23,6 +23,12 @@ both assays: the vehicle wells of a time-course SE are rows of
 \code{"RawTreated"} and are also stored in \code{"Controls"}, once for every
 row of the SE. Use \code{\link{convert_mae_to_raw_data}}, which keeps one
 record per \code{record_id}, to get each reading once.
+
+The concentration units that the experiment records (see
+\code{\link{set_import_units}}) are put into the \code{gDR_import} record of the returned
+table, so that \code{\link{runDrugResponseProcessingPipeline}} on it stores them again. An
+object without a record, one stored before units were recorded, gives a table without
+\code{units}.
 }
 \examples{
 mae <- gDRutils::get_synthetic_data("finalMAE_small")

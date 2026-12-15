@@ -16,6 +16,12 @@ data.table with raw data
 The raw data uses the default identifiers, also for experiments built with
 custom ones. The session identifiers are the same after the call as before.
 }
+\details{
+The concentration units that the experiments record (see
+\code{\link{set_import_units}}) are put into the \code{gDR_import} record of the returned
+table, so that \code{\link{runDrugResponseProcessingPipeline}} on it stores them again. A
+drug with two units in two experiments is an error.
+}
 \examples{
 mae <- gDRutils::get_synthetic_data("finalMAE_small")
 convert_mae_to_raw_data(mae)

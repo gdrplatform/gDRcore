@@ -7,7 +7,8 @@ create_SE_step <- function(inl,
                            control_mean_fxn,
                            nested_identifiers,
                            override_untrt_controls,
-                           import_info = NULL) {
+                           import_info = NULL,
+                           units = import_info[["units"]]) {
   df <- inl$df_list[[exp]]
   if (is.null(df)) {
 
@@ -31,7 +32,8 @@ create_SE_step <- function(inl,
     nested_identifiers = nested_identifiers,
     nested_confounders = inl$nested_confounders,
     override_untrt_controls = override_untrt_controls,
-    import_info = import_info
+    import_info = import_info,
+    units = units
   )
   invisible(se)
 }

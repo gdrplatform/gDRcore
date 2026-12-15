@@ -26,7 +26,8 @@ create_SE(
   nested_identifiers = NULL,
   nested_confounders = intersect(names(df_), gDRutils::get_env_identifiers("barcode")),
   override_untrt_controls = NULL,
-  import_info = attr(df_, "gDR_import", exact = TRUE)
+  import_info = attr(df_, "gDR_import", exact = TRUE),
+  units = import_info[["units"]]
 )
 
 fit_SE(
@@ -145,7 +146,13 @@ the treatments. Defaults to \code{NULL}.}
 \item{import_info}{list or \code{NULL}; record of the input files that
 gDRimport attaches to the loaded data (see
 \code{\link[gDRimport]{get_import_provenance}}). It is stored under
-\code{provenance$steps$import}.}
+\code{provenance$steps$import}. Its element \code{units}, when it has one, holds the
+concentration unit of each drug (see \code{\link{set_import_units}}); \code{create_SE()}
+stores it with \code{gDRutils::set_drug_units()} on each experiment, and a drug without an
+entry is stored as uM, assumed.}
+
+\item{units}{\code{NULL} or the table of the units of the drugs, as the element \code{units}
+of \code{import_info} (the default).}
 
 \item{metrics_assay}{string of the name of the metrics assay to output
 in the returned \linkS4class{SummarizedExperiment}

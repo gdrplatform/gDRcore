@@ -3,6 +3,11 @@
 #' The raw data uses the default identifiers, also for experiments built with
 #' custom ones. The session identifiers are the same after the call as before.
 #'
+#' The concentration units that the experiments record (see
+#' \code{\link{set_import_units}}) are put into the \code{gDR_import} record of the returned
+#' table, so that \code{\link{runDrugResponseProcessingPipeline}} on it stores them again. A
+#' drug with two units in two experiments is an error.
+#'
 #' @param mae MultiAssayExperiment object with SummarizedExperiments containing "RawTreated" and "Controls" assays
 #'
 #'
@@ -53,6 +58,9 @@ convert_mae_to_raw_data <- function(mae) {
     }
   }
 
+  # the units the experiments record go with the raw data, so that a reprocessed object keeps them
+  units <- .merge_stored_units(lapply(data, function(d) attr(d, "gDR_import", exact = TRUE)[["units"]]))
+
   data_df <- data.table::rbindlist(data, fill = TRUE)
 
   data_df <- replace_NA_in_raw_data(data_df, mae)
@@ -63,7 +71,7 @@ convert_mae_to_raw_data <- function(mae) {
   selected_columns <- !names(data_df) %in% c("record_id", "BackgroundValue",
                                           "WellColumn", "WellRow", "Template", "swap_sa")
   data.table::setorder(data_df, record_id)
-  data_df[, selected_columns, with = FALSE]
+  .with_units_record(data_df[, selected_columns, with = FALSE], units)
 }
 
 
@@ -79,6 +87,12 @@ convert_mae_to_raw_data <- function(mae) {
 #' row of the SE. Use \code{\link{convert_mae_to_raw_data}}, which keeps one
 #' record per \code{record_id}, to get each reading once.
 #'
+#' The concentration units that the experiment records (see
+#' \code{\link{set_import_units}}) are put into the \code{gDR_import} record of the returned
+#' table, so that \code{\link{runDrugResponseProcessingPipeline}} on it stores them again. An
+#' object without a record, one stored before units were recorded, gives a table without
+#' \code{units}.
+#'
 #' @param se SummarizedExperiment object with "RawTreated" and "Controls" assays
 #'
 #' @return data.table with raw data
@@ -93,6 +107,7 @@ convert_mae_to_raw_data <- function(mae) {
 convert_se_to_raw_data <- function(se) {
   checkmate::assert_class(se, "SummarizedExperiment")
   checkmate::assert_true(all(c("RawTreated", "Controls") %in% SummarizedExperiment::assayNames(se)))
+  se_in <- se
 
   # standardize_se() resets the session identifiers, so they are put back on exit
   session_identifiers <- gDRutils::get_env_identifiers()
@@ -106,6 +121,7 @@ convert_se_to_raw_data <- function(se) {
   })
 
   # Get the data from se
+  units <- .units_of_se(se_in)
   trt <- gDRutils::convert_se_assay_to_dt(se, "RawTreated")
   ctrl <- gDRutils::convert_se_assay_to_dt(se, "Controls")
 
@@ -150,7 +166,7 @@ convert_se_to_raw_data <- function(se) {
   data.table::setnames(merged_df, "CorrectedReadout", "ReadoutValue")
 
   exp_metadata <- gDRutils::get_SE_experiment_metadata(se)
-  na.omit(merged_df, col = "ReadoutValue")
+  .with_units_record(na.omit(merged_df, col = "ReadoutValue"), units)
 }
 
 
