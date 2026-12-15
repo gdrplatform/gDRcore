@@ -26,7 +26,8 @@ create_SE(
   nested_identifiers = NULL,
   nested_confounders = intersect(names(df_), gDRutils::get_env_identifiers("barcode")),
   override_untrt_controls = NULL,
-  import_info = attr(df_, "gDR_import", exact = TRUE)
+  import_info = attr(df_, "gDR_import", exact = TRUE),
+  input_identifiers = attr(df_, "gDR_input_identifiers", exact = TRUE)
 )
 
 fit_SE(
@@ -104,7 +105,8 @@ runDrugResponseProcessingPipeline(
   curve_type = c("GR", "RV"),
   fit_fn = gDRutils::fit_drug_response_metrics,
   fit_args = list(),
-  periods = NULL
+  periods = NULL,
+  input_identifiers = NULL
 )
 }
 \arguments{
@@ -146,6 +148,14 @@ the treatments. Defaults to \code{NULL}.}
 gDRimport attaches to the loaded data (see
 \code{\link[gDRimport]{get_import_provenance}}). It is stored under
 \code{provenance$steps$import}.}
+
+\item{input_identifiers}{named character vector or \code{NULL}; the
+user's names of the identifier columns of \code{x}, mapped to the gDR
+identifiers they hold, e.g. \code{c(Compound = "drug_name")}. The columns
+are renamed to the default gDR names with \code{apply_input_identifiers()}
+and the mapping is stored in \code{metadata(se)$input_identifiers}. For
+\code{create_SE()} it defaults to the mapping that
+\code{apply_input_identifiers()} attached to \code{df_}.}
 
 \item{metrics_assay}{string of the name of the metrics assay to output
 in the returned \linkS4class{SummarizedExperiment}
@@ -194,6 +204,13 @@ Defaults to \code{"RawTreated"}.}
 \item{ndigit_rounding}{integer indicating number of digits to round to
 in calculations. Defaults to \code{4}.}
 
+\item{periods}{\code{NULL} or a named list of time windows for time-course data,
+each \code{c(start, end)} in the unit of the duration, half-open: a frame at
+the start belongs to the window, one at the end to the next. The RV and the GR
+of the time-course data are computed for these windows. \code{NULL} (default)
+is one window named \code{"all"} that covers the whole series. It is recorded
+in the settings of the normalize step and ignored for other data types.}
+
 \item{x}{data.table of MAE with drug response data}
 
 \item{nested_identifiers_l}{list with the nested_identifiers(character v
@@ -215,13 +232,6 @@ run should be launched}
 \item{selected_experiments}{character vector with experiments for which
 pipeline should be run. This option works only for the pipeline being run
 partially (i.e. with \code{partial_run} flag set to \code{TRUE})}
-
-\item{periods}{\code{NULL} or a named list of time windows for time-course data,
-each \code{c(start, end)} in the unit of the duration, half-open: a frame at
-the start belongs to the window, one at the end to the next. The RV and the GR
-of the time-course data are computed for these windows. \code{NULL} (default)
-is one window named \code{"all"} that covers the whole series. It is recorded
-in the settings of the normalize step and ignored for other data types.}
 }
 \value{
 MAE object
