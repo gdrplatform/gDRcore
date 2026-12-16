@@ -74,3 +74,30 @@ test_that("runDrugResponseProcessingPipeline runs on custom column names given i
     "only supported for a data.table input"
   )
 })
+
+test_that(".merge_input_identifiers combines the mappings of the experiments", {
+  expect_null(.merge_input_identifiers(list(NULL, NULL)))
+  expect_equal(
+    .merge_input_identifiers(list(list(Compound = "drug"), NULL, list(Compound = "drug", Hours = "duration"))),
+    list(Compound = "drug", Hours = "duration")
+  )
+  expect_error(
+    .merge_input_identifiers(list(list(Compound = "drug"), list(Compound = "drug_name"))),
+    "map column\\(s\\) 'Compound' to different"
+  )
+})
+
+test_that("runDrugResponseProcessingPipeline keeps the mapping for experiments split again from an MAE", {
+  mae <- gDRutils::get_synthetic_data("finalMAE_combo_matrix_small")
+  combo <- gDRutils::get_supported_experiments("combo")
+  mapping <- list(Compound = "drug", Hours = "duration")
+  S4Vectors::metadata(mae[[combo]])$input_identifiers <- mapping
+  mae_combo <- MultiAssayExperiment::MultiAssayExperiment(experiments = stats::setNames(list(mae[[combo]]), combo))
+
+  out <- purrr::quietly(runDrugResponseProcessingPipeline)(mae_combo)$result
+
+  expect_true(length(names(out)) > 1)
+  for (e in names(out)) {
+    expect_equal(S4Vectors::metadata(out[[e]])$input_identifiers, mapping, info = e)
+  }
+})
