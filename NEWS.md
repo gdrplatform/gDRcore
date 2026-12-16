@@ -1,7 +1,14 @@
-## gDRcore 1.13.28 - 2026-12-15
+## gDRcore 1.13.33 - 2026-12-16
 * fix `merge_data()` failing on templates read from TSV files, whose `WellColumn` is an integer
 * fix the pipeline dropping the WARN and ERROR log lines of its steps; they now reach the console as messages
 * fix the vignettes on the fit model, the custom-fit entry point and the list of experiment types
+
+## gDRcore 1.13.31 - 2026-12-16
+* add `apply_input_identifiers()` and the argument `input_identifiers` to the pipeline to run on custom column names
+
+## gDRcore 1.13.30 - 2026-12-15
+* add a test that checks the nested identifiers and pipeline assays against each built-in experiment type
+* add an opt-in regression gate (`GDR_REGRESSION_GATE=true`) of the pipeline outputs, with a fixture and re-pin script
 
 ## gDRcore 1.13.27 - 2026-12-14
 * remove references to internal components from the documentation
