@@ -25,6 +25,7 @@ create_SE <- function(df_,
                       nested_confounders = intersect(names(df_), gDRutils::get_env_identifiers("barcode")),
                       override_untrt_controls = NULL,
                       import_info = attr(df_, "gDR_import", exact = TRUE),
+                      units = import_info[["units"]],
                       input_identifiers = attr(df_, "gDR_input_identifiers", exact = TRUE)) {
 
   # Assertions:
@@ -35,6 +36,7 @@ create_SE <- function(df_,
   checkmate::assert_character(nested_confounders, null.ok = TRUE)
   checkmate::assert_vector(override_untrt_controls, null.ok = TRUE)
   checkmate::assert_list(import_info, null.ok = TRUE)
+  checkmate::assert_class(units, "data.frame", null.ok = TRUE)
   checkmate::assert_list(input_identifiers, types = "character", names = "unique", null.ok = TRUE)
 
   tc_name <- gDRutils::get_supported_experiments("time-course")
@@ -301,6 +303,9 @@ create_SE <- function(df_,
   if (!is.null(input_identifiers)) {
     S4Vectors::metadata(se)$input_identifiers <- input_identifiers
   }
+
+  # the unit of each drug, keyed by the drug (never by the slot), on every experiment
+  se <- .store_drug_units(se, units, .drugs_of_rows(SummarizedExperiment::rowData(se)))
 
   # the list of input files can be long, so the import step gets a larger limit
   if (!is.null(import_info)) {

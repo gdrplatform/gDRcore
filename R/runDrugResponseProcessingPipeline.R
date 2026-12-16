@@ -32,7 +32,12 @@
 #' @param import_info list or \code{NULL}; record of the input files that
 #' gDRimport attaches to the loaded data (see
 #' \code{\link[gDRimport]{get_import_provenance}}). It is stored under
-#' \code{provenance$steps$import}.
+#' \code{provenance$steps$import}. Its element \code{units}, when it has one, holds the
+#' concentration unit of each drug (see \code{\link{set_import_units}}); \code{create_SE()}
+#' stores it with \code{gDRutils::set_drug_units()} on each experiment, and a drug without an
+#' entry is stored as uM, assumed.
+#' @param units \code{NULL} or the table of the units of the drugs, as the element \code{units}
+#' of \code{import_info} (the default). Without units \code{create_SE()} stores no unit record.
 #' @param input_identifiers named character vector or \code{NULL}; the
 #' user's names of the identifier columns of \code{x}, mapped to the gDR
 #' identifiers they hold, e.g. \code{c(Compound = "drug_name")}. The columns
@@ -349,6 +354,15 @@ runDrugResponseProcessingPipeline <- function(x,
       gDRutils::get_SE_provenance(x[[e]])$steps$import$settings
     })
     names(import_info) <- names(x)
+    # The units an experiment records are kept, as are those of the import it recorded. The
+    # unit belongs to a drug, not to an experiment, and the data is split into experiments again,
+    # so an experiment of the result need not be one of the input: one table of the units of all
+    # the experiments goes to every experiment, which keeps the drugs that it has.
+    units_l <- lapply(names(x), function(e) {
+      units <- .units_of_se(x[[e]])
+      if (is.null(units)) import_info[[e]][["units"]] else units
+    })
+    units_mae <- .merge_stored_units(units_l)
     # and the user's names of its identifier columns; the data is split into experiments again,
     # so every experiment gets the mapping of all of them
     input_identifiers <- .merge_input_identifiers(
@@ -357,6 +371,10 @@ runDrugResponseProcessingPipeline <- function(x,
     x <- gDRutils::standardize_mae(x, use_default = TRUE)
   } else {
     import_info <- attr(x, "gDR_import", exact = TRUE)
+    # one warning for the drugs whose unit was assumed, unless the import has given it
+    if (!isTRUE(import_info[["units_warned"]])) {
+      .signal_units_assumed(import_info[["units"]])
+    }
     input_identifiers <- attr(x, "gDR_input_identifiers", exact = TRUE)
   }
 
@@ -411,6 +429,7 @@ runDrugResponseProcessingPipeline <- function(x,
           nested_identifiers = nested_identifiers,
           override_untrt_controls = override_untrt_controls,
           import_info = if (inherits(x, "MultiAssayExperiment")) import_info[[experiment]] else import_info,
+          units = if (inherits(x, "MultiAssayExperiment")) units_mae else import_info[["units"]],
           input_identifiers = input_identifiers
           ),
         if_paste_warnings = TRUE

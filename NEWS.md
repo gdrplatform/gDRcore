@@ -1,3 +1,8 @@
+## gDRcore 1.13.32 - 2026-12-16
+* add `set_import_units()` and `warn_assumed_units()` to carry the units in the import record and warn once if assumed
+* change `create_SE()` to store the unit of each drug with `set_drug_units()`; data without units gets no record
+* change the raw data of `convert_se_to_raw_data()` and `convert_mae_to_raw_data()` to carry the units of the object
+
 ## gDRcore 1.13.31 - 2026-12-16
 * add `apply_input_identifiers()` and the argument `input_identifiers` to the pipeline to run on custom column names
 
