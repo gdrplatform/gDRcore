@@ -61,3 +61,21 @@ apply_input_identifiers <- function(x, input_identifiers) {
   data.table::setattr(x, "gDR_input_identifiers", as.list(input_identifiers))
   x
 }
+
+# The mappings of the experiments of an MAE as one, or NULL. A column mapped to two different
+# identifiers cannot be resolved, so it stops.
+#' @keywords internal
+.merge_input_identifiers <- function(mappings) {
+  mappings <- Filter(Negate(is.null), mappings)
+  if (length(mappings) == 0) {
+    return(NULL)
+  }
+  merged <- unlist(mappings)
+  merged <- merged[!duplicated(paste(names(merged), merged))]
+  clash <- unique(names(merged)[duplicated(names(merged))])
+  if (length(clash) > 0) {
+    stop(sprintf("the experiments map column(s) %s to different gDR identifiers",
+                 toString(sprintf("'%s'", clash))))
+  }
+  as.list(merged)
+}

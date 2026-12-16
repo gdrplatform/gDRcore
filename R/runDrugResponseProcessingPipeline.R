@@ -337,9 +337,11 @@ runDrugResponseProcessingPipeline <- function(x,
       gDRutils::get_SE_provenance(x[[e]])$steps$import$settings
     })
     names(import_info) <- names(x)
-    # and the user's names of its identifier columns
-    input_identifiers <- lapply(names(x), function(e) S4Vectors::metadata(x[[e]])$input_identifiers)
-    names(input_identifiers) <- names(x)
+    # and the user's names of its identifier columns; the data is split into experiments again,
+    # so every experiment gets the mapping of all of them
+    input_identifiers <- .merge_input_identifiers(
+      lapply(names(x), function(e) S4Vectors::metadata(x[[e]])$input_identifiers)
+    )
     x <- gDRutils::standardize_mae(x, use_default = TRUE)
   } else {
     import_info <- attr(x, "gDR_import", exact = TRUE)
@@ -397,11 +399,7 @@ runDrugResponseProcessingPipeline <- function(x,
           nested_identifiers = nested_identifiers,
           override_untrt_controls = override_untrt_controls,
           import_info = if (inherits(x, "MultiAssayExperiment")) import_info[[experiment]] else import_info,
-          input_identifiers = if (inherits(x, "MultiAssayExperiment")) {
-            input_identifiers[[experiment]]
-          } else {
-            input_identifiers
-          }
+          input_identifiers = input_identifiers
           ),
         if_paste_warnings = TRUE
       )
