@@ -25,7 +25,8 @@ create_SE <- function(df_,
                       nested_confounders = intersect(names(df_), gDRutils::get_env_identifiers("barcode")),
                       override_untrt_controls = NULL,
                       import_info = attr(df_, "gDR_import", exact = TRUE),
-                      units = import_info[["units"]]) {
+                      units = import_info[["units"]],
+                      input_identifiers = attr(df_, "gDR_input_identifiers", exact = TRUE)) {
 
   # Assertions:
   checkmate::assert_multi_class(df_, c("data.table", "DataFrame"))
@@ -36,6 +37,7 @@ create_SE <- function(df_,
   checkmate::assert_vector(override_untrt_controls, null.ok = TRUE)
   checkmate::assert_list(import_info, null.ok = TRUE)
   checkmate::assert_class(units, "data.frame", null.ok = TRUE)
+  checkmate::assert_list(input_identifiers, types = "character", names = "unique", null.ok = TRUE)
 
   tc_name <- gDRutils::get_supported_experiments("time-course")
 
@@ -298,6 +300,9 @@ create_SE <- function(df_,
   se <- gDRutils::set_SE_identifiers(se, identifiers)
   se <- gDRutils::set_SE_experiment_metadata(se, exp_md)
   se <- gDRutils::set_SE_keys(se, lapply(Keys, sort))
+  if (!is.null(input_identifiers)) {
+    S4Vectors::metadata(se)$input_identifiers <- input_identifiers
+  }
 
   # the unit of each drug, keyed by the drug (never by the slot), on every experiment
   se <- .store_drug_units(se, units, .drugs_of_rows(SummarizedExperiment::rowData(se)))

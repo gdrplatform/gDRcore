@@ -38,6 +38,15 @@
 #' entry is stored as uM, assumed.
 #' @param units \code{NULL} or the table of the units of the drugs, as the element \code{units}
 #' of \code{import_info} (the default). Without units \code{create_SE()} stores no unit record.
+#' @param input_identifiers named character vector or \code{NULL}; the
+#' user's names of the identifier columns of \code{x}, mapped to the gDR
+#' identifiers they hold, e.g. \code{c(Compound = "drug_name")}. The columns
+#' are renamed to the default gDR names with \code{apply_input_identifiers()}
+#' and the mapping is stored in \code{metadata(se)$input_identifiers}. The
+#' columns named in \code{nested_identifiers_l}, \code{nested_confounders} and
+#' \code{override_untrt_controls} can be given under the user's names too. For
+#' \code{create_SE()} it defaults to the mapping that
+#' \code{apply_input_identifiers()} attached to \code{df_}.
 #' @param override_untrt_controls named list containing defining factors in
 #' the treatments. Defaults to \code{NULL}.
 #' @param ndigit_rounding integer indicating number of digits to round to
@@ -275,7 +284,25 @@ runDrugResponseProcessingPipeline <- function(x,
                                               curve_type = c("GR", "RV"),
                                               fit_fn = gDRutils::fit_drug_response_metrics,
                                               fit_args = list(),
-                                              periods = NULL) {
+                                              periods = NULL,
+                                              input_identifiers = NULL) {
+
+  if (!is.null(input_identifiers)) {
+    if (!data.table::is.data.table(x)) {
+      stop("'input_identifiers' is only supported for a data.table input")
+    }
+    x <- apply_input_identifiers(x, input_identifiers)
+    # the other arguments may name the columns as the user does
+    if (!missing(nested_confounders)) {
+      nested_confounders <- .translate_input_columns(nested_confounders, input_identifiers)
+    }
+    if (!is.null(nested_identifiers_l)) {
+      nested_identifiers_l <- lapply(nested_identifiers_l, .translate_input_columns, input_identifiers)
+    }
+    if (!is.null(override_untrt_controls)) {
+      names(override_untrt_controls) <- .translate_input_columns(names(override_untrt_controls), input_identifiers)
+    }
+  }
 
   checkmate::assert_multi_class(x, c("data.table", "MultiAssayExperiment"))
   if (data.table::is.data.table(x)) {
@@ -336,6 +363,11 @@ runDrugResponseProcessingPipeline <- function(x,
       if (is.null(units)) import_info[[e]][["units"]] else units
     })
     units_mae <- .merge_stored_units(units_l)
+    # and the user's names of its identifier columns; the data is split into experiments again,
+    # so every experiment gets the mapping of all of them
+    input_identifiers <- .merge_input_identifiers(
+      lapply(names(x), function(e) S4Vectors::metadata(x[[e]])$input_identifiers)
+    )
     x <- gDRutils::standardize_mae(x, use_default = TRUE)
   } else {
     import_info <- attr(x, "gDR_import", exact = TRUE)
@@ -343,6 +375,7 @@ runDrugResponseProcessingPipeline <- function(x,
     if (!isTRUE(import_info[["units_warned"]])) {
       .signal_units_assumed(import_info[["units"]])
     }
+    input_identifiers <- attr(x, "gDR_input_identifiers", exact = TRUE)
   }
 
   inl <- prepare_input(x,
@@ -396,7 +429,8 @@ runDrugResponseProcessingPipeline <- function(x,
           nested_identifiers = nested_identifiers,
           override_untrt_controls = override_untrt_controls,
           import_info = if (inherits(x, "MultiAssayExperiment")) import_info[[experiment]] else import_info,
-          units = if (inherits(x, "MultiAssayExperiment")) units_mae else import_info[["units"]]
+          units = if (inherits(x, "MultiAssayExperiment")) units_mae else import_info[["units"]],
+          input_identifiers = input_identifiers
           ),
         if_paste_warnings = TRUE
       )
