@@ -1,3 +1,7 @@
+## gDRcore 1.13.30 - 2026-12-15
+* add a test that checks the nested identifiers and pipeline assays against each built-in experiment type
+* add an opt-in regression gate (`GDR_REGRESSION_GATE=true`) of the pipeline outputs, with a fixture and re-pin script
+
 ## gDRcore 1.13.27 - 2026-12-14
 * remove references to internal components from the documentation
 
