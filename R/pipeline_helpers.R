@@ -49,12 +49,9 @@ run_pipeline_step <- function(run_vars,
                               if_read_intermediate_data = TRUE) {
   if (!run_vars$partial_run || !do_skip_step(step, run_vars$start_from)) {
     se <- purrr::quietly(do.call)(step_fun, step_args)
-    # quietly() holds back what the step signals as messages and what it prints. The log lines of
-    # futile.logger are printed, so the WARN and ERROR ones are picked out of the output and passed
-    # on as messages; the INFO lines stay out, a clean run is silent. An appender that signals
-    # messages (the default of futile.logger 1.4.9 and later) delivers every log line in
-    # se$messages already, so those lines are passed on above and not a second time.
-    for (msg in se$messages) {
+    # Pass on WARN/ERROR/FATAL log lines from the step as messages, whether the appender printed
+    # them (se$output) or signalled them (se$messages); INFO and below stay out.
+    for (msg in .drop_log_messages(se$messages)) {
       message(msg, appendLF = FALSE)
     }
     for (line in .get_log_lines(se$output)) {
@@ -79,9 +76,9 @@ run_pipeline_step <- function(run_vars,
 
 #' Pick the log lines of the severe levels out of the text a step printed
 #'
-#' futile.logger prints to stdout, one line per record in the layout \code{LEVEL [time] message}.
-#' Only the first line of a record that spans several lines carries the level, so only that line
-#' is returned.
+#' An appender of futile.logger that prints (the default up to version 1.4.3) writes one line per
+#' record in the layout \code{LEVEL [time] message}. Only the first line of a record that spans
+#' several lines carries the level, so only that line is returned.
 #'
 #' @param output string with the text a step printed, the \code{output} of
 #' \code{purrr::quietly()}.
@@ -91,7 +88,31 @@ run_pipeline_step <- function(run_vars,
 #' @noRd
 .get_log_lines <- function(output, levels = c("FATAL", "ERROR", "WARN")) {
   lines <- unlist(strsplit(output, "\n", fixed = TRUE), use.names = FALSE)
-  grep(sprintf("^(%s) \\[", paste(levels, collapse = "|")), lines, value = TRUE)
+  grep(.log_line_pattern(levels), lines, value = TRUE)
+}
+
+#' Drop the log records of the low levels from the messages a step signalled
+#'
+#' An appender of futile.logger that signals messages (the default since version 1.4.9) delivers
+#' every record of the step, INFO included, as a message that starts with \code{LEVEL [time]}. A
+#' message that is not a log record is kept as it is.
+#'
+#' @param messages character vector with the messages of a step, the \code{messages} of
+#' \code{purrr::quietly()}.
+#' @param levels character vector with the log levels to keep.
+#' @return character vector with the messages that are not log records and the log records of
+#' \code{levels}, in their original order.
+#' @keywords internal
+#' @noRd
+.drop_log_messages <- function(messages, levels = c("FATAL", "ERROR", "WARN")) {
+  all_levels <- c("FATAL", "ERROR", "WARN", "INFO", "DEBUG", "TRACE")
+  is_record <- grepl(.log_line_pattern(all_levels), messages)
+  messages[!is_record | grepl(.log_line_pattern(levels), messages)]
+}
+
+# the start of a futile.logger record of one of the levels
+.log_line_pattern <- function(levels) {
+  sprintf("^(%s) \\[", paste(levels, collapse = "|"))
 }
 
 #' get pipeline steps

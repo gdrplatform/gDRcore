@@ -226,9 +226,9 @@ test_that("runDrugResponseProcessingPipeline processes co-dilution data as combi
 
 # Some tests below depend on where futile.logger sends the log lines, and futile.logger does not
 # settle that: appender.console() prints to the standard output up to version 1.4.3 and signals a
-# message since version 1.4.9 (unless FUTILE_LOGGER_LEGACY is set when the package is loaded). So
-# these tests do not use appender.console(). They set an explicit appender and the INFO threshold
-# and restore both afterwards.
+# message since version 1.4.9 (unless FUTILE_LOGGER_LEGACY was set when the package was installed).
+# So these tests do not use appender.console(). They set an explicit appender and the INFO
+# threshold and restore both afterwards.
 with_logger <- function(appender, code) {
   old_appender <- futile.logger::flog.appender()
   old_threshold <- futile.logger::flog.threshold()
@@ -251,7 +251,15 @@ with_message_logger <- function(code) {
   with_logger(function(line) message(line, appendLF = FALSE), code)
 }
 
-test_that("runDrugResponseProcessingPipeline passes on the warnings and log messages of create_SE", {
+# the appenders that a pipeline run can meet: printing, signalling messages, and the console appender
+# of the installed futile.logger
+loggers <- list(
+  stdout = with_console_logger,
+  message = with_message_logger,
+  installed = function(code) with_logger(futile.logger::appender.console(), code)
+)
+
+test_that("runDrugResponseProcessingPipeline passes on the warnings of create_SE and keeps its INFO log lines out", {
   td <- gDRimport::get_test_data()
   l_tbl <- purrr::quietly(gDRimport::load_data)(gDRimport::manifest_path(td),
                                                 gDRimport::template_path(td),
@@ -263,13 +271,12 @@ test_that("runDrugResponseProcessingPipeline passes on the warnings and log mess
   )$result
 
   # identify_keys(), called by create_SE(), warns about a control that is not a column
-  # and logs the partial matches it finds with futile.logger (INFO lines, which reach the messages
-  # only when the appender signals them as messages)
+  # and logs the partial matches it finds with futile.logger at INFO level
   out <- with_message_logger(purrr::quietly(runDrugResponseProcessingPipeline)(
     input, nested_confounders = NULL, override_untrt_controls = c(NotAColumn = "x")
   ))
   expect_true(any(grepl("override_untrt_controls", out$warnings)))
-  expect_true(any(grepl("Found partial match", out$messages)))
+  expect_false(any(grepl("Found partial match", out$messages)))
 })
 
 test_that(".get_log_lines keeps the WARN, ERROR and FATAL lines of a futile.logger output", {
@@ -292,6 +299,18 @@ test_that(".get_log_lines keeps the WARN, ERROR and FATAL lines of a futile.logg
   printed <- with_console_logger(purrr::quietly(futile.logger::flog.warn)("a %s", "warning")$output)
   expect_match(printed, "^WARN \\[[0-9: -]+\\] a warning$")
   expect_identical(.get_log_lines(printed), printed)
+})
+
+test_that(".drop_log_messages drops the INFO, DEBUG and TRACE records and keeps the other messages", {
+  messages <- c(
+    "INFO [2026-12-13 10:00:00] info line\n", "a message of the step\n",
+    "WARN [2026-12-13 10:00:01] warn line\n", "DEBUG [2026-12-13 10:00:02] debug line\n",
+    "ERROR [2026-12-13 10:00:03] first line\nsecond line\n", "TRACE [2026-12-13 10:00:04] trace line\n",
+    "FATAL [2026-12-13 10:00:05] fatal line\n", "INFO without a time\n"
+  )
+  expect_identical(.drop_log_messages(messages), messages[c(2, 3, 5, 7, 8)])
+  expect_identical(.drop_log_messages(messages, levels = "INFO"), messages[c(1, 2, 8)])
+  expect_identical(.drop_log_messages(character(0)), character(0))
 })
 
 test_that("run_pipeline_step passes on the WARN and ERROR log lines of a step, once each", {
@@ -323,6 +342,45 @@ test_that("run_pipeline_step passes on the WARN and ERROR log lines of a step, o
   expect_identical(sum(grepl("a warn line", out$messages)), 1L)
 })
 
+test_that("run_pipeline_step passes on the same lines under every futile.logger appender", {
+  run_vars <- list(partial_run = FALSE, start_from = NULL, exp = "single-agent", data_dir = NULL)
+  run_step <- function(logger, step_fun) {
+    logger(purrr::quietly(run_pipeline_step)(
+      run_vars, "create_SE", se = list(), step_fun = step_fun, step_args = list(x = 1)
+    ))
+  }
+  clean_step <- function(x) {
+    futile.logger::flog.info("an info line")
+    cat("something the step printed\n")
+    message("a message of the step")
+    x
+  }
+  noisy_step <- function(x) {
+    futile.logger::flog.info("an info line")
+    futile.logger::flog.warn("a warn line")
+    futile.logger::flog.error("an error line")
+    futile.logger::flog.fatal("a fatal line")
+    message("a message of the step")
+    x
+  }
+  expected <- c(
+    "WARN [time] a warn line\n", "ERROR [time] an error line\n", "FATAL [time] a fatal line\n",
+    "a message of the step\n"
+  )
+
+  for (name in names(loggers)) {
+    clean <- run_step(loggers[[name]], clean_step)
+    expect_identical(clean$result$result, 1, info = name)
+    expect_identical(clean$messages, "a message of the step\n", info = name)
+    expect_identical(clean$output, "", info = name)
+
+    noisy <- run_step(loggers[[name]], noisy_step)
+    passed <- sub("\\[[0-9: -]+\\]", "[time]", noisy$messages)
+    expect_identical(sort(passed, method = "radix"), sort(expected, method = "radix"), info = name)
+    expect_identical(noisy$output, "", info = name)
+  }
+})
+
 test_that("runDrugResponseProcessingPipeline passes on the log lines about GR values, and a clean run is silent", {
   raw <- convert_mae_to_raw_data(gDRutils::get_synthetic_data("finalMAE_small.qs2"))
   cl_name_col <- gDRutils::get_env_identifiers("cellline_name")
@@ -332,20 +390,24 @@ test_that("runDrugResponseProcessingPipeline passes on the log lines about GR va
     grep("^(WARN|ERROR|FATAL|INFO|DEBUG|TRACE) \\[", unlist(strsplit(out$messages, "\n")), value = TRUE)
   }
 
-  clean <- with_console_logger(purrr::quietly(runDrugResponseProcessingPipeline)(raw))
-  expect_length(log_lines(clean), 0L)
-
   # without the reference division time of one cell line (and with no day 0 plate), normalize_SE()
   # cannot calculate the GR values of that cell line and logs a WARN line
   no_gr <- data.table::copy(raw)
   data.table::set(no_gr, i = which(no_gr[[cl_name_col]] == first_line), j = div_col, value = NA_real_)
-  out <- with_console_logger(purrr::quietly(runDrugResponseProcessingPipeline)(no_gr))
-  expect_length(log_lines(out), 1L)
-  expect_match(
-    log_lines(out),
-    sprintf("^WARN \\[.*\\] could not calculate GR values for 1 cell line\\(s\\): '%s'$", first_line)
-  )
-  expect_s4_class(out$result, "MultiAssayExperiment")
+
+  for (name in names(loggers)) {
+    clean <- loggers[[name]](purrr::quietly(runDrugResponseProcessingPipeline)(raw))
+    expect_identical(length(log_lines(clean)), 0L, info = name)
+
+    out <- loggers[[name]](purrr::quietly(runDrugResponseProcessingPipeline)(no_gr))
+    expect_identical(length(log_lines(out)), 1L, info = name)
+    expect_match(
+      log_lines(out),
+      sprintf("^WARN \\[.*\\] could not calculate GR values for 1 cell line\\(s\\): '%s'$", first_line),
+      info = name
+    )
+    expect_s4_class(out$result, "MultiAssayExperiment")
+  }
 })
 
 test_that("runDrugResponseProcessingPipeline reprocesses an MAE with custom identifiers", {
