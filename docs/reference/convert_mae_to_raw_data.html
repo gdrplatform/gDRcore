@@ -9,7 +9,7 @@ custom ones. The session identifiers are the same after the call as before."></h
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.31</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.32</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,6 +63,13 @@ custom ones. The session identifiers are the same after the call as before.</p>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>data.table with raw data</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The concentration units that the experiments record (see
+<code><a href="import_units.html">set_import_units</a></code>) are put into the <code>gDR_import</code> record of the returned
+table, so that <code><a href="runDrugResponseProcessingPipelineFxns.html">runDrugResponseProcessingPipeline</a></code> on it stores them again. A
+drug with two units in two experiments is an error.</p>
     </div>
 
     <div class="section level2">

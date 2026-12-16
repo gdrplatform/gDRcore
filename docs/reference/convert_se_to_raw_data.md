@@ -28,6 +28,13 @@ and are also stored in `"Controls"`, once for every row of the SE. Use
 [`convert_mae_to_raw_data`](https://gdrplatform.github.io/gDRcore/reference/convert_mae_to_raw_data.md),
 which keeps one record per `record_id`, to get each reading once.
 
+The concentration units that the experiment records (see
+[`set_import_units`](https://gdrplatform.github.io/gDRcore/reference/import_units.md))
+are put into the `gDR_import` record of the returned table, so that
+[`runDrugResponseProcessingPipeline`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+on it stores them again. An object without a record, one stored before
+units were recorded, gives a table without `units`.
+
 ## Examples
 
 ``` r

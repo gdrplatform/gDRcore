@@ -21,6 +21,15 @@ convert_mae_to_raw_data(mae)
 
 data.table with raw data
 
+## Details
+
+The concentration units that the experiments record (see
+[`set_import_units`](https://gdrplatform.github.io/gDRcore/reference/import_units.md))
+are put into the `gDR_import` record of the returned table, so that
+[`runDrugResponseProcessingPipeline`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+on it stores them again. A drug with two units in two experiments is an
+error.
+
 ## Examples
 
 ``` r

@@ -11,7 +11,7 @@ same after the call as before."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.31</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.32</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,6 +74,11 @@ both assays: the vehicle wells of a time-course SE are rows of
 <code>"RawTreated"</code> and are also stored in <code>"Controls"</code>, once for every
 row of the SE. Use <code><a href="convert_mae_to_raw_data.html">convert_mae_to_raw_data</a></code>, which keeps one
 record per <code>record_id</code>, to get each reading once.</p>
+<p>The concentration units that the experiment records (see
+<code><a href="import_units.html">set_import_units</a></code>) are put into the <code>gDR_import</code> record of the returned
+table, so that <code><a href="runDrugResponseProcessingPipelineFxns.html">runDrugResponseProcessingPipeline</a></code> on it stores them again. An
+object without a record, one stored before units were recorded, gives a table without
+<code>units</code>.</p>
     </div>
 
     <div class="section level2">

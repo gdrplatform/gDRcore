@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.31</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.32</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,12 @@
       <small>Source: <a href="https://github.com/gdrplatform/gDRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.32" id="gdrcore-11332---2026-12-16">gDRcore 1.13.32 - 2026-12-16<a class="anchor" aria-label="anchor" href="#gdrcore-11332---2026-12-16"></a></h2>
+<ul><li>add <code><a href="../reference/import_units.html">set_import_units()</a></code> and <code><a href="../reference/import_units.html">warn_assumed_units()</a></code> to carry the units in the import record and warn once if assumed</li>
+<li>change <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">create_SE()</a></code> to store the unit of each drug with <code><a href="https://gdrplatform.github.io/gDRutils/reference/drug_units.html" class="external-link">set_drug_units()</a></code>; data without units gets no record</li>
+<li>change the raw data of <code><a href="../reference/convert_se_to_raw_data.html">convert_se_to_raw_data()</a></code> and <code><a href="../reference/convert_mae_to_raw_data.html">convert_mae_to_raw_data()</a></code> to carry the units of the object</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.13.31" id="gdrcore-11331---2026-12-16">gDRcore 1.13.31 - 2026-12-16<a class="anchor" aria-label="anchor" href="#gdrcore-11331---2026-12-16"></a></h2>
 <ul><li>add <code><a href="../reference/apply_input_identifiers.html">apply_input_identifiers()</a></code> and the argument <code>input_identifiers</code> to the pipeline to run on custom column names</li>

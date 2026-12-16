@@ -318,7 +318,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] gDRcore_1.13.31    gDRtestData_1.13.5 BiocStyle_2.43.0  
+#> [1] gDRcore_1.13.32    gDRtestData_1.13.5 BiocStyle_2.43.0  
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] farver_2.1.2                fastmap_1.2.0              

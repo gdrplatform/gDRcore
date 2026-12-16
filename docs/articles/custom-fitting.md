@@ -1366,7 +1366,7 @@ sessionInfo()
 #>  [9] BiocGenerics_0.61.1         generics_0.1.4             
 #> [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          
 #> [13] gDRutils_1.13.28            gDRtestData_1.13.5         
-#> [15] gDRcore_1.13.31             BiocStyle_2.43.0           
+#> [15] gDRcore_1.13.32             BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] xfun_0.63                   bslib_0.12.0               

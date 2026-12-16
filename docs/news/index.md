@@ -1,5 +1,23 @@
 # Changelog
 
+## gDRcore 1.13.32 - 2026-12-16
+
+- add
+  [`set_import_units()`](https://gdrplatform.github.io/gDRcore/reference/import_units.md)
+  and
+  [`warn_assumed_units()`](https://gdrplatform.github.io/gDRcore/reference/import_units.md)
+  to carry the units in the import record and warn once if assumed
+- change
+  [`create_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+  to store the unit of each drug with
+  [`set_drug_units()`](https://gdrplatform.github.io/gDRutils/reference/drug_units.html);
+  data without units gets no record
+- change the raw data of
+  [`convert_se_to_raw_data()`](https://gdrplatform.github.io/gDRcore/reference/convert_se_to_raw_data.md)
+  and
+  [`convert_mae_to_raw_data()`](https://gdrplatform.github.io/gDRcore/reference/convert_mae_to_raw_data.md)
+  to carry the units of the object
+
 ## gDRcore 1.13.31 - 2026-12-16
 
 - add

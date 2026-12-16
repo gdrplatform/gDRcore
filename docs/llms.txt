@@ -143,6 +143,9 @@ fit the processed data (fit_SE).
   : Value Matching
 - [`identify_keys()`](https://gdrplatform.github.io/gDRcore/reference/identify_keys.md)
   : identify_keys
+- [`set_import_units()`](https://gdrplatform.github.io/gDRcore/reference/import_units.md)
+  [`warn_assumed_units()`](https://gdrplatform.github.io/gDRcore/reference/import_units.md)
+  : Carry the concentration units of an import in its record
 - [`order_result_df()`](https://gdrplatform.github.io/gDRcore/reference/order_result_df.md)
   : Order_result_df
 - [`replace_conc_with_standardized_conc()`](https://gdrplatform.github.io/gDRcore/reference/replace_conc_with_standardized_conc.md)
