@@ -23,14 +23,21 @@ renames them to the default gDR names (see
 \code{\link[gDRutils]{get_default_identifiers}}), so that the pipeline and
 every object it creates use one set of column names. The mapping is kept as
 the \code{"gDR_input_identifiers"} attribute of the table, from which
-\code{create_SE()} stores it in \code{metadata(se)$input_identifiers}. The
-results can then be exported back under the user's names.
+\code{create_SE()} stores it in \code{metadata(se)$input_identifiers}, so
+that the results can later be exported or labelled under the user's names;
+nothing reads it yet.
 }
 \details{
-This replaces setting custom names in the session with
-\code{\link[gDRutils]{set_env_identifier}}, which still works but is the
-legacy route. The two cannot be combined: the function stops if the session
-holds custom identifiers.
+\code{barcode} and \code{template}, which accept several column names, are
+renamed to the first of them (\code{"Barcode"}, \code{"Template"}). The well
+position columns and the untreated tags (values, not columns) are not mapped:
+name the columns \code{WellRow} and \code{WellColumn}, and set custom
+untreated tags with \code{\link[gDRutils]{set_env_identifier}}.
+
+Custom column names set in the session with
+\code{\link[gDRutils]{set_env_identifier}} still work but are the legacy
+route. An identifier cannot be given both ways: the function stops if the
+session holds a custom name for an identifier it maps.
 }
 \examples{
 dt <- data.table::data.table(Compound = "drug_001", Hours = 72)

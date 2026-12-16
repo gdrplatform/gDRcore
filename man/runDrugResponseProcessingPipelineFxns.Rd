@@ -153,7 +153,9 @@ gDRimport attaches to the loaded data (see
 user's names of the identifier columns of \code{x}, mapped to the gDR
 identifiers they hold, e.g. \code{c(Compound = "drug_name")}. The columns
 are renamed to the default gDR names with \code{apply_input_identifiers()}
-and the mapping is stored in \code{metadata(se)$input_identifiers}. For
+and the mapping is stored in \code{metadata(se)$input_identifiers}. The
+columns named in \code{nested_identifiers_l}, \code{nested_confounders} and
+\code{override_untrt_controls} can be given under the user's names too. For
 \code{create_SE()} it defaults to the mapping that
 \code{apply_input_identifiers()} attached to \code{df_}.}
 

@@ -37,7 +37,9 @@
 #' user's names of the identifier columns of \code{x}, mapped to the gDR
 #' identifiers they hold, e.g. \code{c(Compound = "drug_name")}. The columns
 #' are renamed to the default gDR names with \code{apply_input_identifiers()}
-#' and the mapping is stored in \code{metadata(se)$input_identifiers}. For
+#' and the mapping is stored in \code{metadata(se)$input_identifiers}. The
+#' columns named in \code{nested_identifiers_l}, \code{nested_confounders} and
+#' \code{override_untrt_controls} can be given under the user's names too. For
 #' \code{create_SE()} it defaults to the mapping that
 #' \code{apply_input_identifiers()} attached to \code{df_}.
 #' @param override_untrt_controls named list containing defining factors in
@@ -285,6 +287,16 @@ runDrugResponseProcessingPipeline <- function(x,
       stop("'input_identifiers' is only supported for a data.table input")
     }
     x <- apply_input_identifiers(x, input_identifiers)
+    # the other arguments may name the columns as the user does
+    if (!missing(nested_confounders)) {
+      nested_confounders <- .translate_input_columns(nested_confounders, input_identifiers)
+    }
+    if (!is.null(nested_identifiers_l)) {
+      nested_identifiers_l <- lapply(nested_identifiers_l, .translate_input_columns, input_identifiers)
+    }
+    if (!is.null(override_untrt_controls)) {
+      names(override_untrt_controls) <- .translate_input_columns(names(override_untrt_controls), input_identifiers)
+    }
   }
 
   checkmate::assert_multi_class(x, c("data.table", "MultiAssayExperiment"))
