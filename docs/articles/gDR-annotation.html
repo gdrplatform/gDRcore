@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.31</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,16 +106,15 @@ given in <code>annotation_package</code>. By default this is:</p>
 <ul>
 <li>the package set in the option
 <code>gDRcore.annotation_package</code>, if the option is set;</li>
-<li>
-<code>gDRinternal</code>, if it is installed (see below);</li>
+<li>the optional default annotation package, if it is installed;</li>
 <li>no package otherwise.</li>
 </ul>
 <p>Without an annotation package, cell lines and drugs keep their
 identifiers as names, and the other annotations are set to
 <code>fill</code> (<code>"unknown"</code> by default). The reference
 division time of the cell lines is <code>NA</code>.</p>
-<p>A package other than <code>gDRinternal</code> provides the annotation
-as two CSV files in <code>inst/annotation_data</code>:
+<p>A package other than the optional default annotation package provides
+the annotation as two CSV files in <code>inst/annotation_data</code>:
 <code>cell_lines.csv</code> and <code>drugs.csv</code>.
 <code>gDRtestData</code> has such files for its synthetic data and is
 used this way in the tests:</p>
@@ -219,16 +218,6 @@ return the annotated objects.</p>
 <span><span class="va">annotated_mae</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotate_mae_with_cell_line.html">annotate_mae_with_cell_line</a></span><span class="op">(</span><span class="va">mae</span>, <span class="va">cell_line_annotation</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="additional-information-for-genentechroche-users">Additional Information for Genentech/Roche Users<a class="anchor" aria-label="anchor" href="#additional-information-for-genentechroche-users"></a>
-</h3>
-<p>For users within Genentech/Roche, we recommend utilizing our internal
-annotation databases. We provide the <code>gDRinternal</code> package
-specifically for internal users, which includes functions for managing
-internal annotation data. If <code>gDRinternal</code> is installed,
-<code>gDRcore</code> uses it as the source of annotation, unless the
-option <code>gDRcore.annotation_package</code> is set.</p>
-</div>
-<div class="section level3">
 <h3 id="conclusion">Conclusion<a class="anchor" aria-label="anchor" href="#conclusion"></a>
 </h3>
 <p>Proper annotation of drug and cell line data is crucial for running
@@ -271,8 +260,8 @@ reliable results from the pipeline.</p>
 <span><span class="co">#&gt;  [7] cachem_1.1.0        knitr_1.52          htmltools_0.5.9    </span></span>
 <span><span class="co">#&gt; [10] rmarkdown_2.32      lifecycle_1.0.5     cli_3.6.6          </span></span>
 <span><span class="co">#&gt; [13] sass_0.5.0          pkgdown_2.2.1       textshaping_1.1.0  </span></span>
-<span><span class="co">#&gt; [16] jquerylib_0.1.4     systemfonts_1.3.5   compiler_4.6.2     </span></span>
-<span><span class="co">#&gt; [19] tools_4.6.2         ragg_1.5.2          bslib_0.12.0       </span></span>
+<span><span class="co">#&gt; [16] jquerylib_0.1.4     systemfonts_1.3.6   compiler_4.6.2     </span></span>
+<span><span class="co">#&gt; [19] tools_4.6.2         ragg_1.6.0          bslib_0.12.0       </span></span>
 <span><span class="co">#&gt; [22] evaluate_1.0.5      yaml_2.3.12         BiocManager_1.30.27</span></span>
 <span><span class="co">#&gt; [25] otel_0.3.0          jsonlite_2.0.0      rlang_1.3.0        </span></span>
 <span><span class="co">#&gt; [28] fs_2.1.0</span></span></code></pre></div>

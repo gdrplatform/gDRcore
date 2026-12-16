@@ -2,7 +2,7 @@
 
 Fit function for the MuSyC (multi-dimensional synergy of combinations)
 model on combination dose-response data, for use with
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html).
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html).
 
 ## Usage
 

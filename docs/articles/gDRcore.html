@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.31</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,6 +115,17 @@ ReferenceDivisionTime * parental_identifier * subtype * Duration *
 ReadoutValue</p>
 <p>For combination experiments, additional required fields are: *
 Gnumber_2 * DrugName_2 * drug_moa_2 * Concentration_2</p>
+<p>If these columns have other names in your data, pass the names in
+<code>input_identifiers</code>,
+e.g. <code>runDrugResponseProcessingPipeline(input_df, input_identifiers = c(Compound = "drug_name", Hours = "duration"))</code>.
+The columns are renamed to the names above, so the results carry the gDR
+names, and the mapping is kept in
+<code>metadata(se)$input_identifiers</code>. The other pipeline
+arguments, such as <code>override_untrt_controls</code>, can use your
+names too. The well position columns are not mapped (name them
+<code>WellRow</code> and <code>WellColumn</code>), and custom untreated
+tags are still set with <code><a href="https://gdrplatform.github.io/gDRutils/reference/identifiers.html" class="external-link">gDRutils::set_env_identifier()</a></code>; for
+column names that route still works but is no longer needed.</p>
 <p>gDR supports the inclusion of any additional metadata in the long
 table for the pipeline. However, the most common supported by default
 are:</p>
@@ -310,10 +321,10 @@ normalization types for a cell-level summary:</p>
 <div class="section level4">
 <h4 id="apply_fit_to_se-single-agent-convenience-wrapper">apply_fit_to_se() — single-agent convenience wrapper<a class="anchor" aria-label="anchor" href="#apply_fit_to_se-single-agent-convenience-wrapper"></a>
 </h4>
-<p><code><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_fit_to_se.html" class="external-link">apply_fit_to_se()</a></code> is a convenience wrapper for the
+<p><code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.html" class="external-link">apply_fit_to_se()</a></code> is a convenience wrapper for the
 single-agent case that writes into the standard Metrics assay:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">se_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_fit_to_se.html" class="external-link">apply_fit_to_se</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">se_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.html" class="external-link">apply_fit_to_se</a></span><span class="op">(</span></span>
 <span>  <span class="va">mae</span><span class="op">[[</span><span class="st">"single-agent"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  fit_fn     <span class="op">=</span> <span class="va">fit_drug_response_metrics</span>,</span>
 <span>  fit_source <span class="op">=</span> <span class="st">"hill_custom"</span></span>
@@ -360,7 +371,7 @@ etc.).</li>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code><a href="https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html" class="external-link">fit_drug_response_metrics()</a></code></td>
+<td><code><a href="https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html" class="external-link">fit_drug_response_metrics()</a></code></td>
 <td>single-agent</td>
 <td>any</td>
 <td>4-parameter Hill fit (mirrors <code>fit_SE</code>)</td>
@@ -408,41 +419,41 @@ etc.).</li>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] gDRcore_1.13.14    gDRtestData_1.13.4 BiocStyle_2.43.0  </span></span>
+<span><span class="co">#&gt; [1] gDRcore_1.13.31    gDRtestData_1.13.5 BiocStyle_2.43.0  </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] farver_2.1.2                fastmap_1.2.0              </span></span>
 <span><span class="co">#&gt;  [3] BumpyMatrix_1.23.0          TH.data_1.1-5              </span></span>
 <span><span class="co">#&gt;  [5] digest_0.6.39               lifecycle_1.0.5            </span></span>
-<span><span class="co">#&gt;  [7] gDRutils_1.13.12            survival_3.8-12            </span></span>
+<span><span class="co">#&gt;  [7] gDRutils_1.13.28            survival_3.8-12            </span></span>
 <span><span class="co">#&gt;  [9] magrittr_2.0.5              compiler_4.6.2             </span></span>
 <span><span class="co">#&gt; [11] rlang_1.3.0                 sass_0.5.0                 </span></span>
 <span><span class="co">#&gt; [13] drc_4.0-0                   tools_4.6.2                </span></span>
 <span><span class="co">#&gt; [15] plotrix_3.8-14              yaml_2.3.12                </span></span>
 <span><span class="co">#&gt; [17] data.table_1.18.6.1         knitr_1.52                 </span></span>
-<span><span class="co">#&gt; [19] lambda.r_1.2.6              S4Arrays_1.15.0            </span></span>
+<span><span class="co">#&gt; [19] lambda.r_1.2.6              S4Arrays_1.15.3            </span></span>
 <span><span class="co">#&gt; [21] DelayedArray_0.41.0         RColorBrewer_1.1-3         </span></span>
 <span><span class="co">#&gt; [23] abind_1.4-8                 multcomp_1.4-32            </span></span>
-<span><span class="co">#&gt; [25] BiocParallel_1.49.0         purrr_1.2.2                </span></span>
+<span><span class="co">#&gt; [25] BiocParallel_1.48.0.1       purrr_1.3.0                </span></span>
 <span><span class="co">#&gt; [27] BiocGenerics_0.61.1         desc_1.4.3                 </span></span>
 <span><span class="co">#&gt; [29] grid_4.6.2                  stats4_4.6.2               </span></span>
 <span><span class="co">#&gt; [31] scales_1.4.0                gtools_3.9.5               </span></span>
-<span><span class="co">#&gt; [33] MASS_7.3-66                 MultiAssayExperiment_1.41.1</span></span>
+<span><span class="co">#&gt; [33] MASS_7.3-66                 MultiAssayExperiment_1.41.2</span></span>
 <span><span class="co">#&gt; [35] SummarizedExperiment_1.45.0 cli_3.6.6                  </span></span>
 <span><span class="co">#&gt; [37] mvtnorm_1.5-0               rmarkdown_2.32             </span></span>
-<span><span class="co">#&gt; [39] ragg_1.5.2                  generics_0.1.4             </span></span>
+<span><span class="co">#&gt; [39] ragg_1.6.0                  generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [41] otel_0.3.0                  readxl_1.6.0               </span></span>
 <span><span class="co">#&gt; [43] cachem_1.1.0                stringr_1.6.0              </span></span>
 <span><span class="co">#&gt; [45] splines_4.6.2               gDRimport_1.13.5           </span></span>
 <span><span class="co">#&gt; [47] assertthat_0.2.1            parallel_4.6.2             </span></span>
 <span><span class="co">#&gt; [49] formatR_1.14                BiocManager_1.30.27        </span></span>
 <span><span class="co">#&gt; [51] cellranger_1.1.0            XVector_0.55.0             </span></span>
-<span><span class="co">#&gt; [53] matrixStats_1.5.0           vctrs_0.7.3                </span></span>
+<span><span class="co">#&gt; [53] matrixStats_1.6.0           vctrs_0.7.4                </span></span>
 <span><span class="co">#&gt; [55] Matrix_1.7-6                sandwich_3.1-3             </span></span>
 <span><span class="co">#&gt; [57] jsonlite_2.0.0              carData_3.0-6              </span></span>
 <span><span class="co">#&gt; [59] bookdown_0.48               car_3.1-5                  </span></span>
 <span><span class="co">#&gt; [61] IRanges_2.49.0              S4Vectors_0.53.1           </span></span>
-<span><span class="co">#&gt; [63] Formula_1.2-6               systemfonts_1.3.5          </span></span>
+<span><span class="co">#&gt; [63] Formula_1.2-6               systemfonts_1.3.6          </span></span>
 <span><span class="co">#&gt; [65] testthat_3.3.2              jquerylib_0.1.4            </span></span>
 <span><span class="co">#&gt; [67] rematch_2.0.0               glue_1.8.1                 </span></span>
 <span><span class="co">#&gt; [69] pkgdown_2.2.1               codetools_0.2-20           </span></span>

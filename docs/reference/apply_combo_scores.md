@@ -83,14 +83,14 @@ and
 (which work on raw Averaged data per triplet), this function uses the SA
 fit parameters from the `Metrics` assay to generate curve-smoothed
 single-agent responses via
-[`predict_efficacy_from_conc`](https://gdrplatform.github.io/gDRstyle/reference/predict_efficacy_from_conc.html)
+[`predict_efficacy_from_conc`](https://gdrplatform.github.io/gDRutils/reference/predict_efficacy_from_conc.html)
 before computing excess. This produces results numerically identical to
 `fit_SE.combinations`.
 
 The function requires a `Metrics` assay containing columns
 `dilution_drug`, `cotrt_value`, `ec50`, `h`, `x_inf`, `x_0`, and
 `normalization_type` — as produced by `fit_SE.combinations` or
-[`apply_fit_to_se`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit_to_se.html)
+[`apply_fit_to_se`](https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.html)
 with `fit_drug_response_metrics`.
 
 Scoring steps (per drug-combo × cell-line × normalization_type):

@@ -56,7 +56,7 @@ fit_SE.combinations(
 
   named list of arguments for the single-agent curve fits of the
   combination, passed to
-  [`gDRutils::fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html),
+  [`gDRutils::fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html),
   e.g. `list(solver = my_solver)` to fit with another optimiser. Each
   series keeps its own `x_0`, `cap` and `force_fit`.
 
@@ -79,7 +79,6 @@ se1 <- fmae_cms[[gDRutils::get_supported_experiments("combo")]]
 SummarizedExperiment::assays(se1) <-
   SummarizedExperiment::assays(se1)["Averaged"]
 fit_SE.combinations(se1[1, 1])
-#> Warning: NaNs produced
 #> Warning: NaNs produced
 #> Warning: NaNs produced
 #> Warning: NaNs produced

@@ -53,7 +53,7 @@ apply_combo_sa_fits(
 - fit_args:
 
   named list of arguments for the curve fits, passed to
-  [`gDRutils::fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html)
+  [`gDRutils::fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html)
   (e.g. `solver`). Each series keeps its own `x_0`, `cap` and
   `force_fit`. Default [`list()`](https://rdrr.io/r/base/list.html).
 
@@ -94,7 +94,6 @@ combo_se <- mae[[gDRutils::get_supported_experiments("combo")]]
 SummarizedExperiment::assays(combo_se) <-
   SummarizedExperiment::assays(combo_se)["Averaged"]
 combo_se_fitted <- apply_combo_sa_fits(combo_se[1, 1])
-#> Warning: NaNs produced
 #> Warning: NaNs produced
 #> Warning: NaNs produced
 #> Warning: NaNs produced

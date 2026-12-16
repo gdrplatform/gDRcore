@@ -9,7 +9,7 @@ exact scoring logic of fit_SE.combinations."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.31</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -124,12 +124,12 @@ and <code>CIScore_80</code> per triplet.</p>
     <p>Unlike the low-level <code><a href="bliss_fit_fn.html">bliss_fit_fn</a></code> and <code><a href="hss_fit_fn.html">hss_fit_fn</a></code>
 (which work on raw Averaged data per triplet), this function uses the SA fit
 parameters from the <code>Metrics</code> assay to generate curve-smoothed single-agent
-responses via <code><a href="https://gdrplatform.github.io/gDRstyle/reference/predict_efficacy_from_conc.html" class="external-link">predict_efficacy_from_conc</a></code> before computing
+responses via <code><a href="https://gdrplatform.github.io/gDRutils/reference/predict_efficacy_from_conc.html" class="external-link">predict_efficacy_from_conc</a></code> before computing
 excess.  This produces results numerically identical to <code>fit_SE.combinations</code>.</p>
 <p>The function requires a <code>Metrics</code> assay containing columns
 <code>dilution_drug</code>, <code>cotrt_value</code>, <code>ec50</code>, <code>h</code>,
 <code>x_inf</code>, <code>x_0</code>, and <code>normalization_type</code> — as produced by
-<code>fit_SE.combinations</code> or <code><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_fit_to_se.html" class="external-link">apply_fit_to_se</a></code> with
+<code>fit_SE.combinations</code> or <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.html" class="external-link">apply_fit_to_se</a></code> with
 <code>fit_drug_response_metrics</code>.</p>
 <p>Scoring steps (per drug-combo × cell-line × normalization_type):</p><ol><li><p>Predict smooth SA responses at every combo concentration using
 <code>predict_efficacy_from_conc</code> on <code>drug_1</code> and <code>drug_2</code>
@@ -154,8 +154,8 @@ simplified raw-data variants.</p></div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">mae</span> <span class="op">&lt;-</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRstyle/reference/get_synthetic_data.html" class="external-link">get_synthetic_data</a></span><span class="op">(</span><span class="st">"finalMAE_combo_matrix_small"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">combo_se</span> <span class="op">&lt;-</span> <span class="va">mae</span><span class="op">[[</span><span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.html" class="external-link">get_supported_experiments</a></span><span class="op">(</span><span class="st">"combo"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">mae</span> <span class="op">&lt;-</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/get_synthetic_data.html" class="external-link">get_synthetic_data</a></span><span class="op">(</span><span class="st">"finalMAE_combo_matrix_small"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">combo_se</span> <span class="op">&lt;-</span> <span class="va">mae</span><span class="op">[[</span><span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.html" class="external-link">get_supported_experiments</a></span><span class="op">(</span><span class="st">"combo"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="va">combo_se_out</span> <span class="op">&lt;-</span> <span class="fu">apply_combo_scores</span><span class="op">(</span><span class="va">combo_se</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="st">"scores"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assayNames</a></span><span class="op">(</span><span class="va">combo_se_out</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>

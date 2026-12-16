@@ -13,7 +13,7 @@ restore_env_identifiers(identifiers)
 - identifiers:
 
   named list from
-  [`gDRutils::get_env_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/identifiers.html).
+  [`gDRutils::get_env_identifiers()`](https://gdrplatform.github.io/gDRutils/reference/identifiers.html).
 
 ## Value
 

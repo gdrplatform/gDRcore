@@ -1,8 +1,8 @@
 # Default annotation package
 
-Returns the option `gDRcore.annotation_package` if set, otherwise
-`"gDRinternal"` if installed, otherwise `NULL`, which means no
-annotation package.
+Returns the option `gDRcore.annotation_package` if set, otherwise the
+optional default annotation package if installed, otherwise `NULL`,
+which means no annotation package.
 
 ## Usage
 

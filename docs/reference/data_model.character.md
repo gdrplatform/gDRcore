@@ -1,6 +1,10 @@
 # Detect model of data from experiment name
 
-Detect model of data from experiment name
+The data model is the group of the record of the experiment type in the
+experiment-type registry, see
+[`gDRutils::get_experiment_type()`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_type.html):
+the co-dilution experiment, for example, follows the single-agent data
+model.
 
 ## Usage
 
@@ -13,9 +17,9 @@ data_model(x)
 
 - x:
 
-  character with experiment name
+  string with experiment name
 
 ## Value
 
-string with the information of the raw data follows single-agent or
-combination data model
+string with the data model (the experiment group) of the experiment:
+single-agent, combination or time-course for the built-in experiments

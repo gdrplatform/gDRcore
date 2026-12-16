@@ -26,7 +26,7 @@ and `normalization_type`.
 ## Details
 
 Intended for use with
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 on combination SEs:
 
       gDRutils::apply_fit(

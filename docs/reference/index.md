@@ -93,6 +93,8 @@ fit the processed data (fit_SE).
 
 ## Preparing input
 
+- [`apply_input_identifiers()`](https://gdrplatform.github.io/gDRcore/reference/apply_input_identifiers.md)
+  : Rename the identifier columns of an input table to the gDR defaults
 - [`prepare_input(`*`<MultiAssayExperiment>`*`)`](https://gdrplatform.github.io/gDRcore/reference/prepare_input.MultiAssayExperiment.md)
   : Prepare input data common for all experiments
 - [`prepare_input()`](https://gdrplatform.github.io/gDRcore/reference/prepare_input.md)

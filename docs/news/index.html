@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.31</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,65 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.31" id="gdrcore-11331---2026-12-16">gDRcore 1.13.31 - 2026-12-16<a class="anchor" aria-label="anchor" href="#gdrcore-11331---2026-12-16"></a></h2>
+<ul><li>add <code><a href="../reference/apply_input_identifiers.html">apply_input_identifiers()</a></code> and the argument <code>input_identifiers</code> to the pipeline to run on custom column names</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.30" id="gdrcore-11330---2026-12-15">gDRcore 1.13.30 - 2026-12-15<a class="anchor" aria-label="anchor" href="#gdrcore-11330---2026-12-15"></a></h2>
+<ul><li>add a test that checks the nested identifiers and pipeline assays against each built-in experiment type</li>
+<li>add an opt-in regression gate (<code>GDR_REGRESSION_GATE=true</code>) of the pipeline outputs, with a fixture and re-pin script</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.27" id="gdrcore-11327---2026-12-14">gDRcore 1.13.27 - 2026-12-14<a class="anchor" aria-label="anchor" href="#gdrcore-11327---2026-12-14"></a></h2>
+<ul><li>remove references to internal components from the documentation</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.26" id="gdrcore-11326---2026-12-14">gDRcore 1.13.26 - 2026-12-14<a class="anchor" aria-label="anchor" href="#gdrcore-11326---2026-12-14"></a></h2>
+<ul><li>fix <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">normalize_SE()</a></code> recording the GR setting of time-course data as text, which stops the gDRplots reports</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.23" id="gdrcore-11323---2026-12-14">gDRcore 1.13.23 - 2026-12-14<a class="anchor" aria-label="anchor" href="#gdrcore-11323---2026-12-14"></a></h2>
+<ul><li>handle a readout of 0 in time-course data: leave its frame out of the slope, and a vehicle of 0 out of the RV</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.22" id="gdrcore-11322---2026-12-13">gDRcore 1.13.22 - 2026-12-13<a class="anchor" aria-label="anchor" href="#gdrcore-11322---2026-12-13"></a></h2>
+<ul><li>add the vehicle wells to <code>Controls</code> of time-course data and the argument <code>periods</code> to the pipeline</li>
+<li>change the pipeline to give time-course data <code>Normalized</code>, <code>Averaged</code>, <code>Metrics</code> per window (needs gDRutils 1.13.24)</li>
+<li>fix <code>aggregate_ref()</code> for two nested confounders; add <code>period</code> to the series identifiers of time-course averaging</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.21" id="gdrcore-11321---2026-12-13">gDRcore 1.13.21 - 2026-12-13<a class="anchor" aria-label="anchor" href="#gdrcore-11321---2026-12-13"></a></h2>
+<ul><li>fix <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code> recording the top-level fit settings instead of those given in <code>fit_args</code>, which the fit uses</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.20" id="gdrcore-11320---2026-12-11">gDRcore 1.13.20 - 2026-12-11<a class="anchor" aria-label="anchor" href="#gdrcore-11320---2026-12-11"></a></h2>
+<ul><li>read the nested identifiers and the data model from the experiment-type registry (needs gDRutils 1.13.18)</li>
+<li>add <code>resolve_roles()</code>, the one place that turns identifier roles into column names</li>
+<li>add tests of the nested identifiers and the data model under custom session identifiers, one per design</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.19" id="gdrcore-11319---2026-12-10">gDRcore 1.13.19 - 2026-12-10<a class="anchor" aria-label="anchor" href="#gdrcore-11319---2026-12-10"></a></h2>
+<ul><li>change <code><a href="../reference/apply_combo_isobolograms.html">apply_combo_isobolograms()</a></code> to skip co-dilution pairs, which have no drug matrix</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.18" id="gdrcore-11318---2026-12-09">gDRcore 1.13.18 - 2026-12-09<a class="anchor" aria-label="anchor" href="#gdrcore-11318---2026-12-09"></a></h2>
+<ul><li>read the identifiers an SE stores, not the session’s, in the seven functions that take one (needs gDRutils 1.13.15)</li>
+<li>fix <code><a href="../reference/get_period_timepoints.html">get_period_timepoints()</a></code> returning no timepoints for an SE whose duration column is not the session’s</li>
+<li>add tests that these functions leave the session identifiers alone, and one recording the pipeline’s known leak</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.17" id="gdrcore-11317---2026-12-09">gDRcore 1.13.17 - 2026-12-09<a class="anchor" aria-label="anchor" href="#gdrcore-11317---2026-12-09"></a></h2>
+<ul><li>remove three unused regular expressions that <code>.onLoad()</code> computed from the session identifiers and that no function read</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.16" id="gdrcore-11316---2026-12-09">gDRcore 1.13.16 - 2026-12-09<a class="anchor" aria-label="anchor" href="#gdrcore-11316---2026-12-09"></a></h2>
+<ul><li>update the tests of co-dilution data, which gDRtestData now stores as combination experiments</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.15" id="gdrcore-11315---2026-12-08">gDRcore 1.13.15 - 2026-12-08<a class="anchor" aria-label="anchor" href="#gdrcore-11315---2026-12-08"></a></h2>
+<ul><li>change the fits of co-dilution pairs to the significance rule of the single agents; matrix diagonals keep force_fit</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.13.14" id="gdrcore-11314---2026-12-07">gDRcore 1.13.14 - 2026-12-07<a class="anchor" aria-label="anchor" href="#gdrcore-11314---2026-12-07"></a></h2>
 <ul><li>change <code><a href="../reference/identify_data_type.html">identify_data_type()</a></code> to label every row with a second drug as combination, co-dilution data included</li>
 </ul></div>
@@ -53,7 +112,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.13.11" id="gdrcore-11311---2026-12-02">gDRcore 1.13.11 - 2026-12-02<a class="anchor" aria-label="anchor" href="#gdrcore-11311---2026-12-02"></a></h2>
-<ul><li>use the identifiers as names when gDRinternal is absent, instead of falling back to gDRtestData</li>
+<ul><li>use the identifiers as names when the default annotation package is absent, instead of falling back to gDRtestData</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.13.10" id="gdrcore-11310---2026-12-01">gDRcore 1.13.10 - 2026-12-01<a class="anchor" aria-label="anchor" href="#gdrcore-11310---2026-12-01"></a></h2>
@@ -108,7 +167,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.35" id="gdrcore-11135---2026-11-23">gDRcore 1.11.35 - 2026-11-23<a class="anchor" aria-label="anchor" href="#gdrcore-11135---2026-11-23"></a></h2>
 <ul><li>add <code>fit_fn</code> and <code>fit_args</code> to <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code> and the pipeline, plus the documented <code>range_conc</code>, <code>pcutoff</code> and others</li>
-<li>make the combination single-agent fits use <code><a href="https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html" class="external-link">gDRutils::fit_drug_response_metrics()</a></code>, the one gDR Hill fit</li>
+<li>make the combination single-agent fits use <code><a href="https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html" class="external-link">gDRutils::fit_drug_response_metrics()</a></code>, the one gDR Hill fit</li>
 <li>add <code>fit_args</code> to <code><a href="../reference/fit_SE.combinations.html">fit_SE.combinations()</a></code>, so a solver reaches the combination fits too</li>
 </ul></div>
     <div class="section level2">
@@ -132,7 +191,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.30" id="gdrcore-11130---2026-11-02">gDRcore 1.11.30 - 2026-11-02<a class="anchor" aria-label="anchor" href="#gdrcore-11130---2026-11-02"></a></h2>
-<ul><li>add <code><a href="../reference/musyc_fit_fn.html">musyc_fit_fn()</a></code> and <code><a href="../reference/musyc_summary_fn.html">musyc_summary_fn()</a></code>, a MuSyC synergy fit for <code><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html" class="external-link">apply_fit()</a></code> via Python synergy</li>
+<ul><li>add <code><a href="../reference/musyc_fit_fn.html">musyc_fit_fn()</a></code> and <code><a href="../reference/musyc_summary_fn.html">musyc_summary_fn()</a></code>, a MuSyC synergy fit for <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit()</a></code> via Python synergy</li>
 <li>add <code><a href="../reference/musyc_available.html">musyc_available()</a></code>, which checks for Python synergy without provisioning a Python</li>
 </ul></div>
     <div class="section level2">
@@ -145,7 +204,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.27" id="gdrcore-11127---2026-10-26">gDRcore 1.11.27 - 2026-10-26<a class="anchor" aria-label="anchor" href="#gdrcore-11127---2026-10-26"></a></h2>
-<ul><li>document fitting a new assay, from a long table to a fit profile and <code><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html" class="external-link">apply_fit()</a></code>, in the custom-fitting vignette</li>
+<ul><li>document fitting a new assay, from a long table to a fit profile and <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit()</a></code>, in the custom-fitting vignette</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.26" id="gdrcore-11126---2026-10-23">gDRcore 1.11.26 - 2026-10-23<a class="anchor" aria-label="anchor" href="#gdrcore-11126---2026-10-23"></a></h2>
@@ -211,7 +270,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.14" id="gdrcore-11114---2026-09-17">gDRcore 1.11.14 - 2026-09-17<a class="anchor" aria-label="anchor" href="#gdrcore-11114---2026-09-17"></a></h2>
 <ul><li>fix constant fits reporting <code>xc50 = -Inf</code> regardless of the response level, which made inactive compounds read as maximally potent</li>
-<li>add parity tests comparing <code><a href="https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html" class="external-link">fit_drug_response_metrics()</a></code> against <code><a href="https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.html" class="external-link">gDRutils::logisticFit()</a></code>, pinning the branches where the two are known to differ</li>
+<li>add parity tests comparing <code><a href="https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html" class="external-link">fit_drug_response_metrics()</a></code> against <code><a href="https://gdrplatform.github.io/gDRutils/reference/fit_curves-deprecated.html" class="external-link">gDRutils::logisticFit()</a></code>, pinning the branches where the two are known to differ</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.13" id="gdrcore-11113---2026-08-19">gDRcore 1.11.13 - 2026-08-19<a class="anchor" aria-label="anchor" href="#gdrcore-11113---2026-08-19"></a></h2>
@@ -239,12 +298,12 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.8" id="gdrcore-1118---2026-08-05">gDRcore 1.11.8 - 2026-08-05<a class="anchor" aria-label="anchor" href="#gdrcore-1118---2026-08-05"></a></h2>
 <ul><li>add <code><a href="../reference/apply_custom_fit.html">apply_custom_fit()</a></code>, <code><a href="../reference/apply_custom_fits.html">apply_custom_fits()</a></code>, <code><a href="../reference/bliss_fit_fn.html">bliss_fit_fn()</a></code>, <code><a href="../reference/hss_fit_fn.html">hss_fit_fn()</a></code>, <code><a href="../reference/apply_combo_scores.html">apply_combo_scores()</a></code> and composable <code>apply_combo_*()</code> steps</li>
-<li>add fit profile registry (<code><a href="https://gdrplatform.github.io/gDRstyle/reference/get_fit_profile.html" class="external-link">get_fit_profile()</a></code>, <code><a href="https://gdrplatform.github.io/gDRstyle/reference/register_fit_profile.html" class="external-link">register_fit_profile()</a></code>) with <code>nested_cols</code> documenting BumpyMatrix row structure per experiment type</li>
-<li>refactor <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code> and <code><a href="../reference/fit_SE.combinations.html">fit_SE.combinations()</a></code> as wrappers around <code><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html" class="external-link">apply_fit()</a></code>; fix non-monotonic (“checkerboard”) response on combo single-agent arms</li>
+<li>add fit profile registry (<code><a href="https://gdrplatform.github.io/gDRutils/reference/get_fit_profile.html" class="external-link">get_fit_profile()</a></code>, <code><a href="https://gdrplatform.github.io/gDRutils/reference/register_fit_profile.html" class="external-link">register_fit_profile()</a></code>) with <code>nested_cols</code> documenting BumpyMatrix row structure per experiment type</li>
+<li>refactor <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code> and <code><a href="../reference/fit_SE.combinations.html">fit_SE.combinations()</a></code> as wrappers around <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit()</a></code>; fix non-monotonic (“checkerboard”) response on combo single-agent arms</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.7" id="gdrcore-1117---2026-07-29">gDRcore 1.11.7 - 2026-07-29<a class="anchor" aria-label="anchor" href="#gdrcore-1117---2026-07-29"></a></h2>
-<ul><li>add <code><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_fit_to_se.html" class="external-link">apply_fit_to_se()</a></code> generic fit-function interface and <code><a href="https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html" class="external-link">fit_drug_response_metrics()</a></code> 3-parameter Hill model matching <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code> output</li>
+<ul><li>add <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.html" class="external-link">apply_fit_to_se()</a></code> generic fit-function interface and <code><a href="https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html" class="external-link">fit_drug_response_metrics()</a></code> 3-parameter Hill model matching <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code> output</li>
 <li>improve pipeline performance by removing redundant data copies, enabling parallel averaging, and vectorizing NA-filling</li>
 </ul></div>
     <div class="section level2">
@@ -323,7 +382,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.7.4" id="gdrcore-174---2025-06-10">gDRcore 1.7.4 - 2025-06-10<a class="anchor" aria-label="anchor" href="#gdrcore-174---2025-06-10"></a></h2>
-<ul><li>switch from <code>lapply</code> into <code><a href="https://gdrplatform.github.io/gDRstyle/reference/loop.html" class="external-link">gDRutils::loop</a></code> in create_SE</li>
+<ul><li>switch from <code>lapply</code> into <code><a href="https://gdrplatform.github.io/gDRutils/reference/loop.html" class="external-link">gDRutils::loop</a></code> in create_SE</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.7.3" id="gdrcore-173---2025-05-22">gDRcore 1.7.3 - 2025-05-22<a class="anchor" aria-label="anchor" href="#gdrcore-173---2025-05-22"></a></h2>
@@ -352,7 +411,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.5.4" id="gdrcore-154---2025-01-13">gDRcore 1.5.4 - 2025-01-13<a class="anchor" aria-label="anchor" href="#gdrcore-154---2025-01-13"></a></h2>
-<ul><li>switch to <code><a href="https://gdrplatform.github.io/gDRstyle/reference/remove_drug_batch.html" class="external-link">gDRutils::remove_drug_batch</a></code> function</li>
+<ul><li>switch to <code><a href="https://gdrplatform.github.io/gDRutils/reference/remove_drug_batch.html" class="external-link">gDRutils::remove_drug_batch</a></code> function</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.5.3" id="gdrcore-153---2024-12-18">gDRcore 1.5.3 - 2024-12-18<a class="anchor" aria-label="anchor" href="#gdrcore-153---2024-12-18"></a></h2>
@@ -663,7 +722,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.99.12" id="gdrcore-09912---2023-05-09">gDRcore 0.99.12 - 2023-05-09<a class="anchor" aria-label="anchor" href="#gdrcore-09912---2023-05-09"></a></h2>
-<ul><li>utilize <code><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_bumpy_function.html" class="external-link">gDRutils::apply_bumpy_function</a></code> in fit_SE</li>
+<ul><li>utilize <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_bumpy_function.html" class="external-link">gDRutils::apply_bumpy_function</a></code> in fit_SE</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.99.11" id="gdrcore-09911---2023-05-05">gDRcore 0.99.11 - 2023-05-05<a class="anchor" aria-label="anchor" href="#gdrcore-09911---2023-05-05"></a></h2>
@@ -675,7 +734,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.99.9" id="gdrcore-0999---2023-04-21">gDRcore 0.99.9 - 2023-04-21<a class="anchor" aria-label="anchor" href="#gdrcore-0999---2023-04-21"></a></h2>
-<ul><li>utilize <code><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_bumpy_function.html" class="external-link">gDRutils::apply_bumpy_function</a></code> in average_SE</li>
+<ul><li>utilize <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_bumpy_function.html" class="external-link">gDRutils::apply_bumpy_function</a></code> in average_SE</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.99.8" id="gdrcore-0998---2023-04-20">gDRcore 0.99.8 - 2023-04-20<a class="anchor" aria-label="anchor" href="#gdrcore-0998---2023-04-20"></a></h2>
@@ -862,7 +921,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.1.28" id="gdrcore-01128---2022-02-09">gDRcore 0.1.1.28 - 2022-02-09<a class="anchor" aria-label="anchor" href="#gdrcore-01128---2022-02-09"></a></h2>
-<ul><li>switch from <code>gDRinternal</code> to <code>gDRinternalData</code> for internal annotations</li>
+<ul><li>switch to another package for internal annotations</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.1.27" id="gdrcore-01127---2022-02-08">gDRcore 0.1.1.27 - 2022-02-08<a class="anchor" aria-label="anchor" href="#gdrcore-01127---2022-02-08"></a></h2>
@@ -1013,7 +1072,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.1.52" id="gdrcore-00152---2021-04-29">gDRcore 0.0.1.52 - 2021-04-29<a class="anchor" aria-label="anchor" href="#gdrcore-00152---2021-04-29"></a></h2>
-<ul><li>remove all the gDRinternal-related files</li>
+<ul><li>remove all the files related to an internal package</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.1.51" id="gdrcore-00151---2021-04-27">gDRcore 0.0.1.51 - 2021-04-27<a class="anchor" aria-label="anchor" href="#gdrcore-00151---2021-04-27"></a></h2>
@@ -1097,7 +1156,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.1.32" id="gdrcore-00132---2020-12-24">gDRcore 0.0.1.32 - 2020-12-24<a class="anchor" aria-label="anchor" href="#gdrcore-00132---2020-12-24"></a></h2>
-<ul><li>switch from GeneDataScreenR to gDRinternal from QCS to gDR functions</li>
+<ul><li>switch the functions that convert the data of an internal system to gDR to another internal package</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.1.31" id="gdrcore-00131---2020-12-22">gDRcore 0.0.1.31 - 2020-12-22<a class="anchor" aria-label="anchor" href="#gdrcore-00131---2020-12-22"></a></h2>

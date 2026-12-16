@@ -24,7 +24,8 @@ create_SE(
   nested_identifiers = NULL,
   nested_confounders = intersect(names(df_), gDRutils::get_env_identifiers("barcode")),
   override_untrt_controls = NULL,
-  import_info = attr(df_, "gDR_import", exact = TRUE)
+  import_info = attr(df_, "gDR_import", exact = TRUE),
+  input_identifiers = attr(df_, "gDR_input_identifiers", exact = TRUE)
 )
 
 fit_SE(
@@ -54,7 +55,8 @@ normalize_SE(
   control_assay = "Controls",
   raw_treated_assay = "RawTreated",
   normalized_assay = "Normalized",
-  ndigit_rounding = 4
+  ndigit_rounding = 4,
+  periods = NULL
 )
 
 create_and_normalize_SE(
@@ -100,7 +102,9 @@ runDrugResponseProcessingPipeline(
   cap = 0.1,
   curve_type = c("GR", "RV"),
   fit_fn = gDRutils::fit_drug_response_metrics,
-  fit_args = list()
+  fit_args = list(),
+  periods = NULL,
+  input_identifiers = NULL
 )
 ```
 
@@ -117,7 +121,8 @@ runDrugResponseProcessingPipeline(
 - series_identifiers:
 
   character vector of identifiers in `measured` or `metric` which define
-  a unique data point.
+  a unique data point. For time-course data the window (`period`) is
+  always added.
 
 - normalized_assay:
 
@@ -165,6 +170,20 @@ runDrugResponseProcessingPipeline(
   [`get_import_provenance`](https://gdrplatform.github.io/gDRimport/reference/get_import_provenance.html)).
   It is stored under `provenance$steps$import`.
 
+- input_identifiers:
+
+  named character vector or `NULL`; the user's names of the identifier
+  columns of `x`, mapped to the gDR identifiers they hold, e.g.
+  `c(Compound = "drug_name")`. The columns are renamed to the default
+  gDR names with
+  [`apply_input_identifiers()`](https://gdrplatform.github.io/gDRcore/reference/apply_input_identifiers.md)
+  and the mapping is stored in `metadata(se)$input_identifiers`. The
+  columns named in `nested_identifiers_l`, `nested_confounders` and
+  `override_untrt_controls` can be given under the user's names too. For
+  `create_SE()` it defaults to the mapping that
+  [`apply_input_identifiers()`](https://gdrplatform.github.io/gDRcore/reference/apply_input_identifiers.md)
+  attached to `df_`.
+
 - metrics_assay:
 
   string of the name of the metrics assay to output in the returned
@@ -199,9 +218,9 @@ runDrugResponseProcessingPipeline(
 - fit_fn:
 
   function fitting each single-agent curve, called by
-  [`gDRutils::apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html).
+  [`gDRutils::apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html).
   Defaults to
-  [`gDRutils::fit_drug_response_metrics`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html),
+  [`gDRutils::fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html),
   the gDR Hill fit. A replacement must return the Metrics columns
   (`gDRutils::get_header("response_metrics")`).
 
@@ -210,13 +229,16 @@ runDrugResponseProcessingPipeline(
   named list of further arguments for the fits, e.g.
   `list(solver = my_solver)` to fit the Hill curve with another
   optimiser (see
-  [`gDRutils::get_solvers()`](https://gdrplatform.github.io/gDRstyle/reference/get_solvers.html)).
+  [`gDRutils::get_solvers()`](https://gdrplatform.github.io/gDRutils/reference/get_solvers.html)).
   Passed to `fit_fn` for single-agent data, and to
-  [`gDRutils::fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html)
-  for the single-agent fits of a combination. `range_conc`, `force_fit`,
-  `pcutoff`, `cap`, `curve_type` and `fit_fn` apply to single-agent data
-  only; the fits of a combination take their settings from `fit_args`
-  alone.
+  [`gDRutils::fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html)
+  for the single-agent fits of a combination. For single-agent data, an
+  entry named `n_point_cutoff`, `range_conc`, `force_fit`, `pcutoff` or
+  `cap` replaces the argument of that name and is the value recorded in
+  `metadata(se)$fit_parameters`; the record lists the values handed to
+  `fit_fn`. `range_conc`, `force_fit`, `pcutoff`, `cap`, `curve_type`
+  and `fit_fn` apply to single-agent data only; the fits of a
+  combination take their settings from `fit_args` alone.
 
 - control_mean_fxn:
 
@@ -237,6 +259,16 @@ runDrugResponseProcessingPipeline(
 
   integer indicating number of digits to round to in calculations.
   Defaults to `4`.
+
+- periods:
+
+  `NULL` or a named list of time windows for time-course data, each
+  `c(start, end)` in the unit of the duration, half-open: a frame at the
+  start belongs to the window, one at the end to the next. The RV and
+  the GR of the time-course data are computed for these windows. `NULL`
+  (default) is one window named `"all"` that covers the whole series. It
+  is recorded in the settings of the normalize step and ignored for
+  other data types.
 
 - x:
 
@@ -307,7 +339,7 @@ under `steps$create` (including the number of masked wells it dropped),
 normalize_SE under `steps$normalize` (including how GR was computed for
 each drug x cell line pair), average_SE under `steps$average`, and the
 fit under `fits` (see
-[`get_SE_provenance`](https://gdrplatform.github.io/gDRstyle/reference/fit_provenance.html)).
+[`get_SE_provenance`](https://gdrplatform.github.io/gDRutils/reference/fit_provenance.html)).
 Steps read back from intermediate files in a partial run keep what they
 recorded when they were written.
 
@@ -320,13 +352,34 @@ intermediate data was saved as qs2 files into `data_dir`.
 Time-course data is recognized by repeated readings of the same well on
 a plate that also has a reading at exactly time zero and at least three
 time points; a plate read repeatedly without a reading at time zero is
-processed as end-point data, with a warning. Time-course data is created
-and normalized, and stops at the `"LogFoldChange"` assay: growth rates
-depend on time windows chosen per experiment, so they are computed
-afterwards with
-[`compute_growth_rates`](https://gdrplatform.github.io/gDRcore/reference/compute_growth_rates.md)
-or
-[`fit_SE.timecourse`](https://gdrplatform.github.io/gDRcore/reference/fit_SE.timecourse.md).
+processed as end-point data, with a warning. Time-course data goes
+through the same steps as the other types, for the windows given in
+`periods`. Next to the `"LogFoldChange"` assay it gets the vehicle wells
+in `"Controls"` and, as normalization types RV and GR, the values of
+every window (`period`) in `"Normalized"`, `"Averaged"` and `"Metrics"`;
+the duration stays the time key of `"RawTreated"`, `"Controls"` and
+`"LogFoldChange"`. No value of a single frame is stored. Per well, the
+RV of a window is the mean over the frames of the window of the readout
+over the trimmed mean of the vehicle readouts of the same plate, cell
+line and frame; frames without a vehicle reading are left out of the
+mean, with a warning. The GR of a window is
+`2^(slope / control slope) - 1`: the slope of the `LogFoldChange` over
+the duration, in doublings per day, over all the frames of the window,
+and the mean slope of the vehicle wells of the same plate, cell line and
+window as control; it is `NA`, with a warning, for a well with fewer
+than two frames in the window or without a positive control slope. The
+values of replicate wells are averaged by `average_SE()`. The fit makes
+one curve for each normalization type and window; in a combination arm,
+a row of its own, the upper asymptote is the response of the row of the
+partner alone (same cell line, normalization type and window), and a row
+without a concentration above zero has no Metrics. `normalize_SE()`
+upgrades a stored time-course SE made by gDRcore 1.11.10 or later. An SE
+made before, which holds the duration in `rowData` instead of in the
+nested data, is refused with an error of class
+`"gDRcore_legacy_time_course_layout"`: rebuild it with `create_SE()`
+from its raw data. The older growth-rate analysis of
+[`fit_SE.timecourse`](https://gdrplatform.github.io/gDRcore/reference/fit_SE.timecourse.md)
+is not changed.
 
 Pipeline can be run for the selected experiments by changing the default
 value of `selected_experiments` param. This scenario only works when
@@ -363,13 +416,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-08 11:10:22] Manifest loaded successfully
-#> INFO [2026-12-08 11:10:22] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-08 11:10:22] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-08 11:10:22] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-08 11:10:22] Loading Template_Untreated.xlsx
-#> INFO [2026-12-08 11:10:22] Templates loaded successfully!
-#> INFO [2026-12-08 11:10:22] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-16 10:58:11] Manifest loaded successfully
+#> INFO [2026-12-16 10:58:11] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-16 10:58:11] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-16 10:58:11] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-16 10:58:11] Loading Template_Untreated.xlsx
+#> INFO [2026-12-16 10:58:11] Templates loaded successfully!
+#> INFO [2026-12-16 10:58:11] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -396,14 +449,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-08 11:10:22] Plate 201904190a read; 384 wells
-#> INFO [2026-12-08 11:10:22] Plate 201904190b read; 384 wells
-#> INFO [2026-12-08 11:10:22] Plate 201904190c read; 384 wells
-#> INFO [2026-12-08 11:10:22] Plate 201904190d read; 384 wells
-#> INFO [2026-12-08 11:10:22] Plate 201904190e read; 384 wells
-#> INFO [2026-12-08 11:10:22] Plate 201904190f read; 384 wells
-#> INFO [2026-12-08 11:10:22] File done
-#> INFO [2026-12-08 11:10:22] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-16 10:58:12] Plate 201904190a read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904190b read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904190c read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904190d read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904190e read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904190f read; 384 wells
+#> INFO [2026-12-16 10:58:12] File done
+#> INFO [2026-12-16 10:58:12] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -430,24 +483,24 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-08 11:10:23] Plate 201904197a read; 384 wells
-#> INFO [2026-12-08 11:10:23] Plate 201904197b read; 384 wells
-#> INFO [2026-12-08 11:10:23] Plate 201904197c read; 384 wells
-#> INFO [2026-12-08 11:10:23] Plate 201904197d read; 384 wells
-#> INFO [2026-12-08 11:10:23] Plate 201904197e read; 384 wells
-#> INFO [2026-12-08 11:10:23] Plate 201904197f read; 384 wells
-#> INFO [2026-12-08 11:10:23] File done
+#> INFO [2026-12-16 10:58:12] Plate 201904197a read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904197b read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904197c read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904197d read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904197e read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904197f read; 384 wells
+#> INFO [2026-12-16 10:58:12] File done
 imported_data <- merge_data(
   l_tbl$manifest,
   l_tbl$treatments,
   l_tbl$data
 )
-#> INFO [2026-12-08 11:10:23] Merging data
-#> INFO [2026-12-08 11:10:23] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-08 11:10:23] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-16 10:58:12] Merging data
+#> INFO [2026-12-16 10:58:12] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-16 10:58:12] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
-#> INFO [2026-12-08 11:10:23] No annotation package: cell line identifiers are used as names, the other annotations are filled in
-#> INFO [2026-12-08 11:10:23] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-16 10:58:12] No annotation package: cell line identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-16 10:58:12] No annotation package: drug identifiers are used as names, the other annotations are filled in
 
 se <- purrr::quietly(create_SE)(imported_data, data_type = "single-agent")
 
@@ -458,13 +511,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-08 11:10:23] Manifest loaded successfully
-#> INFO [2026-12-08 11:10:23] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-08 11:10:23] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-08 11:10:23] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-08 11:10:23] Loading Template_Untreated.xlsx
-#> INFO [2026-12-08 11:10:23] Templates loaded successfully!
-#> INFO [2026-12-08 11:10:23] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-16 10:58:12] Manifest loaded successfully
+#> INFO [2026-12-16 10:58:12] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-16 10:58:12] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-16 10:58:12] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-16 10:58:12] Loading Template_Untreated.xlsx
+#> INFO [2026-12-16 10:58:12] Templates loaded successfully!
+#> INFO [2026-12-16 10:58:12] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -491,14 +544,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-08 11:10:24] Plate 201904190a read; 384 wells
-#> INFO [2026-12-08 11:10:24] Plate 201904190b read; 384 wells
-#> INFO [2026-12-08 11:10:24] Plate 201904190c read; 384 wells
-#> INFO [2026-12-08 11:10:24] Plate 201904190d read; 384 wells
-#> INFO [2026-12-08 11:10:24] Plate 201904190e read; 384 wells
-#> INFO [2026-12-08 11:10:24] Plate 201904190f read; 384 wells
-#> INFO [2026-12-08 11:10:24] File done
-#> INFO [2026-12-08 11:10:24] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-16 10:58:12] Plate 201904190a read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904190b read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904190c read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904190d read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904190e read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904190f read; 384 wells
+#> INFO [2026-12-16 10:58:12] File done
+#> INFO [2026-12-16 10:58:12] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -525,24 +578,24 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-08 11:10:24] Plate 201904197a read; 384 wells
-#> INFO [2026-12-08 11:10:24] Plate 201904197b read; 384 wells
-#> INFO [2026-12-08 11:10:24] Plate 201904197c read; 384 wells
-#> INFO [2026-12-08 11:10:24] Plate 201904197d read; 384 wells
-#> INFO [2026-12-08 11:10:24] Plate 201904197e read; 384 wells
-#> INFO [2026-12-08 11:10:24] Plate 201904197f read; 384 wells
-#> INFO [2026-12-08 11:10:24] File done
+#> INFO [2026-12-16 10:58:12] Plate 201904197a read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904197b read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904197c read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904197d read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904197e read; 384 wells
+#> INFO [2026-12-16 10:58:12] Plate 201904197f read; 384 wells
+#> INFO [2026-12-16 10:58:12] File done
 imported_data <- merge_data(
   l_tbl$manifest,
   l_tbl$treatments,
   l_tbl$data
 )
-#> INFO [2026-12-08 11:10:24] Merging data
-#> INFO [2026-12-08 11:10:24] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-08 11:10:24] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-16 10:58:12] Merging data
+#> INFO [2026-12-16 10:58:12] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-16 10:58:12] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
-#> INFO [2026-12-08 11:10:24] No annotation package: cell line identifiers are used as names, the other annotations are filled in
-#> INFO [2026-12-08 11:10:24] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-16 10:58:12] No annotation package: cell line identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-16 10:58:12] No annotation package: drug identifiers are used as names, the other annotations are filled in
 
 inl <- prepare_input(imported_data)
 #> Warning: 'Plate' nested confounder(s) is/are not present in the data.
@@ -573,13 +626,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-08 11:10:25] Manifest loaded successfully
-#> INFO [2026-12-08 11:10:25] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-08 11:10:25] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-08 11:10:25] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-08 11:10:25] Loading Template_Untreated.xlsx
-#> INFO [2026-12-08 11:10:25] Templates loaded successfully!
-#> INFO [2026-12-08 11:10:25] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-16 10:58:13] Manifest loaded successfully
+#> INFO [2026-12-16 10:58:13] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-16 10:58:13] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-16 10:58:13] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-16 10:58:13] Loading Template_Untreated.xlsx
+#> INFO [2026-12-16 10:58:13] Templates loaded successfully!
+#> INFO [2026-12-16 10:58:13] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -606,14 +659,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-08 11:10:25] Plate 201904190a read; 384 wells
-#> INFO [2026-12-08 11:10:25] Plate 201904190b read; 384 wells
-#> INFO [2026-12-08 11:10:25] Plate 201904190c read; 384 wells
-#> INFO [2026-12-08 11:10:25] Plate 201904190d read; 384 wells
-#> INFO [2026-12-08 11:10:25] Plate 201904190e read; 384 wells
-#> INFO [2026-12-08 11:10:25] Plate 201904190f read; 384 wells
-#> INFO [2026-12-08 11:10:25] File done
-#> INFO [2026-12-08 11:10:25] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-16 10:58:13] Plate 201904190a read; 384 wells
+#> INFO [2026-12-16 10:58:13] Plate 201904190b read; 384 wells
+#> INFO [2026-12-16 10:58:13] Plate 201904190c read; 384 wells
+#> INFO [2026-12-16 10:58:13] Plate 201904190d read; 384 wells
+#> INFO [2026-12-16 10:58:13] Plate 201904190e read; 384 wells
+#> INFO [2026-12-16 10:58:13] Plate 201904190f read; 384 wells
+#> INFO [2026-12-16 10:58:13] File done
+#> INFO [2026-12-16 10:58:13] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -640,24 +693,24 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-08 11:10:25] Plate 201904197a read; 384 wells
-#> INFO [2026-12-08 11:10:25] Plate 201904197b read; 384 wells
-#> INFO [2026-12-08 11:10:25] Plate 201904197c read; 384 wells
-#> INFO [2026-12-08 11:10:25] Plate 201904197d read; 384 wells
-#> INFO [2026-12-08 11:10:25] Plate 201904197e read; 384 wells
-#> INFO [2026-12-08 11:10:25] Plate 201904197f read; 384 wells
-#> INFO [2026-12-08 11:10:25] File done
+#> INFO [2026-12-16 10:58:13] Plate 201904197a read; 384 wells
+#> INFO [2026-12-16 10:58:13] Plate 201904197b read; 384 wells
+#> INFO [2026-12-16 10:58:13] Plate 201904197c read; 384 wells
+#> INFO [2026-12-16 10:58:13] Plate 201904197d read; 384 wells
+#> INFO [2026-12-16 10:58:13] Plate 201904197e read; 384 wells
+#> INFO [2026-12-16 10:58:13] Plate 201904197f read; 384 wells
+#> INFO [2026-12-16 10:58:13] File done
 imported_data <- merge_data(
   l_tbl$manifest,
   l_tbl$treatments,
   l_tbl$data
 )
-#> INFO [2026-12-08 11:10:25] Merging data
-#> INFO [2026-12-08 11:10:25] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-08 11:10:25] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-16 10:58:13] Merging data
+#> INFO [2026-12-16 10:58:13] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-16 10:58:13] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
-#> INFO [2026-12-08 11:10:25] No annotation package: cell line identifiers are used as names, the other annotations are filled in
-#> INFO [2026-12-08 11:10:25] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-16 10:58:13] No annotation package: cell line identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-16 10:58:13] No annotation package: drug identifiers are used as names, the other annotations are filled in
 runDrugResponseProcessingPipeline(
   imported_data,
   data_dir = p_dir

@@ -1,5 +1,92 @@
 # Changelog
 
+## gDRcore 1.13.31 - 2026-12-16
+
+- add
+  [`apply_input_identifiers()`](https://gdrplatform.github.io/gDRcore/reference/apply_input_identifiers.md)
+  and the argument `input_identifiers` to the pipeline to run on custom
+  column names
+
+## gDRcore 1.13.30 - 2026-12-15
+
+- add a test that checks the nested identifiers and pipeline assays
+  against each built-in experiment type
+- add an opt-in regression gate (`GDR_REGRESSION_GATE=true`) of the
+  pipeline outputs, with a fixture and re-pin script
+
+## gDRcore 1.13.27 - 2026-12-14
+
+- remove references to internal components from the documentation
+
+## gDRcore 1.13.26 - 2026-12-14
+
+- fix
+  [`normalize_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+  recording the GR setting of time-course data as text, which stops the
+  gDRplots reports
+
+## gDRcore 1.13.23 - 2026-12-14
+
+- handle a readout of 0 in time-course data: leave its frame out of the
+  slope, and a vehicle of 0 out of the RV
+
+## gDRcore 1.13.22 - 2026-12-13
+
+- add the vehicle wells to `Controls` of time-course data and the
+  argument `periods` to the pipeline
+- change the pipeline to give time-course data `Normalized`, `Averaged`,
+  `Metrics` per window (needs gDRutils 1.13.24)
+- fix `aggregate_ref()` for two nested confounders; add `period` to the
+  series identifiers of time-course averaging
+
+## gDRcore 1.13.21 - 2026-12-13
+
+- fix
+  [`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+  recording the top-level fit settings instead of those given in
+  `fit_args`, which the fit uses
+
+## gDRcore 1.13.20 - 2026-12-11
+
+- read the nested identifiers and the data model from the
+  experiment-type registry (needs gDRutils 1.13.18)
+- add `resolve_roles()`, the one place that turns identifier roles into
+  column names
+- add tests of the nested identifiers and the data model under custom
+  session identifiers, one per design
+
+## gDRcore 1.13.19 - 2026-12-10
+
+- change
+  [`apply_combo_isobolograms()`](https://gdrplatform.github.io/gDRcore/reference/apply_combo_isobolograms.md)
+  to skip co-dilution pairs, which have no drug matrix
+
+## gDRcore 1.13.18 - 2026-12-09
+
+- read the identifiers an SE stores, not the session’s, in the seven
+  functions that take one (needs gDRutils 1.13.15)
+- fix
+  [`get_period_timepoints()`](https://gdrplatform.github.io/gDRcore/reference/get_period_timepoints.md)
+  returning no timepoints for an SE whose duration column is not the
+  session’s
+- add tests that these functions leave the session identifiers alone,
+  and one recording the pipeline’s known leak
+
+## gDRcore 1.13.17 - 2026-12-09
+
+- remove three unused regular expressions that `.onLoad()` computed from
+  the session identifiers and that no function read
+
+## gDRcore 1.13.16 - 2026-12-09
+
+- update the tests of co-dilution data, which gDRtestData now stores as
+  combination experiments
+
+## gDRcore 1.13.15 - 2026-12-08
+
+- change the fits of co-dilution pairs to the significance rule of the
+  single agents; matrix diagonals keep force_fit
+
 ## gDRcore 1.13.14 - 2026-12-07
 
 - change
@@ -22,8 +109,8 @@
 
 ## gDRcore 1.13.11 - 2026-12-02
 
-- use the identifiers as names when gDRinternal is absent, instead of
-  falling back to gDRtestData
+- use the identifiers as names when the default annotation package is
+  absent, instead of falling back to gDRtestData
 
 ## gDRcore 1.13.10 - 2026-12-01
 
@@ -106,7 +193,7 @@
   and the pipeline, plus the documented `range_conc`, `pcutoff` and
   others
 - make the combination single-agent fits use
-  [`gDRutils::fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html),
+  [`gDRutils::fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html),
   the one gDR Hill fit
 - add `fit_args` to
   [`fit_SE.combinations()`](https://gdrplatform.github.io/gDRcore/reference/fit_SE.combinations.md),
@@ -155,7 +242,7 @@
   and
   [`musyc_summary_fn()`](https://gdrplatform.github.io/gDRcore/reference/musyc_summary_fn.md),
   a MuSyC synergy fit for
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
   via Python synergy
 - add
   [`musyc_available()`](https://gdrplatform.github.io/gDRcore/reference/musyc_available.md),
@@ -175,7 +262,7 @@
 ## gDRcore 1.11.27 - 2026-10-26
 
 - document fitting a new assay, from a long table to a fit profile and
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html),
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html),
   in the custom-fitting vignette
 
 ## gDRcore 1.11.26 - 2026-10-23
@@ -279,9 +366,9 @@
 - fix constant fits reporting `xc50 = -Inf` regardless of the response
   level, which made inactive compounds read as maximally potent
 - add parity tests comparing
-  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html)
+  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html)
   against
-  [`gDRutils::logisticFit()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.html),
+  [`gDRutils::logisticFit()`](https://gdrplatform.github.io/gDRutils/reference/fit_curves-deprecated.html),
   pinning the branches where the two are known to differ
 
 ## gDRcore 1.11.13 - 2026-08-19
@@ -335,8 +422,8 @@
   [`apply_combo_scores()`](https://gdrplatform.github.io/gDRcore/reference/apply_combo_scores.md)
   and composable `apply_combo_*()` steps
 - add fit profile registry
-  ([`get_fit_profile()`](https://gdrplatform.github.io/gDRstyle/reference/get_fit_profile.html),
-  [`register_fit_profile()`](https://gdrplatform.github.io/gDRstyle/reference/register_fit_profile.html))
+  ([`get_fit_profile()`](https://gdrplatform.github.io/gDRutils/reference/get_fit_profile.html),
+  [`register_fit_profile()`](https://gdrplatform.github.io/gDRutils/reference/register_fit_profile.html))
   with `nested_cols` documenting BumpyMatrix row structure per
   experiment type
 - refactor
@@ -344,15 +431,15 @@
   and
   [`fit_SE.combinations()`](https://gdrplatform.github.io/gDRcore/reference/fit_SE.combinations.md)
   as wrappers around
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html);
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html);
   fix non-monotonic (“checkerboard”) response on combo single-agent arms
 
 ## gDRcore 1.11.7 - 2026-07-29
 
 - add
-  [`apply_fit_to_se()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit_to_se.html)
+  [`apply_fit_to_se()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.html)
   generic fit-function interface and
-  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html)
+  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html)
   3-parameter Hill model matching
   [`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
   output
@@ -435,7 +522,7 @@
 ## gDRcore 1.7.4 - 2025-06-10
 
 - switch from `lapply` into
-  [`gDRutils::loop`](https://gdrplatform.github.io/gDRstyle/reference/loop.html)
+  [`gDRutils::loop`](https://gdrplatform.github.io/gDRutils/reference/loop.html)
   in create_SE
 
 ## gDRcore 1.7.3 - 2025-05-22
@@ -469,7 +556,7 @@
 ## gDRcore 1.5.4 - 2025-01-13
 
 - switch to
-  [`gDRutils::remove_drug_batch`](https://gdrplatform.github.io/gDRstyle/reference/remove_drug_batch.html)
+  [`gDRutils::remove_drug_batch`](https://gdrplatform.github.io/gDRutils/reference/remove_drug_batch.html)
   function
 
 ## gDRcore 1.5.3 - 2024-12-18
@@ -789,7 +876,7 @@
 ## gDRcore 0.99.12 - 2023-05-09
 
 - utilize
-  [`gDRutils::apply_bumpy_function`](https://gdrplatform.github.io/gDRstyle/reference/apply_bumpy_function.html)
+  [`gDRutils::apply_bumpy_function`](https://gdrplatform.github.io/gDRutils/reference/apply_bumpy_function.html)
   in fit_SE
 
 ## gDRcore 0.99.11 - 2023-05-05
@@ -803,7 +890,7 @@
 ## gDRcore 0.99.9 - 2023-04-21
 
 - utilize
-  [`gDRutils::apply_bumpy_function`](https://gdrplatform.github.io/gDRstyle/reference/apply_bumpy_function.html)
+  [`gDRutils::apply_bumpy_function`](https://gdrplatform.github.io/gDRutils/reference/apply_bumpy_function.html)
   in average_SE
 
 ## gDRcore 0.99.8 - 2023-04-20
@@ -990,8 +1077,7 @@
 
 ## gDRcore 0.1.1.28 - 2022-02-09
 
-- switch from `gDRinternal` to `gDRinternalData` for internal
-  annotations
+- switch to another package for internal annotations
 
 ## gDRcore 0.1.1.27 - 2022-02-08
 
@@ -1144,7 +1230,7 @@
 
 ## gDRcore 0.0.1.52 - 2021-04-29
 
-- remove all the gDRinternal-related files
+- remove all the files related to an internal package
 
 ## gDRcore 0.0.1.51 - 2021-04-27
 
@@ -1230,7 +1316,8 @@
 
 ## gDRcore 0.0.1.32 - 2020-12-24
 
-- switch from GeneDataScreenR to gDRinternal from QCS to gDR functions
+- switch the functions that convert the data of an internal system to
+  gDR to another internal package
 
 ## gDRcore 0.0.1.31 - 2020-12-22
 

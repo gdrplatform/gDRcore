@@ -11,7 +11,7 @@ the Normalized assay, the relative viability only:"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.31</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,7 +45,7 @@ the Normalized assay, the relative viability only:"></head><body>
     </div>
 
     <div class="ref-description section level2">
-    <p>A fit function for <code><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html" class="external-link">gDRutils::apply_fit()</a></code> that fits one cell of gDR-processed
+    <p>A fit function for <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">gDRutils::apply_fit()</a></code> that fits one cell of gDR-processed
 single-agent data with <code><a href="fit_prism_curve.html">fit_prism_curve</a></code>, using every replicate point. Use it on
 the <code>Normalized</code> assay, the relative viability only:</p>
     </div>
@@ -79,7 +79,7 @@ PRISM's values (<code>prism_auc</code>, <code>prism_ic50</code>, ...), mapped as
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
-<div class="sourceCode"><pre><code><span><span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span><span class="va">se</span>, <span class="va">prism_fit_fn</span>, <span class="st">"single-agent"</span>, input_assay <span class="op">=</span> <span class="st">"Normalized"</span>,</span>
+<div class="sourceCode"><pre><code><span><span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span><span class="va">se</span>, <span class="va">prism_fit_fn</span>, <span class="st">"single-agent"</span>, input_assay <span class="op">=</span> <span class="st">"Normalized"</span>,</span>
 <span>                    output_assay <span class="op">=</span> <span class="st">"Metrics"</span>, slicing_values <span class="op">=</span> <span class="st">"RV"</span>,</span>
 <span>                    fit_source <span class="op">=</span> <span class="st">"PRISM_refit"</span><span class="op">)</span></span></code></pre></div>
 
@@ -93,9 +93,9 @@ into one cell. For PRISM's own curves, refit PRISM's file with
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="prism_fit_available.html">prism_fit_available</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">mae</span> <span class="op">&lt;-</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRstyle/reference/get_synthetic_data.html" class="external-link">get_synthetic_data</a></span><span class="op">(</span><span class="st">"finalMAE_prism"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">mae</span> <span class="op">&lt;-</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/get_synthetic_data.html" class="external-link">get_synthetic_data</a></span><span class="op">(</span><span class="st">"finalMAE_prism"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">se</span> <span class="op">&lt;-</span> <span class="fu">MultiAssayExperiment</span><span class="fu">::</span><span class="fu"><a href="https://github.com/waldronlab/MultiAssayExperiment/reference/MultiAssayExperiment-methods.html" class="external-link">experiments</a></span><span class="op">(</span><span class="va">mae</span><span class="op">)</span><span class="op">[[</span><span class="st">"single-agent"</span><span class="op">]</span><span class="op">]</span></span></span>
-<span class="r-in"><span>  <span class="va">se</span> <span class="op">&lt;-</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span><span class="va">se</span>, <span class="va">prism_fit_fn</span>, <span class="st">"single-agent"</span>, input_assay <span class="op">=</span> <span class="st">"Normalized"</span>,</span></span>
+<span class="r-in"><span>  <span class="va">se</span> <span class="op">&lt;-</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span><span class="va">se</span>, <span class="va">prism_fit_fn</span>, <span class="st">"single-agent"</span>, input_assay <span class="op">=</span> <span class="st">"Normalized"</span>,</span></span>
 <span class="r-in"><span>                            output_assay <span class="op">=</span> <span class="st">"Metrics"</span>, slicing_values <span class="op">=</span> <span class="st">"RV"</span>,</span></span>
 <span class="r-in"><span>                            fit_source <span class="op">=</span> <span class="st">"PRISM_refit"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
@@ -194,81 +194,9 @@ into one cell. For PRISM's own curves, refit PRISM's file with
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
@@ -278,6 +206,24 @@ into one cell. For PRISM's own curves, refit PRISM's file with
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [1]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [1]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
@@ -294,25 +240,15 @@ into one cell. For PRISM's own curves, refit PRISM's file with
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
@@ -342,52 +278,6 @@ into one cell. For PRISM's own curves, refit PRISM's file with
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
@@ -417,6 +307,28 @@ into one cell. For PRISM's own curves, refit PRISM's file with
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
@@ -474,6 +386,94 @@ into one cell. For PRISM's own curves, refit PRISM's file with
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [1]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
@@ -646,10 +646,6 @@ into one cell. For PRISM's own curves, refit PRISM's file with
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
@@ -701,6 +697,8 @@ into one cell. For PRISM's own curves, refit PRISM's file with
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   non-finite finite-difference value [4]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   L-BFGS-B needs finite values of 'fn'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error in optim(startVec, opfct, hessian = TRUE, method = "L-BFGS-B", lower = lowerLimits,  : </span>

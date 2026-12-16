@@ -13,7 +13,7 @@ apply_custom_fits(...)
 - ...:
 
   arguments passed to
-  [`apply_fits`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.html)
+  [`apply_fits`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.html)
 
 ## Value
 

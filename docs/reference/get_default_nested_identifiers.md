@@ -23,11 +23,19 @@ get_default_nested_identifiers(x, data_model = NULL)
 
 - data_model:
 
-  single-agent vs combination
+  data model (experiment group), for example single-agent vs combination
 
 ## Value
 
 vector of nested identifiers
+
+## Details
+
+The nested identifiers of a data model are the nested roles of its
+record in the experiment-type registry
+([`gDRutils::get_experiment_type()`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_type.html)),
+resolved to column names: those of the session for a `data.table`, those
+stored in the object for a `SummarizedExperiment`.
 
 ## Examples
 

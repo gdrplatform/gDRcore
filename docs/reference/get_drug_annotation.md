@@ -32,8 +32,8 @@ get_drug_annotation(
   string with the name of the package containing the annotation, or
   `NULL` for no package; in that case the identifiers are used as names
   and the other annotations are set to `fill`. The default is the option
-  `gDRcore.annotation_package` if set, otherwise `"gDRinternal"` if
-  installed, otherwise `NULL`.
+  `gDRcore.annotation_package` if set, otherwise the optional default
+  annotation package if installed, otherwise `NULL`.
 
 ## Value
 
@@ -44,5 +44,5 @@ data.table with drug annotations
 ``` r
 data <- data.table::data.table(Gnumber = c("drug1", "drug2", "drug3"))
 drug_annotation <- get_drug_annotation(data)
-#> INFO [2026-12-08 11:05:22] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-16 10:55:59] No annotation package: drug identifiers are used as names, the other annotations are filled in
 ```

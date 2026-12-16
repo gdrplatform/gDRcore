@@ -45,7 +45,7 @@ compute_growth_rates(
 
   string or `NULL`; name of the log-fold-change assay. `NULL` uses the
   `input_assay` of the `"time-course"` fit profile (see
-  [`get_fit_profile`](https://gdrplatform.github.io/gDRstyle/reference/get_fit_profile.html)).
+  [`get_fit_profile`](https://gdrplatform.github.io/gDRutils/reference/get_fit_profile.html)).
 
 - rate_fn:
 
@@ -53,7 +53,9 @@ compute_growth_rates(
   holding the timepoints of one well within one window — including the
   duration column and the log-fold-change column — and must return a
   single numeric value: the growth rate in doublings per day. `NULL`
-  uses the slope of `lm(LogFoldChange ~ Duration)`.
+  uses the slope of `lm(LogFoldChange ~ Duration)`; a timepoint whose
+  log-fold-change is infinite (a readout of 0) is then left out, with a
+  warning.
 
 ## Value
 
@@ -87,7 +89,7 @@ falls back to the baseline pooled over all plates, with a warning.
 
 [`growth_rates_to_se`](https://gdrplatform.github.io/gDRcore/reference/growth_rates_to_se.md),
 [`fit_SE.timecourse`](https://gdrplatform.github.io/gDRcore/reference/fit_SE.timecourse.md),
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 
 ## Examples
 

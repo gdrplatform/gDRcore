@@ -18,18 +18,18 @@ Sometimes you need something different: an alternative curve model,
 custom synergy metrics, Bayesian estimates, or bespoke pharmacology
 metrics for your assay.
 
-[`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 and
-[`apply_fits()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.html)
+[`apply_fits()`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.html)
 let you plug **any R function** into the gDR SE/MAE pipeline without
 touching the pipeline internals.
 
 These functions, the fit profile registry and
-[`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html)
+[`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html)
 now live in **gDRutils**, next to the curve-fitting maths they are built
 on. gDRcore re-exports them for one release cycle, so the code below
 keeps working as written; call them as
-[`gDRutils::apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+[`gDRutils::apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 in new code.
 
 Key properties:
@@ -41,7 +41,7 @@ Key properties:
   …).
 - Results are **idempotent**: calling twice with the same `fit_source`
   overwrites rather than duplicates.
-- [`apply_fits()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.html)
+- [`apply_fits()`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.html)
   applies N fit functions in a **single** BumpyMatrix traversal —
   efficient when you have several metrics to compute on the same data.
 
@@ -270,7 +270,7 @@ message("fit_source values in assay: ", paste(sources, collapse = ", "))
 
 ## Reference Hill fit: fit_drug_response_metrics()
 
-[`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html)
+[`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html)
 is a reference single-agent fit function that is the standard
 [`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
 fit.
@@ -285,7 +285,7 @@ fit.
 
 ### Numerical equivalence with fit_SE()
 
-[`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html)
+[`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html)
 is **numerically identical** to
 [`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md).
 The fit is deterministic —
@@ -355,11 +355,11 @@ effect); `xc50` is the capped version (capped at
 
 ### Changing the optimiser: solvers
 
-[`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html)
+[`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html)
 is the one Hill fit in gDR: single-agent, co-dilution and the
 single-agent fits inside a combination all go through it. What finds the
 curve’s parameters is its `solver` argument,
-[`gDRutils::solver_drc()`](https://gdrplatform.github.io/gDRstyle/reference/solver_drc.html)
+[`gDRutils::solver_drc()`](https://gdrplatform.github.io/gDRutils/reference/solver_drc.html)
 by default ([`drc::drm`](https://rdrr.io/pkg/drc/man/drm.html),
 `L-BFGS-B` within the model bounds). A solver is any function of
 `(conc, x, model, control)` that returns the Hill parameters, the
@@ -376,7 +376,7 @@ runDrugResponseProcessingPipeline(x, fit_args = list(solver = my_solver))
 ```
 
 The solver is recorded in the provenance like any other fit argument, so
-[`refit_from_provenance()`](https://gdrplatform.github.io/gDRstyle/reference/refit_from_provenance.html)
+[`refit_from_provenance()`](https://gdrplatform.github.io/gDRutils/reference/refit_from_provenance.html)
 re-runs the same optimiser.
 
 ------------------------------------------------------------------------
@@ -581,19 +581,19 @@ scores_df[, c("row", "column", "normalization_type", "bliss_score", "hsa_score")
 #> 22  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 RV
 #> 23  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 GR
 #> 24  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 RV
-#>     bliss_score   hsa_score
-#>       <numeric>   <numeric>
-#> 1   0.008339057 0.008339057
-#> 2   0.002358668 0.002358668
-#> 3   0.000674575 0.000674575
-#> 4   0.000298478 0.000298478
-#> 5   0.009101157 0.009101157
-#> ...         ...         ...
-#> 20  0.000151856 0.000151856
-#> 21  0.031880296 0.031880296
-#> 22  0.012769276 0.012769276
-#> 23  0.024087057 0.024087057
-#> 24  0.005341883 0.005341883
+#>      bliss_score hsa_score
+#>        <numeric> <numeric>
+#> 1   0.1413947493  0.220456
+#> 2   0.0000469716  0.116998
+#> 3   0.1580962320  0.181277
+#> 4   0.0001400437  0.070816
+#> 5   0.1564974526  0.210131
+#> ...          ...       ...
+#> 20  0.0000662899 0.0986801
+#> 21  0.3292018804 0.3401732
+#> 22  0.0000370882 0.1718682
+#> 23  0.4231324920 0.4287460
+#> 24  0.0000362476 0.2064068
 ```
 
 `bliss_score > 0` and `hsa_score > 0` indicate synergy.
@@ -604,7 +604,7 @@ scores_df[, c("row", "column", "normalization_type", "bliss_score", "hsa_score")
 and
 [`hss_fit_fn()`](https://gdrplatform.github.io/gDRcore/reference/hss_fit_fn.md)
 are lower-level fit functions for
-[`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 that compute synergy scores directly from the raw Averaged data, without
 requiring prior SA curve fits.
 
@@ -722,18 +722,18 @@ musyc_df <- BumpyMatrix::unsplitAsDataFrame(
 musyc_df[, c("row", "column", "normalization_type",
              "alpha12", "alpha21", "beta", "r2")]
 #> DataFrame with 4 rows and 7 columns
-#>           row      column normalization_type       alpha12             alpha21
-#>   <character> <character>        <character>     <numeric>           <numeric>
-#> 1       DrugA   CellLine1                 GR 30145.4322348 744809157980.041504
-#> 2       DrugA   CellLine1                 RV     3.3567623            0.963594
-#> 3       DrugB   CellLine1                 GR     7.2462981            0.338532
-#> 4       DrugB   CellLine1                 RV     0.0128681            0.295303
+#>           row      column normalization_type      alpha12              alpha21
+#>   <character> <character>        <character>    <numeric>            <numeric>
+#> 1       DrugA   CellLine1                 GR 30145.433476 394440123733.4261475
+#> 2       DrugA   CellLine1                 RV     3.356148            0.9636621
+#> 3       DrugB   CellLine1                 GR     7.246754            0.3385268
+#> 4       DrugB   CellLine1                 RV     0.792896            0.0333442
 #>        beta        r2
 #>   <numeric> <numeric>
 #> 1 -0.852232  0.997432
 #> 2  1.225538  0.998352
 #> 3  1.205367  0.982340
-#> 4  1.797505  0.999337
+#> 4  1.823369  0.999359
 ```
 
 ------------------------------------------------------------------------
@@ -741,7 +741,7 @@ musyc_df[, c("row", "column", "normalization_type",
 ## Efficient multi-fit: apply_fits()
 
 When several fit functions operate on the **same input assay**, use
-[`apply_fits()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.html)
+[`apply_fits()`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.html)
 to traverse each BumpyMatrix cell **once** and apply all functions in
 that single pass.
 
@@ -760,7 +760,7 @@ assayNames(combo_multi)
 ```
 
 Both assays are written in one traversal — equivalent to chaining two
-[`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 calls but without the overhead of a second unsplit + iteration.
 
 ### Shared pre-computation pattern
@@ -856,16 +856,16 @@ unique(rv_df$normalization_type)
 
 ## A new assay
 
-[`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 does not need drugs and cell lines. Any SE whose cells hold a long table
 will do, once a fit profile tells
-[`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 how to slice the cells. The example below is a biochemical screen:
 compounds × targets, percent activity over a dilution series.
 
 ### From a long table to an SE
 
-[`convert_dt_to_se()`](https://gdrplatform.github.io/gDRstyle/reference/convert_dt_to_se.html)
+[`convert_dt_to_se()`](https://gdrplatform.github.io/gDRutils/reference/convert_dt_to_se.html)
 puts the row and column identifiers into `rowData` and `colData` and
 nests the remaining columns in one BumpyMatrix assay.
 
@@ -988,11 +988,15 @@ se_fit <- fit_SE.timecourse(
 Starting from raw data,
 [`runDrugResponseProcessingPipeline()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
 recognizes time-course plates by repeated readings of a well, starting
-at time zero, and returns them as a `"time-course"` experiment ending at
-the `LogFoldChange` assay, ready for this call:
+at time zero, and returns them as a `"time-course"` experiment. Next to
+the `LogFoldChange` assay it holds the `Normalized`, `Averaged` and
+`Metrics` assays of the standard steps, with RV and GR as
+`normalization_type` and the windows given as `periods` as `period`
+(without `periods`, one window `"all"` covers the whole series). The
+same object is ready for this call:
 
 ``` r
-mae <- runDrugResponseProcessingPipeline(merged_dt)  # output of merge_data()
+mae <- runDrugResponseProcessingPipeline(merged_dt, periods = periods)  # output of merge_data()
 se_fit <- fit_SE.timecourse(mae[["time-course"]],
                             periods = periods,
                             normalization_map = norm_map)
@@ -1065,7 +1069,7 @@ The stages can also be run separately, which is the same two-step
 workflow as
 [`average_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
 →
-[`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 for single-agent data.
 [`compute_growth_rates()`](https://gdrplatform.github.io/gDRcore/reference/compute_growth_rates.md)
 returns the growth rate table — one row per
@@ -1107,12 +1111,12 @@ are recorded in the provenance of the output (see below).
 - **`untreated_tag` from `gDRutils`** — DMSO detection uses
   `get_env_identifiers("untreated_tag")` rather than hardcoded strings.
 - **Two profiles, one
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
   pass** — `"time-course"` supplies the default input assay of stage 1,
   `"time-course-metrics"` drives the stage 2 slicing. Stage 1 aggregates
   replicates and normalises against control wells that live in *other*
   BumpyMatrix cells, so it cannot be expressed as an
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
   pass; that is why it is pluggable through `rate_fn` instead. See
   GDR-3506 for the planned multi-stage profile model.
 
@@ -1121,9 +1125,9 @@ are recorded in the provenance of the output (see below).
 ## Provenance: how each fit was produced
 
 Every call to
-[`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.html)
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 and
-[`apply_fits()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.html)
+[`apply_fits()`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.html)
 stores the recipe of the fit in `metadata(se)$provenance`: the function
 that produced it, the arguments it got, and the call settings.
 [`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md),
@@ -1153,7 +1157,7 @@ gDRutils::summarize_fit_provenance(prov_se)
 #>                                               fn solver
 #>                                           <char> <char>
 #> 1:  gDRutils::fit_drug_response_metrics (1.13.4)    drc
-#> 2: gDRutils::fit_drug_response_metrics (1.13.12)    drc
+#> 2: gDRutils::fit_drug_response_metrics (1.13.28)    drc
 #>                                                                                                        fit_args
 #>                                                                                                          <char>
 #> 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1
@@ -1176,7 +1180,7 @@ recipe$fn[c("name", "package", "version")]
 #> [1] "gDRutils"
 #> 
 #> $version
-#> [1] "1.13.12"
+#> [1] "1.13.28"
 recipe$fn$info$model
 #> [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)"
 recipe$fit_args
@@ -1188,7 +1192,7 @@ A function from an installed package is stored by reference (package,
 name, version and a hash of its code). A function written in the session
 is stored as source code, together with the values it reads from its
 environment.
-[`check_reproducibility()`](https://gdrplatform.github.io/gDRstyle/reference/check_reproducibility.html)
+[`check_reproducibility()`](https://gdrplatform.github.io/gDRutils/reference/check_reproducibility.html)
 re-runs each recorded fit and compares the results; it evaluates stored
 source code only with `allow_source = TRUE`, since the object may come
 from someone else:
@@ -1201,11 +1205,11 @@ gDRutils::check_reproducibility(prov_se)
 #> 2: custom_hill hill_loose 619a8233dc7f         TRUE    200
 #>                                                                                                                                                                         detail
 #>                                                                                                                                                                         <char>
-#> 1: Column 'ec50': Mean relative difference: 0.0000002688453; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.12 is installed; results may differ
+#> 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.28 is installed; results may differ
 #> 2:                                                                                                                                                               results match
 ```
 
-[`set_fit_fn_info()`](https://gdrplatform.github.io/gDRstyle/reference/set_fit_fn_info.html)
+[`set_fit_fn_info()`](https://gdrplatform.github.io/gDRutils/reference/set_fit_fn_info.html)
 attaches a short description of what a fit function computes, which is
 copied into its recipe:
 
@@ -1287,8 +1291,8 @@ apply_fits(
 
 | Function | Model | Equivalent to | Key output columns |
 |----|----|----|----|
-| [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html) | 3p LL.3u, `x_0 = 1` | [`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md) | `ec50`, `xc50`, `h`, `r2`, `x_mean`, `x_AOC`, `fit_type = "DRC3pHillFitModelFixS0"` |
-| [`fit_drug_response_metrics_4p()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics_4p.html) | 4p LL.4, `x_0` free | — (extended variant) | `ec50`, `xc50`, `h`, `r2`, `x_0`, `x_mean`, `fit_type = "DRC4pHillFitModel"` |
+| [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html) | 3p LL.3u, `x_0 = 1` | [`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md) | `ec50`, `xc50`, `h`, `r2`, `x_mean`, `x_AOC`, `fit_type = "DRC3pHillFitModelFixS0"` |
+| [`fit_drug_response_metrics_4p()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics_4p.html) | 4p LL.4, `x_0` free | — (extended variant) | `ec50`, `xc50`, `h`, `r2`, `x_0`, `x_mean`, `fit_type = "DRC4pHillFitModel"` |
 
 #### Combination scoring
 
@@ -1318,7 +1322,7 @@ is a thin wrapper that calls all four in order.
 when you have a fully fitted SE (after
 [`fit_SE.combinations()`](https://gdrplatform.github.io/gDRcore/reference/fit_SE.combinations.md)
 or
-[`apply_fit_to_se()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit_to_se.html))
+[`apply_fit_to_se()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.html))
 and want scores numerically consistent with the standard gDR pipeline. -
 Use
 [`bliss_fit_fn()`](https://gdrplatform.github.io/gDRcore/reference/bliss_fit_fn.md)
@@ -1360,9 +1364,9 @@ sessionInfo()
 #>  [5] GenomicRanges_1.67.0        Seqinfo_1.5.0              
 #>  [7] IRanges_2.49.0              S4Vectors_0.53.1           
 #>  [9] BiocGenerics_0.61.1         generics_0.1.4             
-#> [11] MatrixGenerics_1.27.0       matrixStats_1.5.0          
-#> [13] gDRutils_1.13.12            gDRtestData_1.13.4         
-#> [15] gDRcore_1.13.14             BiocStyle_2.43.0           
+#> [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          
+#> [13] gDRutils_1.13.28            gDRtestData_1.13.5         
+#> [15] gDRcore_1.13.31             BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] xfun_0.63                   bslib_0.12.0               
@@ -1370,7 +1374,7 @@ sessionInfo()
 #>  [5] sandwich_3.1-3              parallel_4.6.2             
 #>  [7] drc_4.0-0                   Matrix_1.7-6               
 #>  [9] checkmate_2.3.4             RColorBrewer_1.1-3         
-#> [11] desc_1.4.3                  RcppParallel_6.2.1         
+#> [11] desc_1.4.3                  RcppParallel_6.2.2         
 #> [13] lifecycle_1.0.5             farver_2.1.2               
 #> [15] compiler_4.6.2              textshaping_1.1.0          
 #> [17] codetools_0.2-20            carData_3.0-6              
@@ -1378,7 +1382,7 @@ sessionInfo()
 #> [21] yaml_2.3.12                 charport_0.3.0             
 #> [23] Formula_1.2-6               pkgdown_2.2.1              
 #> [25] car_3.1-5                   jquerylib_0.1.4            
-#> [27] MASS_7.3-66                 BiocParallel_1.49.0        
+#> [27] MASS_7.3-66                 BiocParallel_1.48.0.1      
 #> [29] DelayedArray_0.41.0         cachem_1.1.0               
 #> [31] multcomp_1.4-32             abind_1.4-8                
 #> [33] qs2_0.5.0                   gtools_3.9.5               
@@ -1386,17 +1390,17 @@ sessionInfo()
 #> [37] bookdown_0.48               splines_4.6.2              
 #> [39] fastmap_1.2.0               grid_4.6.2                 
 #> [41] cli_3.6.6                   SparseArray_1.15.0         
-#> [43] S4Arrays_1.15.0             survival_3.8-12            
+#> [43] S4Arrays_1.15.3             survival_3.8-12            
 #> [45] TH.data_1.1-5               scales_1.4.0               
 #> [47] backports_1.5.1             plotrix_3.8-14             
 #> [49] lambda.r_1.2.6              rmarkdown_2.32             
 #> [51] XVector_0.55.0              otel_0.3.0                 
 #> [53] futile.logger_1.4.9         zoo_1.9-1                  
-#> [55] ragg_1.5.2                  evaluate_1.0.5             
-#> [57] knitr_1.52                  MultiAssayExperiment_1.41.1
+#> [55] ragg_1.6.0                  evaluate_1.0.5             
+#> [57] knitr_1.52                  MultiAssayExperiment_1.41.2
 #> [59] futile.options_1.0.1        rlang_1.3.0                
 #> [61] Rcpp_1.1.2                  glue_1.8.1                 
 #> [63] formatR_1.14                BiocManager_1.30.27        
 #> [65] jsonlite_2.0.0              R6_2.6.1                   
-#> [67] systemfonts_1.3.5           fs_2.1.0
+#> [67] systemfonts_1.3.6           fs_2.1.0
 ```

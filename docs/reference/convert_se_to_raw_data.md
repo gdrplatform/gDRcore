@@ -20,6 +20,14 @@ convert_se_to_raw_data(se)
 
 data.table with raw data
 
+## Details
+
+A reading that is both a treated well and a control comes back from both
+assays: the vehicle wells of a time-course SE are rows of `"RawTreated"`
+and are also stored in `"Controls"`, once for every row of the SE. Use
+[`convert_mae_to_raw_data`](https://gdrplatform.github.io/gDRcore/reference/convert_mae_to_raw_data.md),
+which keeps one record per `record_id`, to get each reading once.
+
 ## Examples
 
 ``` r

@@ -31,7 +31,7 @@ from the package given in `annotation_package`. By default this is:
 
 - the package set in the option `gDRcore.annotation_package`, if the
   option is set;
-- `gDRinternal`, if it is installed (see below);
+- the optional default annotation package, if it is installed;
 - no package otherwise.
 
 Without an annotation package, cell lines and drugs keep their
@@ -39,10 +39,10 @@ identifiers as names, and the other annotations are set to `fill`
 (`"unknown"` by default). The reference division time of the cell lines
 is `NA`.
 
-A package other than `gDRinternal` provides the annotation as two CSV
-files in `inst/annotation_data`: `cell_lines.csv` and `drugs.csv`.
-`gDRtestData` has such files for its synthetic data and is used this way
-in the tests:
+A package other than the optional default annotation package provides
+the annotation as two CSV files in `inst/annotation_data`:
+`cell_lines.csv` and `drugs.csv`. `gDRtestData` has such files for its
+synthetic data and is used this way in the tests:
 
 ``` r
 get_cell_line_annotation(data.table::data.table(clid = "CL00011"), annotation_package = "gDRtestData")
@@ -126,15 +126,6 @@ cell_line_annotation <- get_cell_line_annotation(data.table::as.data.table(
 annotated_mae <- annotate_mae_with_cell_line(mae, cell_line_annotation)
 ```
 
-### Additional Information for Genentech/Roche Users
-
-For users within Genentech/Roche, we recommend utilizing our internal
-annotation databases. We provide the `gDRinternal` package specifically
-for internal users, which includes functions for managing internal
-annotation data. If `gDRinternal` is installed, `gDRcore` uses it as the
-source of annotation, unless the option `gDRcore.annotation_package` is
-set.
-
 ### Conclusion
 
 Proper annotation of drug and cell line data is crucial for running the
@@ -175,8 +166,8 @@ sessionInfo()
 #>  [7] cachem_1.1.0        knitr_1.52          htmltools_0.5.9    
 #> [10] rmarkdown_2.32      lifecycle_1.0.5     cli_3.6.6          
 #> [13] sass_0.5.0          pkgdown_2.2.1       textshaping_1.1.0  
-#> [16] jquerylib_0.1.4     systemfonts_1.3.5   compiler_4.6.2     
-#> [19] tools_4.6.2         ragg_1.5.2          bslib_0.12.0       
+#> [16] jquerylib_0.1.4     systemfonts_1.3.6   compiler_4.6.2     
+#> [19] tools_4.6.2         ragg_1.6.0          bslib_0.12.0       
 #> [22] evaluate_1.0.5      yaml_2.3.12         BiocManager_1.30.27
 #> [25] otel_0.3.0          jsonlite_2.0.0      rlang_1.3.0        
 #> [28] fs_2.1.0

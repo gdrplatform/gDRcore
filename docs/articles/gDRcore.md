@@ -44,6 +44,18 @@ DrugName \* drug_moa \* Concentration \* clid \* CellLineName \* Tissue
 For combination experiments, additional required fields are: \*
 Gnumber_2 \* DrugName_2 \* drug_moa_2 \* Concentration_2
 
+If these columns have other names in your data, pass the names in
+`input_identifiers`,
+e.g. `runDrugResponseProcessingPipeline(input_df, input_identifiers = c(Compound = "drug_name", Hours = "duration"))`.
+The columns are renamed to the names above, so the results carry the gDR
+names, and the mapping is kept in `metadata(se)$input_identifiers`. The
+other pipeline arguments, such as `override_untrt_controls`, can use
+your names too. The well position columns are not mapped (name them
+`WellRow` and `WellColumn`), and custom untreated tags are still set
+with
+[`gDRutils::set_env_identifier()`](https://gdrplatform.github.io/gDRutils/reference/identifiers.html);
+for column names that route still works but is no longer needed.
+
 gDR supports the inclusion of any additional metadata in the long table
 for the pipeline. However, the most common supported by default are:
 
@@ -249,7 +261,7 @@ combo_se_out <- apply_custom_fit(
 
 #### apply_fit_to_se() — single-agent convenience wrapper
 
-[`apply_fit_to_se()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit_to_se.html)
+[`apply_fit_to_se()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.html)
 is a convenience wrapper for the single-agent case that writes into the
 standard Metrics assay:
 
@@ -277,7 +289,7 @@ se_out <- apply_fit_to_se(
 
 | Function | Data type | Output assay | What it computes |
 |----|----|----|----|
-| [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html) | single-agent | any | 4-parameter Hill fit (mirrors `fit_SE`) |
+| [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html) | single-agent | any | 4-parameter Hill fit (mirrors `fit_SE`) |
 | [`bliss_fit_fn()`](https://gdrplatform.github.io/gDRcore/reference/bliss_fit_fn.md) | combination | any | Bliss independence score and excess |
 | [`hss_fit_fn()`](https://gdrplatform.github.io/gDRcore/reference/hss_fit_fn.md) | combination | any | Highest Single Agent score and excess |
 
@@ -306,41 +318,41 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] gDRcore_1.13.14    gDRtestData_1.13.4 BiocStyle_2.43.0  
+#> [1] gDRcore_1.13.31    gDRtestData_1.13.5 BiocStyle_2.43.0  
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] farver_2.1.2                fastmap_1.2.0              
 #>  [3] BumpyMatrix_1.23.0          TH.data_1.1-5              
 #>  [5] digest_0.6.39               lifecycle_1.0.5            
-#>  [7] gDRutils_1.13.12            survival_3.8-12            
+#>  [7] gDRutils_1.13.28            survival_3.8-12            
 #>  [9] magrittr_2.0.5              compiler_4.6.2             
 #> [11] rlang_1.3.0                 sass_0.5.0                 
 #> [13] drc_4.0-0                   tools_4.6.2                
 #> [15] plotrix_3.8-14              yaml_2.3.12                
 #> [17] data.table_1.18.6.1         knitr_1.52                 
-#> [19] lambda.r_1.2.6              S4Arrays_1.15.0            
+#> [19] lambda.r_1.2.6              S4Arrays_1.15.3            
 #> [21] DelayedArray_0.41.0         RColorBrewer_1.1-3         
 #> [23] abind_1.4-8                 multcomp_1.4-32            
-#> [25] BiocParallel_1.49.0         purrr_1.2.2                
+#> [25] BiocParallel_1.48.0.1       purrr_1.3.0                
 #> [27] BiocGenerics_0.61.1         desc_1.4.3                 
 #> [29] grid_4.6.2                  stats4_4.6.2               
 #> [31] scales_1.4.0                gtools_3.9.5               
-#> [33] MASS_7.3-66                 MultiAssayExperiment_1.41.1
+#> [33] MASS_7.3-66                 MultiAssayExperiment_1.41.2
 #> [35] SummarizedExperiment_1.45.0 cli_3.6.6                  
 #> [37] mvtnorm_1.5-0               rmarkdown_2.32             
-#> [39] ragg_1.5.2                  generics_0.1.4             
+#> [39] ragg_1.6.0                  generics_0.1.4             
 #> [41] otel_0.3.0                  readxl_1.6.0               
 #> [43] cachem_1.1.0                stringr_1.6.0              
 #> [45] splines_4.6.2               gDRimport_1.13.5           
 #> [47] assertthat_0.2.1            parallel_4.6.2             
 #> [49] formatR_1.14                BiocManager_1.30.27        
 #> [51] cellranger_1.1.0            XVector_0.55.0             
-#> [53] matrixStats_1.5.0           vctrs_0.7.3                
+#> [53] matrixStats_1.6.0           vctrs_0.7.4                
 #> [55] Matrix_1.7-6                sandwich_3.1-3             
 #> [57] jsonlite_2.0.0              carData_3.0-6              
 #> [59] bookdown_0.48               car_3.1-5                  
 #> [61] IRanges_2.49.0              S4Vectors_0.53.1           
-#> [63] Formula_1.2-6               systemfonts_1.3.5          
+#> [63] Formula_1.2-6               systemfonts_1.3.6          
 #> [65] testthat_3.3.2              jquerylib_0.1.4            
 #> [67] rematch_2.0.0               glue_1.8.1                 
 #> [69] pkgdown_2.2.1               codetools_0.2-20           

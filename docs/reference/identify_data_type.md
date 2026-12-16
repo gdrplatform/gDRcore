@@ -3,7 +3,8 @@
 Labels each row as control, single-agent, time-course or combination.
 Every row with a second drug is a combination, whatever its layout
 (matrix, co-treatment or co-dilution); the layout of a drug pair is
-given by `gDRutils::get_combo_layout`.
+given by
+[`gDRutils::get_combo_layout`](https://gdrplatform.github.io/gDRutils/reference/get_combo_layout.html).
 
 ## Usage
 

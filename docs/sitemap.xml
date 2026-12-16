@@ -24,6 +24,7 @@
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/apply_combo_scores.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/apply_custom_fit.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/apply_custom_fits.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRcore/reference/apply_input_identifiers.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/assert_cell_line_annotation.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/assert_drug_annotation.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/bliss_fit_fn.html</loc></url>
@@ -42,6 +43,7 @@
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/dot-get_untreated_tag_count.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/dot-is_time_course_plate.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/dot-map_references.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRcore/reference/dot-pair_layout.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/dot-time_course_plates.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/empty_annotation.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRcore/reference/fit_SE.combinations.html</loc></url>
