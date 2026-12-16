@@ -55,7 +55,7 @@ For combination experiments, additional required fields are:
 * drug_moa_2
 * Concentration_2
 
-If these columns have other names in your data, pass the names in `input_identifiers`, e.g. `runDrugResponseProcessingPipeline(input_df, input_identifiers = c(Compound = "drug_name", Hours = "duration"))`. The columns are renamed to the names above, so the results carry the gDR names, and the mapping is kept in `metadata(se)$input_identifiers`. Setting the names in the session with `gDRutils::set_env_identifier()` still works but is no longer needed.
+If these columns have other names in your data, pass the names in `input_identifiers`, e.g. `runDrugResponseProcessingPipeline(input_df, input_identifiers = c(Compound = "drug_name", Hours = "duration"))`. The columns are renamed to the names above, so the results carry the gDR names, and the mapping is kept in `metadata(se)$input_identifiers`. The other pipeline arguments, such as `override_untrt_controls`, can use your names too. The well position columns are not mapped (name them `WellRow` and `WellColumn`), and custom untreated tags are still set with `gDRutils::set_env_identifier()`; for column names that route still works but is no longer needed.
 
 gDR supports the inclusion of any additional metadata in the long table for the pipeline. However, the most common supported by default are:
 
