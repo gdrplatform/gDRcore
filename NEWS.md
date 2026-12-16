@@ -1,3 +1,6 @@
+## gDRcore 1.13.31 - 2026-12-16
+* add `apply_input_identifiers()` and the argument `input_identifiers` to the pipeline to run on custom column names
+
 ## gDRcore 1.13.30 - 2026-12-15
 * add a test that checks the nested identifiers and pipeline assays against each built-in experiment type
 * add an opt-in regression gate (`GDR_REGRESSION_GATE=true`) of the pipeline outputs, with a fixture and re-pin script
