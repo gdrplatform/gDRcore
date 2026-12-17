@@ -224,11 +224,12 @@ test_that("runDrugResponseProcessingPipeline processes co-dilution data as combi
   expect_false(all(codil[["fit_type"]] == "DRCTooFewPointsToFit"))
 })
 
-# Some tests below depend on where futile.logger sends the log lines, and futile.logger does not
-# settle that: appender.console() prints to the standard output up to version 1.4.3 and signals a
-# message since version 1.4.9 (unless FUTILE_LOGGER_LEGACY was set when the package was installed).
-# So these tests do not use appender.console(). They set an explicit appender and the INFO
-# threshold and restore both afterwards.
+#' Run code with an explicit appender and INFO threshold
+#'
+#' Sets the futile.logger appender and the INFO threshold for `code`, then restores both.
+#' @param appender function that takes a log line, as accepted by `futile.logger::flog.appender()`.
+#' @param code expression to evaluate while the appender is set.
+#' @return the value of `code`.
 with_logger <- function(appender, code) {
   old_appender <- futile.logger::flog.appender()
   old_threshold <- futile.logger::flog.threshold()
@@ -241,12 +242,18 @@ with_logger <- function(appender, code) {
   force(code)
 }
 
-# log lines are printed to the standard output, as appender.console() did up to futile.logger 1.4.3
+#' Run code with log lines printed to the standard output
+#'
+#' @param code expression to evaluate while the log lines are printed.
+#' @return the value of `code`.
 with_console_logger <- function(code) {
   with_logger(function(line) cat(line, sep = ""), code)
 }
 
-# log lines are signalled as messages, as appender.console() does since futile.logger 1.4.9
+#' Run code with log lines signalled as messages
+#'
+#' @param code expression to evaluate while the log lines are signalled.
+#' @return the value of `code`.
 with_message_logger <- function(code) {
   with_logger(function(line) message(line, appendLF = FALSE), code)
 }
@@ -295,7 +302,6 @@ test_that(".get_log_lines keeps the WARN, ERROR and FATAL lines of a futile.logg
   expect_identical(.get_log_lines(output, levels = "INFO"), "INFO [2026-12-13 10:00:00] info line")
   expect_identical(.get_log_lines(""), character(0))
 
-  # the layout assumed above is the one futile.logger prints by default
   printed <- with_console_logger(purrr::quietly(futile.logger::flog.warn)("a %s", "warning")$output)
   expect_match(printed, "^WARN \\[[0-9: -]+\\] a warning$")
   expect_identical(.get_log_lines(printed), printed)

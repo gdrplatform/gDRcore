@@ -51,8 +51,7 @@ run_pipeline_step <- function(run_vars,
                               if_read_intermediate_data = TRUE) {
   if (!run_vars$partial_run || !do_skip_step(step, run_vars$start_from)) {
     se <- purrr::quietly(do.call)(step_fun, step_args)
-    # Pass on WARN/ERROR/FATAL log lines from the step as messages, whether the appender printed
-    # them (se$output) or signalled them (se$messages); INFO and below stay out.
+    # Pass on WARN/ERROR/FATAL log lines from the step as messages.
     for (msg in .drop_log_messages(se$messages)) {
       message(msg, appendLF = FALSE)
     }

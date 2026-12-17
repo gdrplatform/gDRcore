@@ -118,7 +118,6 @@ test_that("merge_data merges the TSV test data of gDRimport", {
   l_data <- purrr::quietly(gDRimport::load_data)(
     td$m_file, td$t_files, td$r_files, instrument = "long_tsv"
   )$result
-  # the premise: fread keeps WellColumn of the templates as an integer
   expect_type(l_data$treatments$WellColumn, "integer")
 
   merged <- purrr::quietly(merge_data)(l_data$manifest, l_data$treatments, l_data$data)$result
