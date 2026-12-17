@@ -42,9 +42,10 @@ of diverse experimental scenarios.
 
 ### Supported Experiments:
 
-The gDR suite accommodates three primary types of experiments within the
+The gDR suite accommodates four types of experiments within the
 *[MultiAssayExperiment](https://bioconductor.org/packages/3.25/MultiAssayExperiment)*
-object:
+object, the ones returned by
+[`gDRutils::get_supported_experiments()`](https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.html):
 
 1.  `single-agent` experiment: This involves the assessment of drug
     responses to a single agent, providing insights into individual
@@ -57,7 +58,17 @@ object:
 3.  `co-dilution` experiments: Focused on studying the effects of
     diluting concentrations of compounds, codilution experiments provide
     valuable data on the concentration-dependent aspects of drug
-    responses.
+    responses. This is a legacy type that keeps objects created earlier
+    valid; the pipeline processes co-dilution data as `combination`
+    experiments.
+
+4.  `time-course` experiments: Live-cell imaging data, with cell counts
+    of the same wells over time. The pipeline stops at the
+    `LogFoldChange` assay; growth rates are computed afterwards with
+    [`compute_growth_rates()`](https://gdrplatform.github.io/gDRcore/reference/compute_growth_rates.md)
+    or
+    [`fit_SE.timecourse()`](https://gdrplatform.github.io/gDRcore/reference/fit_SE.timecourse.md)
+    of `gDRcore`.
 
 ### SummarizedExperiment objects:
 

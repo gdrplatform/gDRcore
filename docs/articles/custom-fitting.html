@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.32</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.33</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,10 +79,12 @@
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
 <p>The standard gDR pipeline fits dose-response curves using a fixed
-4-parameter log-logistic model (<code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code>). Sometimes you
-need something different: an alternative curve model, custom synergy
-metrics, Bayesian estimates, or bespoke pharmacology metrics for your
-assay.</p>
+3-parameter Hill (log-logistic) model (<code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code>): the Hill
+slope, the lower asymptote and the half-maximal concentration are
+fitted, and the upper asymptote <code>x_0</code> is fixed at 1.
+Sometimes you need something different: an alternative curve model,
+custom synergy metrics, Bayesian estimates, or bespoke pharmacology
+metrics for your assay.</p>
 <p><code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit()</a></code> and <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fits.html" class="external-link">apply_fits()</a></code> let you plug
 <strong>any R function</strong> into the gDR SE/MAE pipeline without
 touching the pipeline internals.</p>
@@ -95,8 +97,9 @@ below keeps working as written; call them as
 <p>Key properties:</p>
 <ul>
 <li>Works with <strong>single-agent</strong>,
-<strong>combination</strong>, and <strong>time-course</strong>
-data.</li>
+<strong>combination</strong>, <strong>time-course</strong> and the
+legacy <strong>co-dilution</strong> data: <code>data_type</code> names
+one of the fit profiles listed by <code><a href="https://gdrplatform.github.io/gDRutils/reference/get_fit_profiles.html" class="external-link">get_fit_profiles()</a></code>.</li>
 <li>Each fit function writes to its <strong>own named assay</strong> —
 no risk of overwriting native gDR assays (<code>"Metrics"</code>,
 <code>"scores"</code>, <code>"excess"</code>, …).</li>
@@ -443,10 +446,16 @@ assay</li>
 <span><span class="co">#&gt; 4 0.00565558   2.34960  0.995851 DRC3pHillFitModelFixS0</span></span>
 <span><span class="co">#&gt; 5        Inf   3.14371  0.991428 DRC3pHillFitModelFixS0</span></span>
 <span><span class="co">#&gt; 6        Inf   3.15994  0.991887 DRC3pHillFitModelFixS0</span></span></code></pre></div>
-<p><code>ec50</code> is the raw model parameter (concentration at
-half-maximal effect); <code>xc50</code> is the capped version (capped at
-<code>capping_fold × max(Concentration)</code>) as reported in the
-native <code>"Metrics"</code> assay.</p>
+<p><code>ec50</code> is the raw model parameter: the concentration at
+which the fitted curve is halfway between its asymptotes
+<code>x_0</code> and <code>x_inf</code>. <code>xc50</code> is the
+concentration at which the fitted curve reaches a response of 0.5 (50%
+viability for RV, the GR50 for GR), as reported in the native
+<code>"Metrics"</code> assay. It is set to <code>Inf</code> when it lies
+above <code>capping_fold × max(Concentration)</code> and to
+<code>-Inf</code> when it lies below the lowest non-zero concentration
+divided by <code>capping_fold</code> (see
+<code><a href="https://gdrplatform.github.io/gDRutils/reference/cap_xc50.html" class="external-link">gDRutils::cap_xc50()</a></code>).</p>
 </div>
 <div class="section level3">
 <h3 id="changing-the-optimiser-solvers">Changing the optimiser: solvers<a class="anchor" aria-label="anchor" href="#changing-the-optimiser-solvers"></a>
@@ -1361,7 +1370,7 @@ function in a closure, so they appear in the recipe:</p>
 <span><span class="co">#&gt;                                               fn solver</span></span>
 <span><span class="co">#&gt;                                           &lt;char&gt; &lt;char&gt;</span></span>
 <span><span class="co">#&gt; 1:  gDRutils::fit_drug_response_metrics (1.13.4)    drc</span></span>
-<span><span class="co">#&gt; 2: gDRutils::fit_drug_response_metrics (1.13.28)    drc</span></span>
+<span><span class="co">#&gt; 2: gDRutils::fit_drug_response_metrics (1.13.32)    drc</span></span>
 <span><span class="co">#&gt;                                                                                                        fit_args</span></span>
 <span><span class="co">#&gt;                                                                                                          &lt;char&gt;</span></span>
 <span><span class="co">#&gt; 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1</span></span>
@@ -1382,7 +1391,7 @@ recipes:</p>
 <span><span class="co">#&gt; [1] "gDRutils"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $version</span></span>
-<span><span class="co">#&gt; [1] "1.13.28"</span></span>
+<span><span class="co">#&gt; [1] "1.13.32"</span></span>
 <span><span class="va">recipe</span><span class="op">$</span><span class="va">fn</span><span class="op">$</span><span class="va">info</span><span class="op">$</span><span class="va">model</span></span>
 <span><span class="co">#&gt; [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)"</span></span>
 <span><span class="va">recipe</span><span class="op">$</span><span class="va">fit_args</span></span>
@@ -1403,7 +1412,7 @@ else:</p>
 <span><span class="co">#&gt; 2: custom_hill hill_loose 619a8233dc7f         TRUE    200</span></span>
 <span><span class="co">#&gt;                                                                                                                                                                         detail</span></span>
 <span><span class="co">#&gt;                                                                                                                                                                         &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.28 is installed; results may differ</span></span>
+<span><span class="co">#&gt; 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.32 is installed; results may differ</span></span>
 <span><span class="co">#&gt; 2:                                                                                                                                                               results match</span></span></code></pre></div>
 <p><code><a href="https://gdrplatform.github.io/gDRutils/reference/set_fit_fn_info.html" class="external-link">set_fit_fn_info()</a></code> attaches a short description of what a
 fit function computes, which is copied into its recipe:</p>
@@ -1731,8 +1740,8 @@ when embedding score computation inside a larger custom
 <span><span class="co">#&gt;  [7] IRanges_2.49.0              S4Vectors_0.53.1           </span></span>
 <span><span class="co">#&gt;  [9] BiocGenerics_0.61.1         generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          </span></span>
-<span><span class="co">#&gt; [13] gDRutils_1.13.28            gDRtestData_1.13.5         </span></span>
-<span><span class="co">#&gt; [15] gDRcore_1.13.32             BiocStyle_2.43.0           </span></span>
+<span><span class="co">#&gt; [13] gDRutils_1.13.32            gDRtestData_1.13.5         </span></span>
+<span><span class="co">#&gt; [15] gDRcore_1.13.33             BiocStyle_2.43.0           </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] xfun_0.63                   bslib_0.12.0               </span></span>
@@ -1756,7 +1765,7 @@ when embedding score computation inside a larger custom
 <span><span class="co">#&gt; [37] bookdown_0.48               splines_4.6.2              </span></span>
 <span><span class="co">#&gt; [39] fastmap_1.2.0               grid_4.6.2                 </span></span>
 <span><span class="co">#&gt; [41] cli_3.6.6                   SparseArray_1.15.0         </span></span>
-<span><span class="co">#&gt; [43] S4Arrays_1.15.3             survival_3.8-12            </span></span>
+<span><span class="co">#&gt; [43] S4Arrays_1.15.4             survival_3.8-12            </span></span>
 <span><span class="co">#&gt; [45] TH.data_1.1-5               scales_1.4.0               </span></span>
 <span><span class="co">#&gt; [47] backports_1.5.1             plotrix_3.8-14             </span></span>
 <span><span class="co">#&gt; [49] lambda.r_1.2.6              rmarkdown_2.32             </span></span>

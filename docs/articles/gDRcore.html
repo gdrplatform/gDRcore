@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.32</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.33</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,6 +68,8 @@
 
     
     
+<pre><code><span><span class="co">#&gt; Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by</span></span>
+<span><span class="co">#&gt; 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'</span></span></code></pre>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
@@ -196,7 +198,7 @@ which contains a variety of tools to prepare input data for
 <code>gDR</code> requires three types of data that should be used as the
 raw input: Template, Manifest, and RawData. More information about these
 three types of data can be found in our general documentation.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu">gDRimport</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRimport/reference/get_test_data.html" class="external-link">get_test_data</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>The provided dataset needs to be merged into one
 <code>data.table</code> object to be able to run the gDR pipeline. This
@@ -213,9 +215,9 @@ splits data into treatment and control assays, normalizes, averages,
 calculates gDR metrics, and finally, creates the MultiAssayExperiment
 object. This function is called
 <code>runDrugResponseProcessingPipeline</code>.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mae</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runDrugResponseProcessingPipelineFxns.html">runDrugResponseProcessingPipeline</a></span><span class="op">(</span><span class="va">input_df</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mae</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runDrugResponseProcessingPipelineFxns.html">runDrugResponseProcessingPipeline</a></span><span class="op">(</span><span class="va">input_df</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mae</span></span>
 <span><span class="co">#&gt; A MultiAssayExperiment object of 2 listed</span></span>
 <span><span class="co">#&gt;  experiments with user-defined names and respective classes.</span></span>
@@ -232,7 +234,7 @@ object. This function is called
 <span><span class="co">#&gt;  exportClass() - save data to flat files</span></span></code></pre></div>
 <p>And we can subset the MultiAssayExperiment to receive the
 SummarizedExperiment specific to any data type, e.g.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mae</span><span class="op">[[</span><span class="st">"single-agent"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="co">#&gt; class: SummarizedExperiment </span></span>
 <span><span class="co">#&gt; dim: 3 6 </span></span>
@@ -260,20 +262,26 @@ vignette to familiarize yourself with these functionalities.</p>
 <div class="section level3">
 <h3 id="custom-fitting">Custom fitting<a class="anchor" aria-label="anchor" href="#custom-fitting"></a>
 </h3>
-<p>The standard pipeline uses <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code> with a fixed
-4-parameter log-logistic model. If you need a different fitting approach
-— alternative models, Bayesian fits, or custom metrics — the
-<code><a href="../reference/apply_custom_fit.html">apply_custom_fit()</a></code> family lets you plug in any fitting
+<p>The standard pipeline uses <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code>, which fits a
+3-parameter Hill (log-logistic) model to each curve: the Hill slope
+<code>h</code>, the lower asymptote <code>x_inf</code> and the
+half-maximal concentration <code>ec50</code> are fitted, and the upper
+asymptote <code>x_0</code> is fixed at 1. If you need a different
+fitting approach (alternative models, Bayesian fits, or custom metrics),
+the <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit()</a></code> family lets you plug in any fitting
 function without modifying the pipeline internals.</p>
 <div class="section level4">
-<h4 id="apply_custom_fit-generic-interface">apply_custom_fit() — generic interface<a class="anchor" aria-label="anchor" href="#apply_custom_fit-generic-interface"></a>
+<h4 id="apply_fit-generic-interface">apply_fit(): generic interface<a class="anchor" aria-label="anchor" href="#apply_fit-generic-interface"></a>
 </h4>
-<p><code><a href="../reference/apply_custom_fit.html">apply_custom_fit()</a></code> is the primary entry point. It
-applies a user-supplied <code>fit_fn</code> to every (row × column ×
-normalization_type) triplet in the input assay and persists results into
-any named output assay. Experiment type is declared via
-<code>data_type</code>, which resolves default slicing behaviour.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p><code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit()</a></code> (from <code>gDRutils</code>, re-exported by
+<code>gDRcore</code>) is the entry point for custom fits;
+<code><a href="../reference/apply_custom_fit.html">apply_custom_fit()</a></code> is a deprecated alias that gives a
+warning and calls <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit()</a></code>. It applies a user-supplied
+<code>fit_fn</code> to every (row × column × normalization_type) triplet
+in the input assay and persists results into any named output assay.
+Experiment type is declared via <code>data_type</code>, which resolves
+default slicing behaviour.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">se</span> <span class="op">&lt;-</span> <span class="va">mae</span><span class="op">[[</span><span class="st">"single-agent"</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">my_fit_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">avg_dt</span><span class="op">)</span> <span class="op">{</span></span>
@@ -285,7 +293,7 @@ any named output assay. Experiment type is declared via
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># Results go into a custom-named assay — no collision with gDR native "Metrics"</span></span>
-<span><span class="va">se_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apply_custom_fit.html">apply_custom_fit</a></span><span class="op">(</span></span>
+<span><span class="va">se_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span></span>
 <span>  <span class="va">se</span>,</span>
 <span>  fit_fn       <span class="op">=</span> <span class="va">my_fit_fn</span>,</span>
 <span>  data_type    <span class="op">=</span> <span class="st">"single-agent"</span>,</span>
@@ -294,15 +302,15 @@ any named output assay. Experiment type is declared via
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assayNames</a></span><span class="op">(</span><span class="va">se_out</span><span class="op">)</span>   <span class="co"># includes "custom_summary"</span></span></code></pre></div>
 <p>Multiple fit functions can be applied by chaining calls:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">combo_se_out</span> <span class="op">&lt;-</span> <span class="va">combo_se</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/apply_custom_fit.html">apply_custom_fit</a></span><span class="op">(</span><span class="va">bliss_fit_fn</span>, <span class="st">"combination"</span>,</span>
-<span>                   output_assay <span class="op">=</span> <span class="st">"custom_bliss"</span>, fit_source <span class="op">=</span> <span class="st">"bliss"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/apply_custom_fit.html">apply_custom_fit</a></span><span class="op">(</span><span class="va">hss_fit_fn</span>,   <span class="st">"combination"</span>,</span>
-<span>                   output_assay <span class="op">=</span> <span class="st">"custom_hss"</span>,   fit_source <span class="op">=</span> <span class="st">"hss"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span><span class="va">bliss_fit_fn</span>, <span class="st">"combination"</span>,</span>
+<span>            output_assay <span class="op">=</span> <span class="st">"custom_bliss"</span>, fit_source <span class="op">=</span> <span class="st">"bliss"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span><span class="va">hss_fit_fn</span>,   <span class="st">"combination"</span>,</span>
+<span>            output_assay <span class="op">=</span> <span class="st">"custom_hss"</span>,   fit_source <span class="op">=</span> <span class="st">"hss"</span><span class="op">)</span></span></code></pre></div>
 <p>An optional <code>summary_fn</code> can aggregate across
 normalization types for a cell-level summary:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">synergy_summary</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fit_dt</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    mean_bliss_score <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">fit_dt</span><span class="op">$</span><span class="va">bliss_score</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
@@ -310,7 +318,7 @@ normalization types for a cell-level summary:</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">combo_se_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apply_custom_fit.html">apply_custom_fit</a></span><span class="op">(</span></span>
+<span><span class="va">combo_se_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span></span>
 <span>  <span class="va">combo_se</span>, <span class="va">bliss_fit_fn</span>, <span class="st">"combination"</span>,</span>
 <span>  output_assay  <span class="op">=</span> <span class="st">"custom_bliss"</span>,</span>
 <span>  summary_fn    <span class="op">=</span> <span class="va">synergy_summary</span>,</span>
@@ -323,7 +331,7 @@ normalization types for a cell-level summary:</p>
 </h4>
 <p><code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.html" class="external-link">apply_fit_to_se()</a></code> is a convenience wrapper for the
 single-agent case that writes into the standard Metrics assay:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">se_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.html" class="external-link">apply_fit_to_se</a></span><span class="op">(</span></span>
 <span>  <span class="va">mae</span><span class="op">[[</span><span class="st">"single-agent"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  fit_fn     <span class="op">=</span> <span class="va">fit_drug_response_metrics</span>,</span>
@@ -374,15 +382,22 @@ etc.).</li>
 <td><code><a href="https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html" class="external-link">fit_drug_response_metrics()</a></code></td>
 <td>single-agent</td>
 <td>any</td>
-<td>4-parameter Hill fit (mirrors <code>fit_SE</code>)</td>
+<td>3-parameter Hill fit, <code>x_0</code> fixed at 1 (mirrors
+<code>fit_SE</code>)</td>
 </tr>
 <tr class="even">
+<td><code><a href="https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics_4p.html" class="external-link">fit_drug_response_metrics_4p()</a></code></td>
+<td>single-agent</td>
+<td>any</td>
+<td>4-parameter Hill fit, <code>x_0</code> fitted as well</td>
+</tr>
+<tr class="odd">
 <td><code><a href="../reference/bliss_fit_fn.html">bliss_fit_fn()</a></code></td>
 <td>combination</td>
 <td>any</td>
 <td>Bliss independence score and excess</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/hss_fit_fn.html">hss_fit_fn()</a></code></td>
 <td>combination</td>
 <td>any</td>
@@ -396,7 +411,7 @@ etc.).</li>
 <div class="section level2">
 <h2 class="unnumbered" id="sessioninfo">SessionInfo<a class="anchor" aria-label="anchor" href="#sessioninfo"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
@@ -419,19 +434,19 @@ etc.).</li>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] gDRcore_1.13.32    gDRtestData_1.13.5 BiocStyle_2.43.0  </span></span>
+<span><span class="co">#&gt; [1] gDRcore_1.13.33    gDRtestData_1.13.5 BiocStyle_2.43.0  </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] farver_2.1.2                fastmap_1.2.0              </span></span>
 <span><span class="co">#&gt;  [3] BumpyMatrix_1.23.0          TH.data_1.1-5              </span></span>
 <span><span class="co">#&gt;  [5] digest_0.6.39               lifecycle_1.0.5            </span></span>
-<span><span class="co">#&gt;  [7] gDRutils_1.13.28            survival_3.8-12            </span></span>
+<span><span class="co">#&gt;  [7] gDRutils_1.13.32            survival_3.8-12            </span></span>
 <span><span class="co">#&gt;  [9] magrittr_2.0.5              compiler_4.6.2             </span></span>
 <span><span class="co">#&gt; [11] rlang_1.3.0                 sass_0.5.0                 </span></span>
 <span><span class="co">#&gt; [13] drc_4.0-0                   tools_4.6.2                </span></span>
 <span><span class="co">#&gt; [15] plotrix_3.8-14              yaml_2.3.12                </span></span>
 <span><span class="co">#&gt; [17] data.table_1.18.6.1         knitr_1.52                 </span></span>
-<span><span class="co">#&gt; [19] lambda.r_1.2.6              S4Arrays_1.15.3            </span></span>
+<span><span class="co">#&gt; [19] lambda.r_1.2.6              S4Arrays_1.15.4            </span></span>
 <span><span class="co">#&gt; [21] DelayedArray_0.41.0         RColorBrewer_1.1-3         </span></span>
 <span><span class="co">#&gt; [23] abind_1.4-8                 multcomp_1.4-32            </span></span>
 <span><span class="co">#&gt; [25] BiocParallel_1.48.0.1       purrr_1.3.0                </span></span>
@@ -444,7 +459,7 @@ etc.).</li>
 <span><span class="co">#&gt; [39] ragg_1.6.0                  generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [41] otel_0.3.0                  readxl_1.6.0               </span></span>
 <span><span class="co">#&gt; [43] cachem_1.1.0                stringr_1.6.0              </span></span>
-<span><span class="co">#&gt; [45] splines_4.6.2               gDRimport_1.13.5           </span></span>
+<span><span class="co">#&gt; [45] splines_4.6.2               gDRimport_1.13.6           </span></span>
 <span><span class="co">#&gt; [47] assertthat_0.2.1            parallel_4.6.2             </span></span>
 <span><span class="co">#&gt; [49] formatR_1.14                BiocManager_1.30.27        </span></span>
 <span><span class="co">#&gt; [51] cellranger_1.1.0            XVector_0.55.0             </span></span>

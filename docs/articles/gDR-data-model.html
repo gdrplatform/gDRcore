@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.32</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.33</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,9 +108,10 @@ of diverse experimental scenarios.</p>
 <div class="section level3">
 <h3 id="supported-experiments">Supported Experiments:<a class="anchor" aria-label="anchor" href="#supported-experiments"></a>
 </h3>
-<p>The gDR suite accommodates three primary types of experiments within
-the <em><a href="https://bioconductor.org/packages/3.25/MultiAssayExperiment" class="external-link">MultiAssayExperiment</a></em>
-object:</p>
+<p>The gDR suite accommodates four types of experiments within the
+<em><a href="https://bioconductor.org/packages/3.25/MultiAssayExperiment" class="external-link">MultiAssayExperiment</a></em>
+object, the ones returned by
+<code><a href="https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.html" class="external-link">gDRutils::get_supported_experiments()</a></code>:</p>
 <ol style="list-style-type: decimal">
 <li><p><code>single-agent</code> experiment: This involves the
 assessment of drug responses to a single agent, providing insights into
@@ -121,7 +122,14 @@ combined drug treatments and their effects.</p></li>
 <li><p><code>co-dilution</code> experiments: Focused on studying the
 effects of diluting concentrations of compounds, codilution experiments
 provide valuable data on the concentration-dependent aspects of drug
-responses.</p></li>
+responses. This is a legacy type that keeps objects created earlier
+valid; the pipeline processes co-dilution data as
+<code>combination</code> experiments.</p></li>
+<li><p><code>time-course</code> experiments: Live-cell imaging data,
+with cell counts of the same wells over time. The pipeline stops at the
+<code>LogFoldChange</code> assay; growth rates are computed afterwards
+with <code><a href="../reference/compute_growth_rates.html">compute_growth_rates()</a></code> or
+<code><a href="../reference/fit_SE.timecourse.html">fit_SE.timecourse()</a></code> of <code>gDRcore</code>.</p></li>
 </ol>
 </div>
 <div class="section level3">

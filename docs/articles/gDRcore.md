@@ -1,5 +1,8 @@
 # gDRcore
 
+    #> Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by
+    #> 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'
+
 ## Overview
 
 The `gDRcore` is part of the `gDR` suite. The package provides a set of
@@ -191,21 +194,28 @@ these functionalities.
 ### Custom fitting
 
 The standard pipeline uses
-[`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
-with a fixed 4-parameter log-logistic model. If you need a different
-fitting approach — alternative models, Bayesian fits, or custom metrics
-— the
-[`apply_custom_fit()`](https://gdrplatform.github.io/gDRcore/reference/apply_custom_fit.md)
+[`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md),
+which fits a 3-parameter Hill (log-logistic) model to each curve: the
+Hill slope `h`, the lower asymptote `x_inf` and the half-maximal
+concentration `ec50` are fitted, and the upper asymptote `x_0` is fixed
+at 1. If you need a different fitting approach (alternative models,
+Bayesian fits, or custom metrics), the
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 family lets you plug in any fitting function without modifying the
 pipeline internals.
 
-#### apply_custom_fit() — generic interface
+#### apply_fit(): generic interface
 
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
+(from `gDRutils`, re-exported by `gDRcore`) is the entry point for
+custom fits;
 [`apply_custom_fit()`](https://gdrplatform.github.io/gDRcore/reference/apply_custom_fit.md)
-is the primary entry point. It applies a user-supplied `fit_fn` to every
-(row × column × normalization_type) triplet in the input assay and
-persists results into any named output assay. Experiment type is
-declared via `data_type`, which resolves default slicing behaviour.
+is a deprecated alias that gives a warning and calls
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html).
+It applies a user-supplied `fit_fn` to every (row × column ×
+normalization_type) triplet in the input assay and persists results into
+any named output assay. Experiment type is declared via `data_type`,
+which resolves default slicing behaviour.
 
 ``` r
 se <- mae[["single-agent"]]
@@ -219,7 +229,7 @@ my_fit_fn <- function(avg_dt) {
 }
 
 # Results go into a custom-named assay — no collision with gDR native "Metrics"
-se_out <- apply_custom_fit(
+se_out <- apply_fit(
   se,
   fit_fn       = my_fit_fn,
   data_type    = "single-agent",
@@ -233,10 +243,10 @@ Multiple fit functions can be applied by chaining calls:
 
 ``` r
 combo_se_out <- combo_se |>
-  apply_custom_fit(bliss_fit_fn, "combination",
-                   output_assay = "custom_bliss", fit_source = "bliss") |>
-  apply_custom_fit(hss_fit_fn,   "combination",
-                   output_assay = "custom_hss",   fit_source = "hss")
+  apply_fit(bliss_fit_fn, "combination",
+            output_assay = "custom_bliss", fit_source = "bliss") |>
+  apply_fit(hss_fit_fn,   "combination",
+            output_assay = "custom_hss",   fit_source = "hss")
 ```
 
 An optional `summary_fn` can aggregate across normalization types for a
@@ -250,7 +260,7 @@ synergy_summary <- function(fit_dt) {
   )
 }
 
-combo_se_out <- apply_custom_fit(
+combo_se_out <- apply_fit(
   combo_se, bliss_fit_fn, "combination",
   output_assay  = "custom_bliss",
   summary_fn    = synergy_summary,
@@ -289,7 +299,8 @@ se_out <- apply_fit_to_se(
 
 | Function | Data type | Output assay | What it computes |
 |----|----|----|----|
-| [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html) | single-agent | any | 4-parameter Hill fit (mirrors `fit_SE`) |
+| [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html) | single-agent | any | 3-parameter Hill fit, `x_0` fixed at 1 (mirrors `fit_SE`) |
+| [`fit_drug_response_metrics_4p()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics_4p.html) | single-agent | any | 4-parameter Hill fit, `x_0` fitted as well |
 | [`bliss_fit_fn()`](https://gdrplatform.github.io/gDRcore/reference/bliss_fit_fn.md) | combination | any | Bliss independence score and excess |
 | [`hss_fit_fn()`](https://gdrplatform.github.io/gDRcore/reference/hss_fit_fn.md) | combination | any | Highest Single Agent score and excess |
 
@@ -318,19 +329,19 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] gDRcore_1.13.32    gDRtestData_1.13.5 BiocStyle_2.43.0  
+#> [1] gDRcore_1.13.33    gDRtestData_1.13.5 BiocStyle_2.43.0  
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] farver_2.1.2                fastmap_1.2.0              
 #>  [3] BumpyMatrix_1.23.0          TH.data_1.1-5              
 #>  [5] digest_0.6.39               lifecycle_1.0.5            
-#>  [7] gDRutils_1.13.28            survival_3.8-12            
+#>  [7] gDRutils_1.13.32            survival_3.8-12            
 #>  [9] magrittr_2.0.5              compiler_4.6.2             
 #> [11] rlang_1.3.0                 sass_0.5.0                 
 #> [13] drc_4.0-0                   tools_4.6.2                
 #> [15] plotrix_3.8-14              yaml_2.3.12                
 #> [17] data.table_1.18.6.1         knitr_1.52                 
-#> [19] lambda.r_1.2.6              S4Arrays_1.15.3            
+#> [19] lambda.r_1.2.6              S4Arrays_1.15.4            
 #> [21] DelayedArray_0.41.0         RColorBrewer_1.1-3         
 #> [23] abind_1.4-8                 multcomp_1.4-32            
 #> [25] BiocParallel_1.48.0.1       purrr_1.3.0                
@@ -343,7 +354,7 @@ sessionInfo()
 #> [39] ragg_1.6.0                  generics_0.1.4             
 #> [41] otel_0.3.0                  readxl_1.6.0               
 #> [43] cachem_1.1.0                stringr_1.6.0              
-#> [45] splines_4.6.2               gDRimport_1.13.5           
+#> [45] splines_4.6.2               gDRimport_1.13.6           
 #> [47] assertthat_0.2.1            parallel_4.6.2             
 #> [49] formatR_1.14                BiocManager_1.30.27        
 #> [51] cellranger_1.1.0            XVector_0.55.0             

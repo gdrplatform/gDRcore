@@ -1,8 +1,9 @@
 # Carry the concentration units of an import in its record
 
 The unit of each drug is resolved at import (see
-`gDRimport::resolve_concentration_units()`) and travels with the table
-in the import record, the `gDR_import` attribute that
+[`gDRimport::resolve_concentration_units()`](https://gdrplatform.github.io/gDRimport/reference/resolve_concentration_units.html))
+and travels with the table in the import record, the `gDR_import`
+attribute that
 [`merge_data()`](https://gdrplatform.github.io/gDRcore/reference/merge_data.md)
 and the annotation functions keep. `set_import_units()` puts the units
 into that record, in the element `units`, and `warn_assumed_units()`

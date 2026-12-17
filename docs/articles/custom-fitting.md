@@ -12,11 +12,13 @@ library(data.table)
 ## Overview
 
 The standard gDR pipeline fits dose-response curves using a fixed
-4-parameter log-logistic model
-([`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)).
-Sometimes you need something different: an alternative curve model,
-custom synergy metrics, Bayesian estimates, or bespoke pharmacology
-metrics for your assay.
+3-parameter Hill (log-logistic) model
+([`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)):
+the Hill slope, the lower asymptote and the half-maximal concentration
+are fitted, and the upper asymptote `x_0` is fixed at 1. Sometimes you
+need something different: an alternative curve model, custom synergy
+metrics, Bayesian estimates, or bespoke pharmacology metrics for your
+assay.
 
 [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
 and
@@ -34,8 +36,10 @@ in new code.
 
 Key properties:
 
-- Works with **single-agent**, **combination**, and **time-course**
-  data.
+- Works with **single-agent**, **combination**, **time-course** and the
+  legacy **co-dilution** data: `data_type` names one of the fit profiles
+  listed by
+  [`get_fit_profiles()`](https://gdrplatform.github.io/gDRutils/reference/get_fit_profiles.html).
 - Each fit function writes to its **own named assay** — no risk of
   overwriting native gDR assays (`"Metrics"`, `"scores"`, `"excess"`,
   …).
@@ -348,10 +352,14 @@ head(hill_df[, c("row", "column", "normalization_type",
 #> 6        Inf   3.15994  0.991887 DRC3pHillFitModelFixS0
 ```
 
-`ec50` is the raw model parameter (concentration at half-maximal
-effect); `xc50` is the capped version (capped at
-`capping_fold × max(Concentration)`) as reported in the native
-`"Metrics"` assay.
+`ec50` is the raw model parameter: the concentration at which the fitted
+curve is halfway between its asymptotes `x_0` and `x_inf`. `xc50` is the
+concentration at which the fitted curve reaches a response of 0.5 (50%
+viability for RV, the GR50 for GR), as reported in the native
+`"Metrics"` assay. It is set to `Inf` when it lies above
+`capping_fold × max(Concentration)` and to `-Inf` when it lies below the
+lowest non-zero concentration divided by `capping_fold` (see
+[`gDRutils::cap_xc50()`](https://gdrplatform.github.io/gDRutils/reference/cap_xc50.html)).
 
 ### Changing the optimiser: solvers
 
@@ -1157,7 +1165,7 @@ gDRutils::summarize_fit_provenance(prov_se)
 #>                                               fn solver
 #>                                           <char> <char>
 #> 1:  gDRutils::fit_drug_response_metrics (1.13.4)    drc
-#> 2: gDRutils::fit_drug_response_metrics (1.13.28)    drc
+#> 2: gDRutils::fit_drug_response_metrics (1.13.32)    drc
 #>                                                                                                        fit_args
 #>                                                                                                          <char>
 #> 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1
@@ -1180,7 +1188,7 @@ recipe$fn[c("name", "package", "version")]
 #> [1] "gDRutils"
 #> 
 #> $version
-#> [1] "1.13.28"
+#> [1] "1.13.32"
 recipe$fn$info$model
 #> [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)"
 recipe$fit_args
@@ -1205,7 +1213,7 @@ gDRutils::check_reproducibility(prov_se)
 #> 2: custom_hill hill_loose 619a8233dc7f         TRUE    200
 #>                                                                                                                                                                         detail
 #>                                                                                                                                                                         <char>
-#> 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.28 is installed; results may differ
+#> 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.32 is installed; results may differ
 #> 2:                                                                                                                                                               results match
 ```
 
@@ -1365,8 +1373,8 @@ sessionInfo()
 #>  [7] IRanges_2.49.0              S4Vectors_0.53.1           
 #>  [9] BiocGenerics_0.61.1         generics_0.1.4             
 #> [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          
-#> [13] gDRutils_1.13.28            gDRtestData_1.13.5         
-#> [15] gDRcore_1.13.32             BiocStyle_2.43.0           
+#> [13] gDRutils_1.13.32            gDRtestData_1.13.5         
+#> [15] gDRcore_1.13.33             BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] xfun_0.63                   bslib_0.12.0               
@@ -1390,7 +1398,7 @@ sessionInfo()
 #> [37] bookdown_0.48               splines_4.6.2              
 #> [39] fastmap_1.2.0               grid_4.6.2                 
 #> [41] cli_3.6.6                   SparseArray_1.15.0         
-#> [43] S4Arrays_1.15.3             survival_3.8-12            
+#> [43] S4Arrays_1.15.4             survival_3.8-12            
 #> [45] TH.data_1.1-5               scales_1.4.0               
 #> [47] backports_1.5.1             plotrix_3.8-14             
 #> [49] lambda.r_1.2.6              rmarkdown_2.32             

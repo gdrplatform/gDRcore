@@ -1,5 +1,16 @@
 # Changelog
 
+## gDRcore 1.13.33 - 2026-12-16
+
+- fix
+  [`merge_data()`](https://gdrplatform.github.io/gDRcore/reference/merge_data.md)
+  failing on templates read from TSV files, whose `WellColumn` is an
+  integer
+- fix the pipeline dropping the WARN and ERROR log lines of its steps;
+  they reach the console, INFO lines stay out
+- fix the vignettes on the fit model, the custom-fit entry point and the
+  list of experiment types
+
 ## gDRcore 1.13.32 - 2026-12-16
 
 - add
