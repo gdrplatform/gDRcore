@@ -134,6 +134,10 @@ merge_data <- function(manifest, treatments, data,
   # should not happen
   stopifnot(NROW(cleanedup_metadata) == NROW(df_metadata_trimmed))
 
+  # Cast WellColumn to character to match the data.
+  if ("WellColumn" %in% names(cleanedup_metadata)) {
+    cleanedup_metadata$WellColumn <- as.character(cleanedup_metadata$WellColumn)
+  }
   data$WellColumn <- as.character(data$WellColumn)
 
   # Merge Data and Metadata
