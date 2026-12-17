@@ -1,5 +1,16 @@
 # Changelog
 
+## gDRcore 1.13.34 - 2026-12-17
+
+- make
+  [`set_import_units()`](https://gdrplatform.github.io/gDRcore/reference/import_units.md)
+  stop at import for a `converted` unit without `converted_from` or
+  another source with one
+- use
+  [`gDRutils::get_drug_units()`](https://gdrplatform.github.io/gDRutils/reference/drug_units.html)
+  to read the unit record of an experiment, so that its schema is read
+  by gDRutils only
+
 ## gDRcore 1.13.33 - 2026-12-16
 
 - fix
