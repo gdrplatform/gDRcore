@@ -230,6 +230,7 @@ test_that("runDrugResponseProcessingPipeline processes co-dilution data as combi
 #' @param appender function that takes a log line, as accepted by `futile.logger::flog.appender()`.
 #' @param code expression to evaluate while the appender is set.
 #' @return the value of `code`.
+#' @noRd
 with_logger <- function(appender, code) {
   old_appender <- futile.logger::flog.appender()
   old_threshold <- futile.logger::flog.threshold()
@@ -246,6 +247,7 @@ with_logger <- function(appender, code) {
 #'
 #' @param code expression to evaluate while the log lines are printed.
 #' @return the value of `code`.
+#' @noRd
 with_console_logger <- function(code) {
   with_logger(function(line) cat(line, sep = ""), code)
 }
@@ -254,6 +256,7 @@ with_console_logger <- function(code) {
 #'
 #' @param code expression to evaluate while the log lines are signalled.
 #' @return the value of `code`.
+#' @noRd
 with_message_logger <- function(code) {
   with_logger(function(line) message(line, appendLF = FALSE), code)
 }
