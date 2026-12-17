@@ -86,6 +86,43 @@ test_that("set_import_units puts the units into the import record, and checks th
 })
 
 
+test_that("set_import_units applies the rules of the stored record to converted_from at import", {
+  dt <- data.table::data.table(Gnumber = c("G1", "G2", "G3"), Concentration = 1)
+  units <- function(source, converted_from) {
+    data.frame(drug = c("G1", "G2", "G3"), unit = "nM", source = source, level = "run",
+               converted_from = converted_from, stringsAsFactors = FALSE)
+  }
+  # a converted unit keeps the unit it had: the column is missing, or empty for the drug
+  no_column <- units(c("converted", "declared", "declared"), NA_character_)[, -5L]
+  expect_error(set_import_units(dt, no_column),
+               "source 'converted' without 'converted_from' for drug\\(s\\) 'G1'")
+  expect_error(set_import_units(dt, units(c("declared", "converted", "converted"), c(NA, "uM", NA))),
+               "source 'converted' without 'converted_from' for drug\\(s\\) 'G3'")
+  # no other source has one
+  expect_error(set_import_units(dt, units("declared", c("uM", NA, NA))),
+               "'converted_from' for drug\\(s\\) 'G1', whose source is not 'converted'")
+  expect_error(set_import_units(dt, units(c("read", "assumed", "declared"), c(NA, "uM", "pM"))),
+               "'converted_from' for drug\\(s\\) 'G2', 'G3', whose source is not 'converted'")
+  # the drugs are named up to ten
+  many <- data.table::data.table(Gnumber = sprintf("G%02d", 1:12), Concentration = 1)
+  expect_error(
+    set_import_units(many, data.frame(drug = many$Gnumber, unit = "nM", source = "converted", level = "run")),
+    "'G10' and 2 more"
+  )
+
+  # the valid forms pass: a converted unit with its origin, and no origin for the other sources
+  ok <- set_import_units(dt, units(c("converted", "declared", "read"), c("uM", NA, NA)))
+  expect_identical(attr(ok, "gDR_import")$units$converted_from, c("uM", NA, NA))
+  set_import_units(dt, units("assumed", NA_character_))
+  expect_identical(attr(dt, "gDR_import")$units$source, rep("assumed", 3L))
+  set_import_units(dt, units("declared", NA_character_)[, -5L])
+  expect_null(attr(dt, "gDR_import")$units$converted_from)
+  # a table that is refused keeps the record of the table unchanged
+  expect_error(set_import_units(dt, no_column))
+  expect_identical(attr(dt, "gDR_import")$units$source, rep("declared", 3L))
+})
+
+
 test_that("warn_assumed_units warns once, with a class, naming the drugs that were assumed", {
   dt <- data.table::data.table(Gnumber = c("G1", "G2", "G3"), Concentration = 1)
   set_import_units(dt, .units_table(c("G1", "G2", "G3"), "uM", c("declared", "assumed", "assumed"),
@@ -446,12 +483,60 @@ test_that("experiments that disagree on the unit of a drug are refused, equal un
 })
 
 
-test_that("a unit record of a newer schema is not copied", {
+test_that("a unit record of a newer schema is refused by the reader of gDRutils, not by gDRcore", {
   raw <- .raw_small()
   set_import_units(raw, .units_table(.drugs_of(raw), "nM", "declared", "run"))
   se <- .run(raw)[[1]]
   S4Vectors::metadata(se)$drug_units$schema_version <- 2L
-  expect_error(.units_of_se(se), "update gDRutils and gDRcore")
+  expect_error(.units_of_se(se), "update gDRutils")
+
+  # the schema that gDRutils reads is the one gDRcore reads: a record that the reader accepts is
+  # copied whatever its schema_version, because gDRcore does not look at it
+  drugs <- .drugs_in(se)
+  read_any <- function(se, drugs = NULL) {
+    data.table::data.table(drug = drugs, unit = "nM", unit_source = "declared", converted_from = NA_character_)
+  }
+  testthat::local_mocked_bindings(get_drug_units = read_any, .package = "gDRutils")
+  got <- .units_of_se(se)
+  expect_identical(got$drug, drugs)
+  expect_identical(unique(got$unit), "nM")
+  expect_identical(unique(got$level), "stored")
+})
+
+
+test_that("the stored record is read for the drugs it lists without using up the warning of gDRutils", {
+  reset <- tryCatch(utils::getFromNamespace(".reset_units_warning", "gDRutils"), error = function(e) NULL)
+  skip_if(is.null(reset), "gDRutils has no way to reset the once-per-session warning")
+  mae <- gDRutils::get_synthetic_data("finalMAE_small")
+  se <- mae[[1]]
+  drugs <- .drugs_in(se)
+  expect_gt(length(drugs), 2L)
+  expect_null(.units_of_se(se))
+
+  # a record that lists two of the drugs of the object, one as converted
+  se <- gDRutils::set_drug_units(se, stats::setNames("nM", drugs[1L]))
+  se <- gDRutils::set_drug_units(se, stats::setNames("uM", drugs[2L]), source = "converted", converted_from = "nM")
+  reset()
+  got <- NULL
+  expect_length(.assumed_warnings(got <- .units_of_se(se)), 0L)
+  expect_setequal(got$drug, drugs[1:2])
+  got <- got[match(drugs[1:2], got$drug), ]
+  expect_identical(got$unit, c("nM", "uM"))
+  expect_identical(got$source, c("declared", "converted"))
+  expect_identical(got$converted_from, c(NA, "nM"))
+  expect_identical(unique(got$level), "stored")
+  # the drugs that the record does not list stay out, and the getter warns for them still
+  expect_false(any(drugs[-(1:2)] %in% got$drug))
+  expect_length(.assumed_warnings(gDRutils::get_drug_units(se)), 1L)
+
+  # the record of a subset lists drugs that the object does not have: they stay out
+  reset()
+  rd <- SummarizedExperiment::rowData(se)
+  col <- gDRutils::get_SE_identifiers(se, "drug", simplify = TRUE)
+  sub <- se[rd[[col]] %in% drugs[1L], ]
+  expect_length(.assumed_warnings(got <- .units_of_se(sub)), 0L)
+  expect_identical(got$drug, drugs[1L])
+  reset()
 })
 
 
