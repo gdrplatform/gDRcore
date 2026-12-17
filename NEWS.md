@@ -1,3 +1,6 @@
+## gDRcore 1.13.34 - 2026-12-17
+* reduce the `prism_fit_fn` example and test to ten curves; fitting all 774 took minutes
+
 ## gDRcore 1.13.33 - 2026-12-16
 * fix `merge_data()` failing on templates read from TSV files, whose `WellColumn` is an integer
 * fix the pipeline dropping the WARN and ERROR log lines of its steps; they reach the console, INFO lines stay out
