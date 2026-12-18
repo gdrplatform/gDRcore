@@ -65,7 +65,8 @@
 #'   \code{pcutoff} and \code{cap} are not used.
 #' @param fit_source string or \code{NULL}; value recorded in the
 #'   \code{fit_source} column.  \code{NULL} records \code{"gDR"} for the default
-#'   fit and \code{"custom"} for a user-supplied \code{fit_fn}.
+#'   fit and \code{"custom"} for a user-supplied \code{fit_fn}. \code{"gDR"} is
+#'   reserved for the default fit.
 #' @param n_point_cutoff integer; minimum number of unique concentrations
 #'   required to attempt a curve fit. Default \code{4L}.
 #' @param range_conc numeric vector of length 2; concentration range for
@@ -187,6 +188,8 @@ fit_SE.timecourse <- function(se,
   } else {
     default_source <- "custom"
   }
+  # only the default fit is the native one; a custom fit_fn may not write under "gDR"
+  native <- identical(default_source, "gDR")
   if (is.null(fit_source)) {
     fit_source <- default_source
   }
@@ -202,7 +205,8 @@ fit_SE.timecourse <- function(se,
     merge = "replace",
     on_error = "warn",
     fit_source = fit_source,
-    fit_args = fit_args
+    fit_args = fit_args,
+    native = native
   )
 }
 
