@@ -440,6 +440,34 @@ test_that("fit_SE records every fit setting given in fit_args over the argument"
 })
 
 
+test_that("fit_SE records only the fit settings that reached fit_fn", {
+  maeReal <- gDRutils::get_synthetic_data("finalMAE_combo_2dose_nonoise2")
+  se <- MultiAssayExperiment::experiments(maeReal)["single-agent"][[1]]
+  SummarizedExperiment::assay(se, "Metrics") <- NULL
+  S4Vectors::metadata(se)[[".internal"]] <- NULL
+  S4Vectors::metadata(se)[["fit_parameters"]] <- NULL
+
+  # a fit_fn without `...` does not receive the settings it has no formal for
+  narrow_fit <- function(avg_dt, x_0 = 1, cap = 0.1, force_fit = FALSE) {
+    gDRutils::fit_drug_response_metrics(avg_dt, x_0 = x_0, cap = cap, force_fit = force_fit)
+  }
+  fit_se <- suppressWarnings(fit_SE(se, pcutoff = 0.2, cap = 0.3, fit_fn = narrow_fit))
+  expect_identical(gDRutils::get_SE_fit_parameters(fit_se), list(force_fit = FALSE, cap = 0.3))
+
+  # a setting removed with NULL is fitted with the default of fit_fn, which is recorded
+  fit_se <- suppressWarnings(fit_SE(se, pcutoff = 0.2, fit_args = list(pcutoff = NULL)))
+  params <- gDRutils::get_SE_fit_parameters(fit_se)
+  expect_identical(params$pcutoff, formals(gDRutils::fit_drug_response_metrics)$pcutoff)
+  expect_null(gDRutils::get_fit_provenance(fit_se, "Metrics", "gDR")$fit_args$pcutoff)
+
+  # a fit_fn with `...` receives every setting; a formal without a default is left out
+  dots_fit <- function(avg_dt, ...) NULL
+  expect_identical(.used_fit_parameters(dots_fit, list(cap = 0.2, pcutoff = 0.1), c("pcutoff", "cap")),
+                   list(pcutoff = 0.1, cap = 0.2))
+  expect_identical(.used_fit_parameters(function(avg_dt, pcutoff) NULL, list(), "pcutoff"), list())
+})
+
+
 test_that("fit_SE.combinations records each step with its arguments", {
   fmae_cms <- gDRutils::get_synthetic_data("finalMAE_combo_matrix_small")
   se1 <- fmae_cms[[gDRutils::get_supported_experiments("combo")]]
