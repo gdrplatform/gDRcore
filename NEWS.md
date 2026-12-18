@@ -1,5 +1,9 @@
-## gDRcore 1.13.34 - 2026-12-17
+## gDRcore 1.13.35 - 2026-12-18
 * reduce the `prism_fit_fn` example and test to ten curves; fitting all 774 took minutes
+
+## gDRcore 1.13.34 - 2026-12-17
+* make `set_import_units()` stop at import for a `converted` unit without `converted_from` or another source with one
+* use `gDRutils::get_drug_units()` to read the unit record of an experiment, so that its schema is read by gDRutils only
 
 ## gDRcore 1.13.33 - 2026-12-16
 * fix `merge_data()` failing on templates read from TSV files, whose `WellColumn` is an integer

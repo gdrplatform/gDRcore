@@ -117,7 +117,32 @@ warn_assumed_units <- function(x) {
     stop(sprintf("'units' has an unknown source: %s; the sources are: %s",
                  toString(sprintf("'%s'", bad)), toString(.UNIT_SOURCES)), call. = FALSE)
   }
+  # the rules of gDRutils::set_drug_units(), which stores the units in create_SE(): a converted unit
+  # keeps the unit it had, and no other source has one
+  converted_from <- if (is.null(out[["converted_from"]])) rep(NA_character_, NROW(out)) else out[["converted_from"]]
+  lacking <- out$drug[out$source == "converted" & is.na(converted_from)]
+  if (length(lacking)) {
+    stop(sprintf("'units' has the source 'converted' without 'converted_from' for drug(s) %s: give the unit it had",
+                 .quote_drugs(lacking)), call. = FALSE)
+  }
+  stray <- out$drug[out$source != "converted" & !is.na(converted_from)]
+  if (length(stray)) {
+    stop(sprintf("'units' has 'converted_from' for drug(s) %s, whose source is not 'converted'",
+                 .quote_drugs(stray)), call. = FALSE)
+  }
   out
+}
+
+
+# The drugs as a text for a message, quoted: at most ten, then the number of the others.
+#' @keywords internal
+#' @noRd
+.quote_drugs <- function(drugs) {
+  shown <- toString(sprintf("'%s'", utils::head(drugs, 10L)))
+  if (length(drugs) > 10L) {
+    shown <- sprintf("%s and %d more", shown, length(drugs) - 10L)
+  }
+  shown
 }
 
 
@@ -132,10 +157,7 @@ warn_assumed_units <- function(x) {
   if (!length(drugs)) {
     return(invisible(character(0)))
   }
-  shown <- toString(sprintf("'%s'", utils::head(drugs, 10L)))
-  if (length(drugs) > 10L) {
-    shown <- sprintf("%s and %d more", shown, length(drugs) - 10L)
-  }
+  shown <- .quote_drugs(drugs)
   msg <- sprintf(
     paste0("No concentration unit was given for %s: the concentrations are taken as uM and recorded as ",
            "assumed, not declared. If they are in another unit, give the unit per well, per drug, per plate or ",
@@ -198,8 +220,11 @@ warn_assumed_units <- function(x) {
 
 
 # The record of an experiment as a table of an import record (drug, unit, source, level,
-# converted_from), or NULL when the experiment has none. A drug of the experiment that the record
-# does not list is not made up here: it stays out and reads as assumed where it is stored again.
+# converted_from), or NULL when the experiment has none. The record is read with
+# gDRutils::get_drug_units(), which validates it and decides which schema it reads. Only the drugs
+# that the experiment has and the record lists are asked for: a drug the record does not list is
+# not made up here (it stays out and reads as assumed where it is stored again), and the getter,
+# which warns once per session about a drug it has to assume, has nothing to warn about.
 #' @keywords internal
 #' @noRd
 .units_of_se <- function(se) {
@@ -207,23 +232,38 @@ warn_assumed_units <- function(x) {
   if (is.null(record) || !length(record[["units"]])) {
     return(NULL)
   }
-  if (isTRUE(record[["schema_version"]] > 1L)) {
-    stop(sprintf(paste0("the 'drug_units' record of the object has schema_version %d, which this version of ",
-                        "gDRcore does not read; update gDRutils and gDRcore"),
-                 as.integer(record[["schema_version"]])), call. = FALSE)
+  drugs <- intersect(.drugs_of_se(se), names(record[["units"]]))
+  if (!length(drugs)) {
+    return(NULL)
   }
-  units <- record[["units"]]
+  got <- gDRutils::get_drug_units(se, drugs = drugs)
   data.frame(
-    drug = names(units),
-    unit = vapply(units, function(u) u[["unit"]], character(1)),
-    source = vapply(units, function(u) u[["source"]], character(1)),
+    drug = got$drug,
+    unit = got$unit,
+    source = got$unit_source,
     level = "stored",
-    converted_from = vapply(units, function(u) {
-      if (is.null(u[["converted_from"]]) || is.na(u[["converted_from"]])) NA_character_ else u[["converted_from"]]
-    }, character(1)),
+    converted_from = got$converted_from,
     stringsAsFactors = FALSE,
     row.names = NULL
   )
+}
+
+
+# The drug identifiers that the rows of an experiment hold, in the columns that its own identifiers
+# name for the drug slots (as .drugs_of_rows(), with the identifiers of the object in place of the
+# identifiers of the session): without the untreated tags and without missing values.
+#' @keywords internal
+#' @noRd
+.drugs_of_se <- function(se) {
+  rd <- SummarizedExperiment::rowData(se)
+  slot_column <- function(role) {
+    column <- intersect(gDRutils::get_SE_identifiers(se, role, simplify = TRUE), colnames(rd))
+    if (length(column)) column[[1L]] else character(0)
+  }
+  cols <- unlist(lapply(c("drug", "drug2", "drug3"), slot_column), use.names = FALSE)
+  untreated <- gDRutils::get_SE_identifiers(se, "untreated_tag", simplify = TRUE)
+  ids <- unique(unlist(lapply(cols, function(j) as.character(rd[[j]])), use.names = FALSE))
+  ids[!is.na(ids) & nzchar(ids) & !ids %in% untreated]
 }
 
 
