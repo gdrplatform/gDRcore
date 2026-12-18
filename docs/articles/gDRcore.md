@@ -329,19 +329,19 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] gDRcore_1.13.34    gDRtestData_1.13.5 BiocStyle_2.43.0  
+#> [1] gDRcore_1.13.35    gDRtestData_1.13.5 BiocStyle_2.43.0  
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] farver_2.1.2                fastmap_1.2.0              
 #>  [3] BumpyMatrix_1.23.0          TH.data_1.1-5              
 #>  [5] digest_0.6.39               lifecycle_1.0.5            
-#>  [7] gDRutils_1.13.32            survival_3.8-12            
+#>  [7] gDRutils_1.13.33            survival_3.8-12            
 #>  [9] magrittr_2.0.5              compiler_4.6.2             
 #> [11] rlang_1.3.0                 sass_0.5.0                 
 #> [13] drc_4.0-0                   tools_4.6.2                
 #> [15] plotrix_3.8-14              yaml_2.3.12                
 #> [17] data.table_1.18.6.1         knitr_1.52                 
-#> [19] lambda.r_1.2.6              S4Arrays_1.15.4            
+#> [19] lambda.r_1.2.6              S4Arrays_1.15.5            
 #> [21] DelayedArray_0.41.0         RColorBrewer_1.1-3         
 #> [23] abind_1.4-8                 multcomp_1.4-32            
 #> [25] BiocParallel_1.48.0.1       purrr_1.3.0                

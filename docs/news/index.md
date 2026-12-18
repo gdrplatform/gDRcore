@@ -1,5 +1,10 @@
 # Changelog
 
+## gDRcore 1.13.35 - 2026-12-18
+
+- reduce the `prism_fit_fn` example and test to ten curves; fitting all
+  774 took minutes
+
 ## gDRcore 1.13.34 - 2026-12-17
 
 - make

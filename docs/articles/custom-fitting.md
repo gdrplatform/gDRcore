@@ -730,18 +730,18 @@ musyc_df <- BumpyMatrix::unsplitAsDataFrame(
 musyc_df[, c("row", "column", "normalization_type",
              "alpha12", "alpha21", "beta", "r2")]
 #> DataFrame with 4 rows and 7 columns
-#>           row      column normalization_type      alpha12              alpha21
-#>   <character> <character>        <character>    <numeric>            <numeric>
-#> 1       DrugA   CellLine1                 GR 30145.433476 394440123733.4261475
-#> 2       DrugA   CellLine1                 RV     3.356148            0.9636621
-#> 3       DrugB   CellLine1                 GR     7.246754            0.3385268
-#> 4       DrugB   CellLine1                 RV     0.792896            0.0333442
+#>           row      column normalization_type       alpha12             alpha21
+#>   <character> <character>        <character>     <numeric>           <numeric>
+#> 1       DrugA   CellLine1                 GR 30145.4322348 744809157980.041504
+#> 2       DrugA   CellLine1                 RV     3.3567623            0.963594
+#> 3       DrugB   CellLine1                 GR     7.2462981            0.338532
+#> 4       DrugB   CellLine1                 RV     0.0128681            0.295303
 #>        beta        r2
 #>   <numeric> <numeric>
 #> 1 -0.852232  0.997432
 #> 2  1.225538  0.998352
 #> 3  1.205367  0.982340
-#> 4  1.823369  0.999359
+#> 4  1.797505  0.999337
 ```
 
 ------------------------------------------------------------------------
@@ -1165,7 +1165,7 @@ gDRutils::summarize_fit_provenance(prov_se)
 #>                                               fn solver
 #>                                           <char> <char>
 #> 1:  gDRutils::fit_drug_response_metrics (1.13.4)    drc
-#> 2: gDRutils::fit_drug_response_metrics (1.13.32)    drc
+#> 2: gDRutils::fit_drug_response_metrics (1.13.33)    drc
 #>                                                                                                        fit_args
 #>                                                                                                          <char>
 #> 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1
@@ -1188,7 +1188,7 @@ recipe$fn[c("name", "package", "version")]
 #> [1] "gDRutils"
 #> 
 #> $version
-#> [1] "1.13.32"
+#> [1] "1.13.33"
 recipe$fn$info$model
 #> [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)"
 recipe$fit_args
@@ -1213,7 +1213,7 @@ gDRutils::check_reproducibility(prov_se)
 #> 2: custom_hill hill_loose 619a8233dc7f         TRUE    200
 #>                                                                                                                                                                         detail
 #>                                                                                                                                                                         <char>
-#> 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.32 is installed; results may differ
+#> 1: Column 'ec50': Mean relative difference: 0.0000002688453; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.33 is installed; results may differ
 #> 2:                                                                                                                                                               results match
 ```
 
@@ -1373,8 +1373,8 @@ sessionInfo()
 #>  [7] IRanges_2.49.0              S4Vectors_0.53.1           
 #>  [9] BiocGenerics_0.61.1         generics_0.1.4             
 #> [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          
-#> [13] gDRutils_1.13.32            gDRtestData_1.13.5         
-#> [15] gDRcore_1.13.34             BiocStyle_2.43.0           
+#> [13] gDRutils_1.13.33            gDRtestData_1.13.5         
+#> [15] gDRcore_1.13.35             BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] xfun_0.63                   bslib_0.12.0               
@@ -1398,7 +1398,7 @@ sessionInfo()
 #> [37] bookdown_0.48               splines_4.6.2              
 #> [39] fastmap_1.2.0               grid_4.6.2                 
 #> [41] cli_3.6.6                   SparseArray_1.15.0         
-#> [43] S4Arrays_1.15.4             survival_3.8-12            
+#> [43] S4Arrays_1.15.5             survival_3.8-12            
 #> [45] TH.data_1.1-5               scales_1.4.0               
 #> [47] backports_1.5.1             plotrix_3.8-14             
 #> [49] lambda.r_1.2.6              rmarkdown_2.32             
