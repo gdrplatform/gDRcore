@@ -1,3 +1,6 @@
+## gDRcore 1.13.35 - 2026-12-18
+* fix time-course arms: a partner alone stored as the vehicle plus the partner in slot 2 is the reference, not an arm
+
 ## gDRcore 1.13.34 - 2026-12-17
 * make `set_import_units()` stop at import for a `converted` unit without `converted_from` or another source with one
 * use `gDRutils::get_drug_units()` to read the unit record of an experiment, so that its schema is read by gDRutils only

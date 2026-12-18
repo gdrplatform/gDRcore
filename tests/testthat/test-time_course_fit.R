@@ -133,6 +133,40 @@ test_that("an arm without the partner alone at its concentration has its upper a
   expect_false(any(arm$fit_type == "DRC3pHillFitModelFixS0"))
 })
 
+test_that("a partner alone stored in the second slot is the reference of the arm, not an arm", {
+  # DrugB alone as the vehicle with DrugB at c in the second slot: one row for each concentration
+  input <- .tc_input()
+  b_alone <- input[Gnumber == "DrugB" & Gnumber_2 == "vehicle"]
+  b_alone[, `:=`(Gnumber_2 = Gnumber, DrugName_2 = DrugName, Concentration_2 = Concentration,
+                 Gnumber = "vehicle", DrugName = "vehicle", Concentration = 0)]
+  input <- rbind(input[!(Gnumber == "DrugB" & Gnumber_2 == "vehicle")], b_alone)
+
+  tc <- gDRutils::get_supported_experiments("time-course")
+  se <- average_SE(normalize_SE(.tc_se(input), data_type = tc, periods = .tc_periods), data_type = tc)
+  arms <- .time_course_arms(se)
+  expect_identical(NROW(arms), 1L)
+  rd <- SummarizedExperiment::rowData(se)
+  expect_identical(rd[arms$row, "DrugName"], "DrugA")
+  expect_identical(rd[arms$ref_row, "DrugName"], "vehicle")
+  expect_identical(rd[arms$ref_row, "Concentration_2"], 1)
+  expect_identical(arms$ref_conc, 1)
+
+  res <- .tc_warnings(.tc_quiet(fit_SE(se, data_type = tc)))
+  expect_false(any(grepl("no response of the partner alone", res$warnings)))
+  m <- .tc_metrics(res$value)
+  # the rows with the vehicle in the first slot have no curve, so no Metrics
+  expect_identical(NROW(m[DrugName == "vehicle"]), 0L)
+  # the arm has the x_0 of the partner alone at 1, as with DrugB alone in the first slot
+  arm <- m[DrugName == "DrugA" & DrugName_2 == "DrugB"]
+  expect_identical(NROW(arm), 4L)
+  expect_true(all(arm$fit_type == "DRC3pHillFitModelFixS0"))
+  ref <- .tc_metrics(.tc_fitted())[DrugName == "DrugA" & DrugName_2 == "DrugB"]
+  data.table::setkey(arm, normalization_type, period)
+  data.table::setkey(ref, normalization_type, period)
+  expect_equal(arm$x_0, ref$x_0)
+  expect_equal(arm$xc50, ref$xc50)
+})
+
 test_that("a fit function that cannot fix x_0 leaves the arms at the standard fit", {
   # no x_0 and no ... among its arguments
   fit_fn <- function(avg_dt, cap = 0.1) gDRutils::fit_drug_response_metrics(avg_dt, cap = cap)
