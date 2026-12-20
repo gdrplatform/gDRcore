@@ -1,5 +1,8 @@
-## gDRcore 1.13.35 - 2026-12-18
+## gDRcore 1.13.36 - 2026-12-20
 * fix time-course arms: a partner alone stored as the vehicle plus the partner in slot 2 is the reference, not an arm
+
+## gDRcore 1.13.35 - 2026-12-18
+* reduce the `prism_fit_fn` example and test to ten curves; fitting all 774 took minutes
 
 ## gDRcore 1.13.34 - 2026-12-17
 * make `set_import_units()` stop at import for a `converted` unit without `converted_from` or another source with one
