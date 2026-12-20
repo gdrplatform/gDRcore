@@ -1,4 +1,4 @@
-## gDRcore 1.13.36 - 2026-12-20
+## gDRcore 1.13.37 - 2026-12-20
 * fix time-course arms: a partner alone stored as the vehicle plus the partner in slot 2 is the reference, not an arm
 
 ## gDRcore 1.13.35 - 2026-12-18
