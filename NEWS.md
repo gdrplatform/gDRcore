@@ -1,5 +1,5 @@
-## gDRcore 1.13.36 - 2026-12-18
-* change the native fits to call `apply_fit()` with `native = TRUE`, which gDRutils 1.13.38 needs for fit_source "gDR"
+## gDRcore 1.13.38 - 2026-12-20
+* change the native fits to call `apply_fit()` with `native = TRUE`, which gDRutils 1.13.40 needs for fit_source "gDR"
 
 ## gDRcore 1.13.35 - 2026-12-18
 * reduce the `prism_fit_fn` example and test to ten curves; fitting all 774 took minutes
