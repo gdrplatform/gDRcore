@@ -38,7 +38,8 @@ into one cell. For PRISM's own curves, refit PRISM's file with
 \examples{
 if (prism_fit_available()) {
   mae <- gDRutils::get_synthetic_data("finalMAE_prism")
-  se <- MultiAssayExperiment::experiments(mae)[["single-agent"]]
+  # a few curves: the whole dataset (774 curves) takes minutes
+  se <- MultiAssayExperiment::experiments(mae)[["single-agent"]][, 1:10]
   se <- gDRutils::apply_fit(se, prism_fit_fn, "single-agent", input_assay = "Normalized",
                             output_assay = "Metrics", slicing_values = "RV",
                             fit_source = "PRISM_refit")

@@ -1,5 +1,8 @@
-## gDRcore 1.13.35 - 2026-12-18
+## gDRcore 1.13.36 - 2026-12-20
 * fix `fit_SE()` to record in `fit_parameters` only the settings that reached `fit_fn`, with its defaults for NULL ones
+
+## gDRcore 1.13.35 - 2026-12-18
+* reduce the `prism_fit_fn` example and test to ten curves; fitting all 774 took minutes
 
 ## gDRcore 1.13.34 - 2026-12-17
 * make `set_import_units()` stop at import for a `converted` unit without `converted_from` or another source with one

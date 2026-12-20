@@ -180,7 +180,8 @@ test_that("add_PRISM_refit_metrics reads the identifiers the SE stores, not the 
 
 test_that("prism_fit_fn fits gDR-processed data through apply_fit", {
   skip_if_not(prism_fit_available(), "dr4pl is not installed")
-  se <- MultiAssayExperiment::experiments(gDRutils::get_synthetic_data("finalMAE_prism"))[["single-agent"]]
+  # ten curves are enough here: fitting all 774 of finalMAE_prism takes minutes
+  se <- MultiAssayExperiment::experiments(gDRutils::get_synthetic_data("finalMAE_prism"))[["single-agent"]][, 1:10]
   out <- gDRutils::apply_fit(se, prism_fit_fn, "single-agent", input_assay = "Normalized",
                              output_assay = "Metrics", slicing_values = "RV", fit_source = "PRISM_refit")
   metrics <- gDRutils::convert_se_assay_to_dt(out, "Metrics")
