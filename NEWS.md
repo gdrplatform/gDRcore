@@ -1,3 +1,6 @@
+## gDRcore 1.13.36 - 2026-12-20
+* fix `fit_SE()` to record in `fit_parameters` only the settings that reached `fit_fn`, with its defaults for NULL ones
+
 ## gDRcore 1.13.35 - 2026-12-18
 * reduce the `prism_fit_fn` example and test to ten curves; fitting all 774 took minutes
 
