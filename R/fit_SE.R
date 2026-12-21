@@ -88,7 +88,8 @@ fit_SE <- function(se,
       merge = "replace",
       on_error = "warn",
       fit_source = "gDR",
-      fit_args = fit_args
+      fit_args = fit_args,
+      native = TRUE
     )
   }
 

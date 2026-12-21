@@ -703,6 +703,15 @@ test_that("fit_SE.timecourse honours an explicit fit_source", {
     BumpyMatrix::unsplitAsDataFrame(SummarizedExperiment::assay(se_fit, "Metrics"))
   )
   expect_true(all(metrics_dt$fit_source == "my_model"))
+
+  # "gDR" is reserved for the default fit
+  expect_error(suppressWarnings(fit_SE.timecourse(
+    se_tc_small,
+    periods = periods_std,
+    normalization_map = norm_map_std,
+    fit_fn = function(dt) data.table::data.table(x_mean = mean(dt$NormalizedGrowthRate)),
+    fit_source = "gDR"
+  )), "reserved for the fits of the gDR pipeline")
 })
 
 

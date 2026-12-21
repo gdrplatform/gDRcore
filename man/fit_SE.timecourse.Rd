@@ -59,7 +59,8 @@ Default \code{"Metrics"}.}
 
 \item{fit_source}{string or \code{NULL}; value recorded in the
 \code{fit_source} column.  \code{NULL} records \code{"gDR"} for the default
-fit and \code{"custom"} for a user-supplied \code{fit_fn}.}
+fit and \code{"custom"} for a user-supplied \code{fit_fn}. \code{"gDR"} is
+reserved for the default fit.}
 
 \item{n_point_cutoff}{integer; minimum number of unique concentrations
 required to attempt a curve fit. Default \code{4L}.}

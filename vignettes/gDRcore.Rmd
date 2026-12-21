@@ -202,7 +202,7 @@ se_out <- apply_fit_to_se(
 ### Key features
 
 - **`merge = "merge"`** (default): new metrics coexist with existing rows, keyed by `fit_source` + slicing column values. Calling twice with the same `fit_source` is idempotent.
-- **`merge = "replace"`**: fully overwrites the output assay.
+- **`merge = "replace"`**: overwrites the output assay, except the native gDR rows, which only the gDR pipeline replaces.
 - **`on_error = "warn"`** (default): failed cells emit a warning and are skipped. Use `"stop"` to halt on the first error.
 - **Named output assays**: each `fit_fn` owns its own assay name — no risk of overwriting gDR native assays (`"Metrics"`, `"scores"`, `"excess"`, etc.).
 
