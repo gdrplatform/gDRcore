@@ -48,6 +48,6 @@ df <- data.table::data.table(
   Duration = 72
 )
 cleanup_df <- cleanup_metadata(df)
-#> INFO [2026-12-20 20:45:39] No annotation package: cell line identifiers are used as names, the other annotations are filled in
-#> INFO [2026-12-20 20:45:39] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-21 06:31:35] No annotation package: cell line identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-21 06:31:36] No annotation package: drug identifiers are used as names, the other annotations are filled in
 ```
