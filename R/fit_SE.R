@@ -18,13 +18,15 @@ fit_SE <- function(se,
   # Assertions:
   checkmate::assert_class(se, "SummarizedExperiment")
   checkmate::assert_string(data_type)
-  # the fit of a type follows its group: single-agent (co-dilution included) or time-course; a
-  # combination is fitted by fit_SE.combinations()
+  checkmate::assert_choice(data_type, choices = gDRutils::get_supported_experiments())
+  # the fit of a type follows its group: single-agent (with the legacy co-dilution, which only old
+  # objects have) or time-course; a combination is fitted by fit_SE.combinations()
   is_time_course <- .in_time_course_group(data_type)
   checkmate::assert_choice(
     data_model(data_type),
     choices = vapply(c("sa", "time-course"), function(key) data_model(gDRutils::get_supported_experiments(key)),
-                     character(1), USE.NAMES = FALSE)
+                     character(1), USE.NAMES = FALSE),
+    .var.name = "group of data_type"
   )
   checkmate::assert_character(nested_identifiers, null.ok = TRUE)
   checkmate::assert_string(averaged_assay)
