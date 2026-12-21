@@ -1,3 +1,8 @@
+## gDRcore 1.13.39 - 2026-12-21
+* change `runDrugResponseProcessingPipeline()` to run the steps of the registry group of each experiment type
+* change `create_SE()`, `normalize_SE()`, `average_SE()` and `fit_SE()` to choose the time-course path by group
+* change `fit_SE()` to fit with the first fit profile of the record of the experiment type
+
 ## gDRcore 1.13.37 - 2026-12-20
 * fix time-course arms: a partner alone stored as the vehicle plus the partner in slot 2 is the reference, not an arm
 
