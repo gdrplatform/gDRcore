@@ -187,7 +187,9 @@ relative viability at.}
 \item{fit_fn}{function fitting each single-agent curve, called by
 \code{gDRutils::apply_fit()}. Defaults to \code{gDRutils::fit_drug_response_metrics},
 the gDR Hill fit. A replacement must return the Metrics columns
-(\code{gDRutils::get_header("response_metrics")}).}
+(\code{gDRutils::get_header("response_metrics")}). The pipeline records the fits of a
+replacement as its own, under \code{fit_source = "gDR"}. \code{fit_SE.timecourse()}, which adds
+fits to an existing object, records a custom \code{fit_fn} as \code{"custom"} instead.}
 
 \item{fit_args}{named list of further arguments for the fits, e.g.
 \code{list(solver = my_solver)} to fit the Hill curve with another optimiser (see

@@ -186,7 +186,8 @@
     merge = "replace",
     on_error = "warn",
     fit_source = fit_source,
-    fit_args = fit_args
+    fit_args = fit_args,
+    native = TRUE
   )
 
   as_dt <- function(assay) {
