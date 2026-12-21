@@ -39,7 +39,8 @@ create_SE <- function(df_,
   checkmate::assert_class(units, "data.frame", null.ok = TRUE)
   checkmate::assert_list(input_identifiers, types = "character", names = "unique", null.ok = TRUE)
 
-  tc_name <- gDRutils::get_supported_experiments("time-course")
+  # the time-course path for the types of the group of time-course, see .in_time_course_group()
+  is_time_course <- .in_time_course_group(data_type)
 
   if (length(nested_confounders) == 0) {
     nested_confounders <- NULL
@@ -85,7 +86,7 @@ create_SE <- function(df_,
 
     combo_idx <- df_[[conc2_col]] > 0 & !is.na(df_[[drug2_col]])
 
-    if (any(combo_idx) && (data_type != tc_name)) {
+    if (any(combo_idx) && !is_time_course) {
       freq_counts <- df_[combo_idx, .N, by = c(drug1_col)]
 
       df_[, priority1 := freq_counts[.(df_[[drug1_col]]), on = drug1_col, x.N]]
@@ -146,7 +147,7 @@ create_SE <- function(df_,
   sa_conditions <- unique(unname(unlist(refs)))
 
   trt_conditions <- as.numeric(trt_conditions)
-  if (data_type == tc_name) {
+  if (is_time_course) {
     trt_conditions <- seq_len(NROW(mapping_entries))
     sa_conditions <- c()
   }
@@ -192,7 +193,7 @@ create_SE <- function(df_,
   # a time-course control reading belongs to a time: its Duration travels with it
   untrt_cols <- intersect(
     c("CorrectedReadout", "record_id", nested_confounders,
-      if (data_type == tc_name) duration_col),
+      if (is_time_course) duration_col),
     names(dfs)
   )
   empty_untrt <- data.table::data.table(CorrectedReadout = NA, isDay0 = FALSE)
@@ -220,7 +221,7 @@ create_SE <- function(df_,
     row_id <- unique(trt_df[["row_id"]])
     refs_df <- dfs[refs[[trt]]]
 
-    if (data_type != tc_name) {
+    if (!is_time_course) {
       trt_df <- validate_mapping(trt_df, refs_df, nested_confounders)
     }
 
