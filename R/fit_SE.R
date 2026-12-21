@@ -135,17 +135,8 @@ fit_SE <- function(se,
     SummarizedExperiment::assay(se, metrics_assay, withDimnames = FALSE) <- empty_bm
   }
 
-  # record the settings the fit used: a value in fit_args overrides the argument
-  fit_parameters <- list(
-    n_point_cutoff = n_point_cutoff,
-    range_conc = range_conc,
-    force_fit = force_fit,
-    pcutoff = pcutoff,
-    cap = cap
-  )
-  fit_parameters <- utils::modifyList(
-    fit_parameters,
-    fit_args[intersect(names(fit_args), names(fit_parameters))]
+  fit_parameters <- .used_fit_parameters(
+    fit_fn, fit_args, c("n_point_cutoff", "range_conc", "force_fit", "pcutoff", "cap")
   )
   se <- gDRutils::set_SE_fit_parameters(se, value = fit_parameters)
   # the versions that produced the fit, as in the provenance run block; the whole
@@ -165,4 +156,20 @@ fit_SE <- function(se,
   se <- gDRutils::set_SE_processing_metadata(se, value = internal)
 
   se
+}
+
+
+# The settings that the fit used: the values in fit_args, which fit_SE() hands to fit_fn,
+# and for a setting that fit_args sets to NULL (modifyList() drops it) the default of the
+# formal of fit_fn. A setting that fit_fn does not take is left out.
+#' @keywords internal
+.used_fit_parameters <- function(fit_fn, fit_args, keys) {
+  out <- fit_args[intersect(keys, names(fit_args))]
+  fn_formals <- formals(fit_fn)
+  for (k in setdiff(intersect(keys, names(fn_formals)), names(out))) {
+    if (identical(fn_formals[[k]], quote(expr = ))) next
+    value <- tryCatch(eval(fn_formals[[k]], environment(fit_fn)), error = function(e) NULL)
+    if (!is.null(value)) out[[k]] <- value
+  }
+  out[intersect(keys, names(out))]
 }

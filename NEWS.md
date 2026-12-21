@@ -1,5 +1,11 @@
-## gDRcore 1.13.38 - 2026-12-20
+## gDRcore 1.13.38 - 2026-12-21
 * change the native fits to call `apply_fit()` with `native = TRUE`, which gDRutils 1.13.40 needs for fit_source "gDR"
+
+## gDRcore 1.13.37 - 2026-12-20
+* fix time-course arms: a partner alone stored as the vehicle plus the partner in slot 2 is the reference, not an arm
+
+## gDRcore 1.13.36 - 2026-12-20
+* fix `fit_SE()` to record in `fit_parameters` only the settings that reached `fit_fn`, with its defaults for NULL ones
 
 ## gDRcore 1.13.35 - 2026-12-18
 * reduce the `prism_fit_fn` example and test to ten curves; fitting all 774 took minutes

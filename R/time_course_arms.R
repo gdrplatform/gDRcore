@@ -12,6 +12,9 @@
 # window. The end-point combinations hold that point in the cell of the matrix (A = 0) and fix
 # the upper asymptote x_0 at it; a row of the SE cannot look at another row, so the arm rows are
 # fitted again with x_0 at the response of the partner-alone row, read from the Averaged assay.
+# create_SE() keeps the slots of time-course input, so the partner alone is either a series of
+# its own (B in the first slot) or the vehicle with B at c in the second slot; a row with the
+# vehicle in the first slot is never an arm.
 #
 # The rows without a partner (single agents) keep x_0 = 1 of the standard fit. An arm without a
 # partner-alone row at its concentration has no reference: its upper asymptote is fitted
@@ -24,8 +27,10 @@
 #'
 #' @param se time-course \code{SummarizedExperiment}.
 #' @return \code{data.table} with the \code{row} of each arm, its \code{partner_conc},
-#' its \code{partner} drug and the \code{ref_row} of the row of the partner alone (\code{NA}
-#' where there is none), or \code{NULL} when the SE has no arm.
+#' its \code{partner} drug, the \code{ref_row} of the row of the partner alone (\code{NA}
+#' where there is none) and \code{ref_conc}, the concentration of the partner in that row when
+#' it is stored in the second slot (\code{NA} when it is a series of its own), or \code{NULL}
+#' when the SE has no arm.
 #' @keywords internal
 #' @noRd
 .time_course_arms <- function(se) {
@@ -42,15 +47,36 @@
   tags <- gDRutils::get_env_identifiers("untreated_tag")
   real <- function(x) !is.na(x) & !(x %in% tags)
   third <- if (drug3 %in% names(rd)) real(rd[[drug3]]) else rep(FALSE, NROW(rd))
-  is_arm <- real(rd[[drug2]]) & !is.na(rd[[conc2]]) & rd[[conc2]] > 0 & !third
+  real1 <- real(rd[[drug1]])
+  real2 <- real(rd[[drug2]])
+  with_conc2 <- !is.na(rd[[conc2]]) & rd[[conc2]] > 0
+  # time-course data keep the slots of the input (create_SE() does not swap them), so a
+  # partner alone can also be stored as the vehicle with the partner in the second slot
+  is_arm <- real1 & real2 & with_conc2 & !third
   if (!any(is_arm)) {
     return(NULL)
   }
-  alone <- rd[!real(rd[[drug2]]) & !third & real(rd[[drug1]]),
-              list(ref_row = row, partner = get(drug1))]
-  alone <- alone[!duplicated(partner)]
   arms <- rd[is_arm, list(row, partner = get(drug2), partner_conc = get(conc2))]
-  merge(arms, alone, by = "partner", all.x = TRUE, sort = FALSE)
+
+  # the partner alone as a series of its own (first slot): its response at the concentration
+  # of the arm is read along the series
+  alone <- rd[!real2 & !third & real1, list(ref_row = row, partner = get(drug1))]
+  alone <- alone[!duplicated(partner)]
+  arms <- merge(arms, alone, by = "partner", all.x = TRUE, sort = FALSE)
+  arms[, ref_conc := NA_real_]
+
+  # else the partner alone in the second slot: one row for each concentration, at the
+  # concentration of the arm
+  alone2 <- rd[!real1 & real2 & with_conc2 & !third,
+               list(partner = get(drug2), conc_key = signif(get(conc2), 10), ref_row2 = row)]
+  alone2 <- alone2[!duplicated(alone2[, c("partner", "conc_key")])]
+  if (NROW(alone2) > 0L) {
+    arms[, conc_key := signif(partner_conc, 10)]
+    arms[alone2, ref_row2 := i.ref_row2, on = c("partner", "conc_key")]
+    arms[is.na(ref_row) & !is.na(ref_row2), `:=`(ref_row = ref_row2, ref_conc = partner_conc)]
+    arms[, c("conc_key", "ref_row2") := NULL]
+  }
+  arms[]
 }
 
 
@@ -74,6 +100,9 @@
   ref <- avg[row %in% arms$ref_row, c("row", "column", by_slice, conc, "x"), with = FALSE]
   data.table::setnames(ref, c("row", "x"), c("ref_row", "x_0"))
   ref[, conc_key := signif(get(conc), 10)]
+  # a partner alone in the second slot has the partner at the concentration of its row
+  in_slot2 <- unique(arms[!is.na(ref_conc), c("ref_row", "ref_conc")])
+  ref[in_slot2, conc_key := signif(i.ref_conc, 10), on = "ref_row"]
   ref <- ref[!duplicated(ref[, c("ref_row", "column", by_slice, "conc_key"), with = FALSE])]
 
   cells <- avg[row %in% arms$row & normalization_type %in% curve_type]
