@@ -1,3 +1,8 @@
+## gDRcore 1.13.39 - 2026-12-21
+* change `runDrugResponseProcessingPipeline()` to run the steps of the registry group of each experiment type
+* change `create_SE()`, `normalize_SE()`, `average_SE()` and `fit_SE()` to choose the time-course path by group
+* change `fit_SE()` to fit with the first fit profile of the record of the experiment type
+
 ## gDRcore 1.13.38 - 2026-12-21
 * change the native fits to call `apply_fit()` with `native = TRUE`, which gDRutils 1.13.40 needs for fit_source "gDR"
 * document that the pipeline writes a replacement `fit_fn` as "gDR" and that `merge = "replace"` keeps the native rows

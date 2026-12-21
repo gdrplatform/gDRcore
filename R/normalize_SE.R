@@ -55,8 +55,8 @@ normalize_SE <- function(se,
   gDRutils::validate_se_assay_name(se, control_assay)
   gDRutils::validate_se_assay_name(se, raw_treated_assay)
 
-  tc_name <- gDRutils::get_supported_experiments("time-course")
-  is_time_course <- data_type == tc_name
+  # the time-course path for the types of the group of time-course, see .in_time_course_group()
+  is_time_course <- .in_time_course_group(data_type)
 
   duration_name <- gDRutils::get_SE_identifiers(
     se,

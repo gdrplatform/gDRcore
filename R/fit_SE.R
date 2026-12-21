@@ -18,10 +18,16 @@ fit_SE <- function(se,
   # Assertions:
   checkmate::assert_class(se, "SummarizedExperiment")
   checkmate::assert_string(data_type)
-  is_time_course <- data_type == gDRutils::get_supported_experiments("time-course")
-  checkmate::assert_choice(data_type, choices = c(gDRutils::get_supported_experiments("sa"),
-                                                  gDRutils::get_supported_experiments("cd"),
-                                                  gDRutils::get_supported_experiments("time-course")))
+  checkmate::assert_choice(data_type, choices = gDRutils::get_supported_experiments())
+  # the fit of a type follows its group: single-agent (with the legacy co-dilution, which only old
+  # objects have) or time-course; a combination is fitted by fit_SE.combinations()
+  is_time_course <- .in_time_course_group(data_type)
+  checkmate::assert_choice(
+    data_model(data_type),
+    choices = vapply(c("sa", "time-course"), function(key) data_model(gDRutils::get_supported_experiments(key)),
+                     character(1), USE.NAMES = FALSE),
+    .var.name = "group of data_type"
+  )
   checkmate::assert_character(nested_identifiers, null.ok = TRUE)
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)
@@ -80,7 +86,8 @@ fit_SE <- function(se,
     gDRutils::apply_fit(
       se = se,
       fit_fn = fit_fn,
-      data_type = data_type,
+      # the first fit profile of the record: the profile of the same name for a built-in type
+      data_type = gDRutils::get_experiment_type(data_type)[["fit_profiles"]][[1]],
       slicing_cols = slicing_cols,
       slicing_values = curve_type,
       input_assay = averaged_assay,

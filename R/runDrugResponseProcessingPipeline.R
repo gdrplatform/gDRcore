@@ -129,6 +129,12 @@
 #' For fit_SE, take the averaged assay and fit curves to obtain metrics, one
 #' set of metrics for each normalization type set.
 #'
+#' Each experiment runs the steps of the group of its type, the \code{group} field of its
+#' record in the experiment-type registry (\code{gDRutils::get_experiment_type()}): combination
+#' data is fitted with \code{fit_SE.combinations}, the other groups with \code{fit_SE}, and a
+#' type registered in a built-in group (single-agent, combination or time-course) runs the steps
+#' of that group. A type in a group of its own has no steps and stops with an error.
+#'
 #' Each step records its settings in \code{metadata(se)$provenance}: create_SE
 #' under \code{steps$create} (including the number of masked wells it dropped),
 #' normalize_SE under \code{steps$normalize} (including how GR was computed for
@@ -417,99 +423,52 @@ runDrugResponseProcessingPipeline <- function(x,
         data_dir = data_dir
       )
 
-      # 1st step - Create SE
-      se <- run_pipeline_step(
-        run_vars = run_vars,
-        step = "create_SE",
-        se = se,
-        step_fun = create_SE_step,
-        step_args = list(
-          inl = inl,
-          exp = experiment,
-          data_type = data_type,
-          readout = readout,
-          nested_identifiers = nested_identifiers,
-          override_untrt_controls = override_untrt_controls,
-          import_info = if (inherits(x, "MultiAssayExperiment")) import_info[[experiment]] else import_info,
-          units = if (inherits(x, "MultiAssayExperiment")) units_mae else import_info[["units"]],
-          input_identifiers = input_identifiers
-          ),
-        if_paste_warnings = TRUE
+      # the steps of the group of the experiment type, see .pipeline_steps_of()
+      steps <- .pipeline_steps_of(data_type)
+      ctx <- list(
+        inl = inl,
+        experiment = experiment,
+        data_type = data_type,
+        readout = readout,
+        nested_identifiers = nested_identifiers,
+        override_untrt_controls = override_untrt_controls,
+        import_info = if (inherits(x, "MultiAssayExperiment")) import_info[[experiment]] else import_info,
+        units = if (inherits(x, "MultiAssayExperiment")) units_mae else import_info[["units"]],
+        input_identifiers = input_identifiers,
+        control_mean_fxn = control_mean_fxn,
+        control_assay = control_assay,
+        raw_treated_assay = raw_treated_assay,
+        normalized_assay = normalized_assay,
+        ndigit_rounding = ndigit_rounding,
+        periods = periods,
+        averaged_assay = averaged_assay,
+        metrics_assay = metrics_assay,
+        n_point_cutoff = n_point_cutoff,
+        range_conc = range_conc,
+        force_fit = force_fit,
+        pcutoff = pcutoff,
+        cap = cap,
+        curve_type = curve_type,
+        fit_fn = fit_fn,
+        fit_args = fit_args
       )
-
-      # 2nd step - Normalize SE
-      se <- run_pipeline_step(
-        run_vars = run_vars,
-        step = "normalize_SE",
-        se = se,
-        step_fun = normalize_SE,
-        step_args = list(
-          se = se$result,
-          data_type = data_type,
-          nested_identifiers = nested_identifiers,
-          nested_confounders = inl$nested_confounders,
-          control_mean_fxn = control_mean_fxn,
-          control_assay = control_assay,
-          raw_treated_assay = raw_treated_assay,
-          normalized_assay = normalized_assay,
-          ndigit_rounding = ndigit_rounding,
-          periods = periods
-        ),
-        if_paste_warnings = TRUE
-      )
-
-      # 3rd step - Average SE
-      se <- run_pipeline_step(
-        run_vars = run_vars,
-        step = "average_SE",
-        se = se,
-        step_fun = average_SE,
-        step_args = list(
-          se = se$result,
-          data_type = data_type,
-          series_identifiers = nested_identifiers,
-          normalized_assay = normalized_assay,
-          averaged_assay = averaged_assay
-        ),
-        if_paste_warnings = TRUE
-      )
-
-      # 4th step - Fit SE
-      if (data_type == gDRutils::get_supported_experiments("combo")) {
-        step_args <- list(
-          se = se$result,
-          data_type = data_type,
-          series_identifiers = nested_identifiers,
-          averaged_assay = averaged_assay,
-          fit_args = fit_args[names(fit_args) %in%
-                                names(formals(gDRutils::fit_drug_response_metrics))]
+      for (step in get_pipeline_steps()) {
+        if (is.null(steps[[step]])) {
+          next
+        }
+        ctx["se"] <- list(se$result)
+        # the fit is not stored as intermediate data, and its warnings are pasted at the end
+        is_fit <- step == "fit_SE"
+        se <- run_pipeline_step(
+          run_vars = run_vars,
+          step = step,
+          se = se,
+          step_fun = steps[[step]][["fun"]],
+          step_args = steps[[step]][["args"]](ctx),
+          if_paste_warnings = !is_fit,
+          if_read_intermediate_data = !is_fit
         )
-        step_fun <- fit_SE.combinations
-      } else {
-        step_args <- list(
-          se = se$result,
-          data_type = data_type,
-          averaged_assay = averaged_assay,
-          metrics_assay = metrics_assay,
-          n_point_cutoff = n_point_cutoff,
-          range_conc = range_conc,
-          force_fit = force_fit,
-          pcutoff = pcutoff,
-          cap = cap,
-          curve_type = curve_type,
-          fit_fn = fit_fn,
-          fit_args = fit_args
-        )
-        step_fun <- fit_SE
       }
-      se <- run_pipeline_step(
-        run_vars = run_vars,
-        step = "fit_SE",
-        se = se,
-        step_fun = step_fun,
-        step_args = step_args,
-        if_read_intermediate_data = FALSE
-      )
 
       paste_warnings(se$warnings)
       sel[[experiment]] <- se$result

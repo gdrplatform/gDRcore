@@ -276,6 +276,12 @@ For average_SE, take the normalized assay and average the nested
 For fit_SE, take the averaged assay and fit curves to obtain metrics, one
 set of metrics for each normalization type set.
 
+Each experiment runs the steps of the group of its type, the \code{group} field of its
+record in the experiment-type registry (\code{gDRutils::get_experiment_type()}): combination
+data is fitted with \code{fit_SE.combinations}, the other groups with \code{fit_SE}, and a
+type registered in a built-in group (single-agent, combination or time-course) runs the steps
+of that group. A type in a group of its own has no steps and stops with an error.
+
 Each step records its settings in \code{metadata(se)$provenance}: create_SE
 under \code{steps$create} (including the number of masked wells it dropped),
 normalize_SE under \code{steps$normalize} (including how GR was computed for
