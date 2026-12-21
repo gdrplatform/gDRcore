@@ -177,7 +177,8 @@ unique(metrics_df$fit_source)   # both "gDR" and "custom_hill"
 
 With `merge = "merge"` (default) the upsert key is `fit_source +
 normalization_type`, so native rows (`fit_source = "gDR"`) are preserved.
-Use `merge = "replace"` only if you intend to overwrite the whole assay.
+`merge = "replace"` drops the rows of the other fit sources but keeps the native
+rows too; only the gDR pipeline (`fit_source = "gDR"`, `native = TRUE`) replaces them.
 
 ## Idempotent merge
 

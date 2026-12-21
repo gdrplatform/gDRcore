@@ -1,5 +1,7 @@
 ## gDRcore 1.13.38 - 2026-12-21
 * change the native fits to call `apply_fit()` with `native = TRUE`, which gDRutils 1.13.40 needs for fit_source "gDR"
+* document that the pipeline writes a replacement `fit_fn` as "gDR" and that `merge = "replace"` keeps the native rows
+* exclude `apply_combo_sa_fits()` and `apply_combo_scores()` from the "gDR" reservation; they write any score as "gDR"
 
 ## gDRcore 1.13.37 - 2026-12-20
 * fix time-course arms: a partner alone stored as the vehicle plus the partner in slot 2 is the reference, not an arm
