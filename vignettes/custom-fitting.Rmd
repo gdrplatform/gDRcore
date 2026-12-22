@@ -756,6 +756,86 @@ results are kept, and so is the assay.
 
 ***
 
+# Bring your own experiment type
+
+A fit profile is enough for `apply_fit()`, as in the previous section. For the
+rest of gDR the data also need an experiment type: the validators
+(`validate_SE()`, `validate_MAE()`), the schema, `get_supported_experiments()`
+and the pipeline read the record of the type in the experiment-type registry of
+`r Biocpkg("gDRutils")`. `register_experiment_type()` adds a record without
+editing the packages. The record names identifier roles (`"concentration"`), not
+column names, and declares the normalizations of the type; a cell-growth
+normalization such as RV or GR makes no sense for an enzyme assay, so the
+example below declares enzyme inhibition (`"EI"`). The vignette "gDR -- data
+model" lists the built-in types.
+
+```{r own-type-data}
+set.seed(2)
+ei_dt <- CJ(
+  compound = names(ic50), target = c("PI3Ka", "PI3Kb"),
+  Concentration = 10^seq(-3, 1, length.out = 8)
+)
+ei_dt[, x := 1 / (1 + (Concentration / ic50[compound])^1.2) + rnorm(.N, 0, 0.02)]
+ei_dt[, normalization_type := "EI"]
+ei_se <- convert_dt_to_se(ei_dt, "compound", "target", "Averaged")
+
+fit_ic50 <- function(dt) {
+  m <- stats::nls(
+    x ~ 1 / (1 + 10^((log10(Concentration) - logic50) * h)),
+    data = dt,
+    start = list(logic50 = -1, h = 1),
+    algorithm = "port", lower = c(-6, 0.1), upper = c(3, 5)
+  )
+  cf <- stats::coef(m)
+  list(ic50 = 10^cf[["logic50"]], h = cf[["h"]])
+}
+```
+
+`with_experiment_types()` keeps the registration to one block of code; outside
+it, `register_experiment_type()` registers the type for the rest of the session.
+The fit profile of the type slices the cells by `normalization_type`, and its
+slicing value is the id of the normalization.
+
+```{r own-type-register}
+with_experiment_types({
+  register_fit_profile(
+    "enzyme-inhibition",
+    slicing_cols = "normalization_type", slicing_values = "EI",
+    input_assay = "Averaged"
+  )
+  register_experiment_type(
+    name = "enzyme-inhibition", key = "ei",
+    nested_roles = "concentration",
+    assays = list(averaged = "Averaged", metrics = "Metrics"),
+    fit_profiles = "enzyme-inhibition",
+    required_metadata = character(0),
+    normalizations = list(
+      list(id = "EI", label = "Enzyme inhibition (fraction)",
+           direction = "lower_is_stronger", unit = "dimensionless")
+    ),
+    description = "Compounds x targets, enzyme activity over a dilution series"
+  )
+  print(get_supported_experiments())
+
+  ei_out <- apply_fit(
+    ei_se, fit_ic50, "enzyme-inhibition",
+    output_assay = "Metrics", fit_source = "nls"
+  )
+  validate_SE(ei_out, data_type = "enzyme-inhibition")
+  ei_fits <- convert_se_assay_to_dt(ei_out, "Metrics")
+  print(ei_fits[, .(compound, target, normalization_type, ic50 = signif(ic50, 2), h = round(h, 2))])
+})
+get_supported_experiments()
+```
+
+`required_metadata = character(0)` leaves out the metadata that `gDRcore` adds
+to the objects it builds (`experiment_metadata` and `Keys`), because this SE is
+built without it. The registration lives in the R session: an object of a
+registered type does not validate in a new session until the type is registered
+again. `?register_experiment_type` describes every field of the record.
+
+***
+
 # Time-course data: `fit_SE.timecourse()`
 
 Live-cell imaging experiments (e.g. Incucyte) produce per-well cell counts at

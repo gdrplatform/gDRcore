@@ -27,15 +27,33 @@ This vignette is dedicated to providing an in-depth exploration of the underlyin
 In the gDR suite, the culmination of drug response data is encapsulated in the form of a `r Biocpkg("MultiAssayExperiment")` object, representing a versatile and cohesive framework for the analysis of diverse experimental scenarios.
 
 ## Supported Experiments:
-The gDR suite accommodates four types of experiments within the `r Biocpkg("MultiAssayExperiment")` object, the ones returned by `gDRutils::get_supported_experiments()`:
+The experiment types come from the experiment-type registry of `r Biocpkg("gDRutils")`: each type is a record with its name, a short key, the group whose pipeline steps it runs, the identifier roles that index the rows inside each assay cell, its assays, its normalizations, its fit profiles and a description. A `legacy` type only keeps objects created earlier valid. The table below is read from the registry when the vignette is built, so it lists the types of the installed `gDRutils`; `gDRutils::get_supported_experiments()` returns the same names.
 
-1. `single-agent` experiment: This involves the assessment of drug responses to a single agent, providing insights into individual treatment effects.
+```{r experiment-types, echo = FALSE}
+records <- gDRutils::get_experiment_types()
+collapse <- function(x) paste(unlist(x), collapse = ", ")
+experiment_types <- data.frame(
+  Name = vapply(records, function(r) r[["name"]], character(1)),
+  Key = vapply(records, function(r) r[["key"]], character(1)),
+  Group = vapply(records, function(r) r[["group"]], character(1)),
+  Status = vapply(records, function(r) r[["status"]], character(1)),
+  `Nested roles` = vapply(records, function(r) collapse(r[["nested_roles"]]), character(1)),
+  `Averaged and Metrics assays` = vapply(records, function(r) {
+    collapse(r[["assays"]][intersect(c("averaged", "metrics"), names(r[["assays"]]))])
+  }, character(1)),
+  Normalizations = vapply(records, function(r) {
+    collapse(gDRutils::get_experiment_normalizations(r[["name"]]))
+  }, character(1)),
+  `Fit profiles` = vapply(records, function(r) collapse(r[["fit_profiles"]]), character(1)),
+  Report = vapply(records, function(r) isTRUE(r[["report"]]), logical(1)),
+  Description = vapply(records, function(r) r[["description"]], character(1)),
+  check.names = FALSE,
+  row.names = NULL
+)
+knitr::kable(experiment_types)
+```
 
-2. `combination` experiments: This explores the interactions between multiple agents, unraveling the complexities of combined drug treatments and their effects.
-
-3. `co-dilution` experiments: Focused on studying the effects of diluting concentrations of compounds, codilution experiments provide valuable data on the concentration-dependent aspects of drug responses. This is a legacy type that keeps objects created earlier valid; the pipeline processes co-dilution data as `combination` experiments.
-
-4. `time-course` experiments: Live-cell imaging data, with cell counts of the same wells over time. The pipeline stops at the `LogFoldChange` assay; growth rates are computed afterwards with `compute_growth_rates()` or `fit_SE.timecourse()` of `gDRcore`.
+A new experiment type is added with `gDRutils::register_experiment_type()`, without editing the packages; the section "Bring your own experiment type" of the custom-fitting vignette shows an example.
 
 ## SummarizedExperiment objects:
 Each experiment within the `r Biocpkg("MultiAssayExperiment")` is represented as a `r Biocpkg("SummarizedExperiment")` object. This encapsulates the essential components necessary for comprehensive analysis:
