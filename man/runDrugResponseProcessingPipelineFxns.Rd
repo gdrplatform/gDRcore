@@ -42,7 +42,7 @@ fit_SE(
   force_fit = FALSE,
   pcutoff = 0.05,
   cap = 0.1,
-  curve_type = c("GR", "RV"),
+  curve_type = NULL,
   fit_fn = gDRutils::fit_drug_response_metrics,
   fit_args = list()
 )
@@ -103,7 +103,7 @@ runDrugResponseProcessingPipeline(
   force_fit = FALSE,
   pcutoff = 0.05,
   cap = 0.1,
-  curve_type = c("GR", "RV"),
+  curve_type = NULL,
   fit_fn = gDRutils::fit_drug_response_metrics,
   fit_args = list(),
   periods = NULL,
@@ -182,7 +182,10 @@ minimum required to try to fit a curve. Defaults to \code{4}.}
 \item{cap}{numeric value representing the value to cap the highest allowed
 relative viability at.}
 
-\item{curve_type}{vector of curve type values.}
+\item{curve_type}{character vector of the normalization types to fit, or \code{NULL}
+(default) for the normalizations that the record of the experiment type declares
+(\code{\link[gDRutils]{get_experiment_normalizations}}). A normalization that the record
+does not declare stops with its name.}
 
 \item{fit_fn}{function fitting each single-agent curve, called by
 \code{gDRutils::apply_fit()}. Defaults to \code{gDRutils::fit_drug_response_metrics},

@@ -72,7 +72,10 @@
 #' @param pcutoff numeric cutoff value.
 #' @param cap numeric value representing the value to cap the highest allowed
 #' relative viability at.
-#' @param curve_type vector of curve type values.
+#' @param curve_type character vector of the normalization types to fit, or \code{NULL}
+#' (default) for the normalizations that the record of the experiment type declares
+#' (\code{\link[gDRutils]{get_experiment_normalizations}}). A normalization that the record
+#' does not declare stops with its name.
 #' @param fit_fn function fitting each single-agent curve, called by
 #' \code{gDRutils::apply_fit()}. Defaults to \code{gDRutils::fit_drug_response_metrics},
 #' the gDR Hill fit. A replacement must return the Metrics columns
@@ -289,7 +292,7 @@ runDrugResponseProcessingPipeline <- function(x,
                                               force_fit = FALSE,
                                               pcutoff = 0.05,
                                               cap = 0.1,
-                                              curve_type = c("GR", "RV"),
+                                              curve_type = NULL,
                                               fit_fn = gDRutils::fit_drug_response_metrics,
                                               fit_args = list(),
                                               periods = NULL,

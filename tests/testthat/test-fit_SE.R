@@ -22,7 +22,7 @@ test_that("fit_SE errors as expected", {
   expect_error(fit_SE(se, curve_type = 1),
                "'curve_type' failed: Must be of type 'character', not 'double'.")
   expect_error(fit_SE(se, curve_type = c("GR", "dummy")),
-               "'all(curve_type %in% c(\"GR\", \"RV\"))' failed: Must be TRUE.",
+               "curve_type 'dummy': the experiment type 'single-agent' declares only RV, GR.",
                fixed = TRUE)
 
   maeReal <- gDRutils::get_synthetic_data("finalMAE_combo_2dose_nonoise2")
