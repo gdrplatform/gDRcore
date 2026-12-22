@@ -1,6 +1,10 @@
 ## gDRcore 1.13.42 - 2026-12-22
 * document the experiment types with a table read from the registry and add a section on registering one
 
+## gDRcore 1.13.40 - 2026-12-22
+* fix `cleanup_metadata()` skipping the annotation when the input gives names, which stopped combination processing
+* change `cleanup_metadata()` to keep the annotation of the input data and fill the rest from the annotation
+
 ## gDRcore 1.13.39 - 2026-12-21
 * change `runDrugResponseProcessingPipeline()` to run the steps of the registry group of each experiment type
 * change `create_SE()`, `normalize_SE()`, `average_SE()` and `fit_SE()` to choose the time-course path by group
