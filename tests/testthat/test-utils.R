@@ -81,9 +81,19 @@ test_that("cleanup_metadata keeps the names of the input data and takes the rest
     Concentration_2 = 1,
     Duration = 72
   )
+  # the log line goes to an appender at the INFO threshold, whatever the threshold of the session
+  log_lines <- character(0)
+  old_appender <- futile.logger::flog.appender()
+  old_threshold <- futile.logger::flog.threshold()
+  on.exit({
+    futile.logger::flog.appender(old_appender)
+    futile.logger::flog.threshold(old_threshold)
+  }, add = TRUE)
+  futile.logger::flog.appender(function(line) log_lines <<- c(log_lines, line))
+  futile.logger::flog.threshold(futile.logger::INFO)
   res <- purrr::quietly(cleanup_metadata)(df)
 
-  expect_match(res$output, "differ from the annotation", fixed = TRUE)
+  expect_true(any(grepl("differ from the annotation", log_lines, fixed = TRUE)))
   expect_identical(res$result$CellLineName, "my line")
   expect_identical(res$result$Tissue, "breast")
   expect_identical(res$result$DrugName, "my drug")
