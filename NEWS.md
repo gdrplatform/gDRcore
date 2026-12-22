@@ -1,3 +1,6 @@
+## gDRcore 1.13.42 - 2026-12-22
+* list the experiment types in the data-model vignette from the registry and add a section on registering one
+
 ## gDRcore 1.13.39 - 2026-12-21
 * change `runDrugResponseProcessingPipeline()` to run the steps of the registry group of each experiment type
 * change `create_SE()`, `normalize_SE()`, `average_SE()` and `fit_SE()` to choose the time-course path by group
