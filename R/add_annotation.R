@@ -586,7 +586,8 @@ read_annotation <- function(annotation_package, type, fname, ids = NULL) {
 
   if (is.null(annotation_package)) {
     futile.logger::flog.info(
-      "No annotation package: %s identifiers are used as names, the other annotations are filled in",
+      paste("No annotation package: %s names are the identifiers and the other annotations are filled in,",
+            "unless the input data give them"),
       gsub("_", " ", type)
     )
     return(empty_annotation(type))
@@ -631,6 +632,146 @@ empty_annotation <- function(type) {
   if (type == "cell_line") {
     ref_div_time <- gDRutils::get_env_identifiers("cellline_ref_div_time")
     annotation[, (ref_div_time) := numeric(0)]
+  }
+  annotation
+}
+
+#' Annotation given in the input data
+#'
+#' Collects the annotation that the input data carry for each cell line or drug: the annotation
+#' columns present in the data, without empty values (\code{NA}, \code{""} or \code{fill}).
+#' Drugs are collected from every drug position (\code{Gnumber}, \code{Gnumber_2},
+#' \code{Gnumber_3}) without the batch, and the untreated tags are left out. When an identifier
+#' has more than one value in a column, the first is kept with a warning.
+#'
+#' @param data data.table with the input data
+#' @param type string, \code{"cell_line"} or \code{"drug"}
+#' @param fill string used for unknown annotation, which counts as empty
+#' @return data.table with the identifier and the annotation columns found in the data, one row
+#'   per identifier, or \code{NULL} if the data carry no annotation
+#' @keywords internal
+input_annotation <- function(data, type, fill = "unknown") {
+  checkmate::assert_data_table(data)
+  checkmate::assert_choice(type, c("cell_line", "drug"))
+  checkmate::assert_string(fill)
+
+  ann_cols <- names(empty_annotation(type))
+  id_col <- ann_cols[[1]]
+  if (type == "cell_line") {
+    present <- ann_cols %in% names(data)
+    if (!present[[1]] || !any(present[-1])) {
+      return(NULL)
+    }
+    long <- data[, ann_cols[present], with = FALSE]
+  } else {
+    positions <- list(c("drug", "drug_name", "drug_moa"),
+                      c("drug2", "drug_name2", "drug_moa2"),
+                      c("drug3", "drug_name3", "drug_moa3"))
+    parts <- lapply(positions, function(position) {
+      cols <- unlist(gDRutils::get_env_identifiers(position, simplify = FALSE), use.names = FALSE)
+      present <- cols %in% names(data)
+      if (!present[[1]] || !any(present[-1])) {
+        return(NULL)
+      }
+      part <- data[, cols[present], with = FALSE]
+      data.table::setnames(part, ann_cols[present])
+      part
+    })
+    parts <- Filter(Negate(is.null), parts)
+    if (length(parts) == 0) {
+      return(NULL)
+    }
+    long <- data.table::rbindlist(parts, use.names = TRUE, fill = TRUE)
+    long[, (id_col) := gDRutils::remove_drug_batch(as.character(get(id_col)))]
+    long <- long[!get(id_col) %in% gDRutils::get_env_identifiers("untreated_tag")]
+  }
+  long[, (id_col) := as.character(get(id_col))]
+  long <- long[!is.na(get(id_col)) & nzchar(get(id_col))]
+
+  value_cols <- setdiff(names(long), id_col)
+  out <- data.table::data.table(unique(long[[id_col]]))
+  data.table::setnames(out, id_col)
+  for (col in value_cols) {
+    values <- unique(long[!is.na(get(col)) & !trimws(as.character(get(col))) %in% c("", fill),
+                          c(id_col, col), with = FALSE])
+    conflicted <- unique(values[[id_col]][duplicated(values[[id_col]])])
+    if (length(conflicted) > 0) {
+      warning(sprintf("the input gives more than one %s for %s; the first is kept",
+                      col, toString(utils::head(conflicted, 5))), call. = FALSE)
+    }
+    values <- values[!duplicated(values[[id_col]])]
+    out <- values[out, on = id_col]
+  }
+  data.table::setcolorder(out, c(id_col, value_cols))
+  out
+}
+
+#' Put the annotation of the input data over an annotation table
+#'
+#' For each cell line or drug, a value that the input data give replaces the value of the
+#' annotation table, and an identifier the table lacks gets a row with the input values, its
+#' identifier as name and \code{fill} for the other annotations. A name that differs from the one
+#' in the annotation table is logged.
+#'
+#' @param annotation data.table with cell line or drug annotations
+#' @param input data.table returned by \code{input_annotation()}, or \code{NULL}
+#' @param type string, \code{"cell_line"} or \code{"drug"}
+#' @param fill string indicating how unknown annotations are filled
+#' @return data.table with the annotation
+#' @keywords internal
+prefer_input_annotation <- function(annotation, input, type, fill = "unknown") {
+  checkmate::assert_data_table(annotation)
+  checkmate::assert_data_table(input, null.ok = TRUE)
+  checkmate::assert_choice(type, c("cell_line", "drug"))
+  checkmate::assert_string(fill)
+  if (is.null(input) || NROW(input) == 0) {
+    return(annotation)
+  }
+
+  ann_cols <- names(empty_annotation(type))
+  id_col <- ann_cols[[1]]
+  name_col <- ann_cols[[2]]
+  ref_div_time <- gDRutils::get_env_identifiers("cellline_ref_div_time")
+  annotation <- data.table::copy(annotation)
+  annotation[, (id_col) := as.character(get(id_col))]
+  key <- if (type == "drug") gDRutils::remove_drug_batch(annotation[[id_col]]) else annotation[[id_col]]
+
+  missing_ids <- setdiff(input[[id_col]], key)
+  if (length(missing_ids) > 0) {
+    added <- data.table::data.table(missing_ids, missing_ids)
+    data.table::setnames(added, c(id_col, name_col))
+    for (col in setdiff(ann_cols, c(id_col, name_col, ref_div_time))) {
+      added[, (col) := fill]
+    }
+    annotation <- rbind(annotation, added, fill = TRUE)
+    key <- c(key, missing_ids)
+  }
+
+  idx <- match(key, input[[id_col]])
+  for (col in setdiff(names(input), id_col)) {
+    new <- input[[col]][idx]
+    use <- which(!is.na(new))
+    if (length(use) == 0) {
+      next
+    }
+    if (col == ref_div_time) {
+      annotation[, (col) := as.numeric(get(col))]
+      data.table::set(annotation, use, col, as.numeric(new[use]))
+      next
+    }
+    annotation[, (col) := as.character(get(col))]
+    new <- as.character(new)
+    if (col == name_col) {
+      old <- annotation[[col]][use]
+      differ <- !is.na(old) & old != key[use] & old != new[use]
+      if (any(differ)) {
+        futile.logger::flog.info(
+          "The input names %s for %s differ from the annotation; the input names are kept",
+          toString(utils::head(new[use][differ], 5)), toString(utils::head(key[use][differ], 5))
+        )
+      }
+    }
+    data.table::set(annotation, use, col, new[use])
   }
   annotation
 }

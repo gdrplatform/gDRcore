@@ -26,7 +26,10 @@ a data.table with cleaned metadata
 Cleanup a data.table with metadata
 }
 \details{
-Adds annotations and check whether user provided correct input data.
+Adds annotations and check whether user provided correct input data. For each cell line
+and drug, an annotation value that the input data give (a name, a tissue, a mechanism of
+action) is kept; the annotation table, or the annotation package, fills the values the input
+lacks, and the identifier and \code{"unknown"} fill the rest.
 }
 \examples{
 

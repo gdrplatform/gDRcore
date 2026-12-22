@@ -43,7 +43,10 @@
 #' cleanup_df <- cleanup_metadata(df)
 #'
 #' @return a data.table with cleaned metadata
-#' @details Adds annotations and check whether user provided correct input data.
+#' @details Adds annotations and check whether user provided correct input data. For each cell line
+#'   and drug, an annotation value that the input data give (a name, a tissue, a mechanism of
+#'   action) is kept; the annotation table, or the annotation package, fills the values the input
+#'   lacks, and the identifier and \code{"unknown"} fill the rest.
 #' @keywords utils
 #' @export
 #'
@@ -60,15 +63,14 @@ cleanup_metadata <- function(df_metadata,
   duration_id <- gDRutils::get_env_identifiers("duration")
   df_metadata[[duration_id]] <- round(as.numeric(df_metadata[[duration_id]]), 6)
 
-  if (!gDRutils::get_env_identifiers("cellline_name") %in% names(df_metadata)) {
-    cl_ann <- if (!is.null(cell_line_annotation)) {
-      cell_line_annotation
-    } else {
-      get_cell_line_annotation(df_metadata)
-    }
-    df_metadata <- annotate_dt_with_cell_line(df_metadata,
-                                              cell_line_annotation = cl_ann)
+  cl_ann <- if (!is.null(cell_line_annotation)) {
+    cell_line_annotation
+  } else {
+    get_cell_line_annotation(df_metadata)
   }
+  cl_ann <- prefer_input_annotation(cl_ann, input_annotation(df_metadata, "cell_line"), "cell_line")
+  df_metadata <- annotate_dt_with_cell_line(df_metadata,
+                                            cell_line_annotation = cl_ann)
 
   drug_conc_cols <- unlist(
     gDRutils::get_env_identifiers(
@@ -126,15 +128,14 @@ cleanup_metadata <- function(df_metadata,
     )
   }
 
-  if (!gDRutils::get_env_identifiers("drug_name") %in% names(df_metadata)) {
-    dr_ann <- if (!is.null(drug_annotation)) {
-      drug_annotation
-    } else {
-      get_drug_annotation(df_metadata)
-    }
-    df_metadata <- annotate_dt_with_drug(df_metadata,
-                                         drug_annotation = dr_ann)
+  dr_ann <- if (!is.null(drug_annotation)) {
+    drug_annotation
+  } else {
+    get_drug_annotation(df_metadata)
   }
+  dr_ann <- prefer_input_annotation(dr_ann, input_annotation(df_metadata, "drug"), "drug")
+  df_metadata <- annotate_dt_with_drug(df_metadata,
+                                       drug_annotation = dr_ann)
   df_metadata
 }
 
