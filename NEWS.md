@@ -1,3 +1,6 @@
+## gDRcore 1.13.42 - 2026-12-23
+* document the experiment types with a table read from the registry and add a section on registering one
+
 ## gDRcore 1.13.41 - 2026-12-23
 * change the default normalizations of the fit steps and the pipeline to the ones the type declares in the registry
 * add an error that names a normalization the experiment type does not declare
