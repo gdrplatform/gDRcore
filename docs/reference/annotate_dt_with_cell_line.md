@@ -34,6 +34,6 @@ data <- data.table::data.table(
    Gnumber = c("D1", "D2", "D3")
 )
 cell_line_annotation <- get_cell_line_annotation(data)
-#> INFO [2026-12-23 09:17:59] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
+#> INFO [2026-12-23 17:28:18] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
 annotated_metadata <- annotate_dt_with_cell_line(data, cell_line_annotation)
 ```

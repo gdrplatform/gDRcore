@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.41</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.42</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1145,6 +1145,97 @@ four results are kept, and so is the assay.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="bring-your-own-experiment-type">Bring your own experiment type<a class="anchor" aria-label="anchor" href="#bring-your-own-experiment-type"></a>
+</h2>
+<p>A fit profile is enough for <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit()</a></code>, as in the
+previous section. For the rest of gDR the data also need an experiment
+type: the validators (<code><a href="https://gdrplatform.github.io/gDRutils/reference/validate_SE.html" class="external-link">validate_SE()</a></code>,
+<code><a href="https://gdrplatform.github.io/gDRutils/reference/validate_MAE.html" class="external-link">validate_MAE()</a></code>), the schema,
+<code><a href="https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.html" class="external-link">get_supported_experiments()</a></code> and the pipeline read the
+record of the type in the experiment-type registry of <em><a href="https://bioconductor.org/packages/3.25/gDRutils" class="external-link">gDRutils</a></em>.
+<code><a href="https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.html" class="external-link">register_experiment_type()</a></code> adds a record without editing
+the packages. The record names identifier roles
+(<code>"concentration"</code>), not column names, and declares the
+normalizations of the type; a cell-growth normalization such as RV or GR
+makes no sense for an enzyme assay, so the example below declares enzyme
+inhibition (<code>"EI"</code>). The vignette “gDR – data model” lists
+the built-in types.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">ei_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/J.html" class="external-link">CJ</a></span><span class="op">(</span></span>
+<span>  compound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ic50</span><span class="op">)</span>, target <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PI3Ka"</span>, <span class="st">"PI3Kb"</span><span class="op">)</span>,</span>
+<span>  Concentration <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">ei_dt</span><span class="op">[</span>, <span class="va">x</span> <span class="op">:=</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="va">Concentration</span> <span class="op">/</span> <span class="va">ic50</span><span class="op">[</span><span class="va">compound</span><span class="op">]</span><span class="op">)</span><span class="op">^</span><span class="fl">1.2</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">.N</span>, <span class="fl">0</span>, <span class="fl">0.02</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">ei_dt</span><span class="op">[</span>, <span class="va">normalization_type</span> <span class="op">:=</span> <span class="st">"EI"</span><span class="op">]</span></span>
+<span><span class="va">ei_se</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/convert_dt_to_se.html" class="external-link">convert_dt_to_se</a></span><span class="op">(</span><span class="va">ei_dt</span>, <span class="st">"compound"</span>, <span class="st">"target"</span>, <span class="st">"Averaged"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit_ic50</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dt</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/nls.html" class="external-link">nls</a></span><span class="op">(</span></span>
+<span>    <span class="va">x</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">10</span><span class="op">^</span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">Concentration</span><span class="op">)</span> <span class="op">-</span> <span class="va">logic50</span><span class="op">)</span> <span class="op">*</span> <span class="va">h</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    data <span class="op">=</span> <span class="va">dt</span>,</span>
+<span>    start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>logic50 <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, h <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    algorithm <span class="op">=</span> <span class="st">"port"</span>, lower <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">6</span>, <span class="fl">0.1</span><span class="op">)</span>, upper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="va">cf</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ic50 <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="va">cf</span><span class="op">[[</span><span class="st">"logic50"</span><span class="op">]</span><span class="op">]</span>, h <span class="op">=</span> <span class="va">cf</span><span class="op">[[</span><span class="st">"h"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><code><a href="https://gdrplatform.github.io/gDRutils/reference/local_experiment_types.html" class="external-link">with_experiment_types()</a></code> keeps the registration to one
+block of code; outside it, <code><a href="https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.html" class="external-link">register_experiment_type()</a></code>
+registers the type for the rest of the session. The fit profile of the
+type slices the cells by <code>normalization_type</code>, and its
+slicing value is the id of the normalization.</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/local_experiment_types.html" class="external-link">with_experiment_types</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/register_fit_profile.html" class="external-link">register_fit_profile</a></span><span class="op">(</span></span>
+<span>    <span class="st">"enzyme-inhibition"</span>,</span>
+<span>    slicing_cols <span class="op">=</span> <span class="st">"normalization_type"</span>, slicing_values <span class="op">=</span> <span class="st">"EI"</span>,</span>
+<span>    input_assay <span class="op">=</span> <span class="st">"Averaged"</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.html" class="external-link">register_experiment_type</a></span><span class="op">(</span></span>
+<span>    name <span class="op">=</span> <span class="st">"enzyme-inhibition"</span>, key <span class="op">=</span> <span class="st">"ei"</span>,</span>
+<span>    nested_roles <span class="op">=</span> <span class="st">"concentration"</span>,</span>
+<span>    assays <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>averaged <span class="op">=</span> <span class="st">"Averaged"</span>, metrics <span class="op">=</span> <span class="st">"Metrics"</span><span class="op">)</span>,</span>
+<span>    fit_profiles <span class="op">=</span> <span class="st">"enzyme-inhibition"</span>,</span>
+<span>    required_metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
+<span>    normalizations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>id <span class="op">=</span> <span class="st">"EI"</span>, label <span class="op">=</span> <span class="st">"Enzyme inhibition (fraction)"</span>,</span>
+<span>           direction <span class="op">=</span> <span class="st">"lower_is_stronger"</span>, unit <span class="op">=</span> <span class="st">"dimensionless"</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    description <span class="op">=</span> <span class="st">"Compounds x targets, enzyme activity over a dilution series"</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.html" class="external-link">get_supported_experiments</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="va">ei_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span></span>
+<span>    <span class="va">ei_se</span>, <span class="va">fit_ic50</span>, <span class="st">"enzyme-inhibition"</span>,</span>
+<span>    output_assay <span class="op">=</span> <span class="st">"Metrics"</span>, fit_source <span class="op">=</span> <span class="st">"nls"</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/validate_SE.html" class="external-link">validate_SE</a></span><span class="op">(</span><span class="va">ei_out</span>, data_type <span class="op">=</span> <span class="st">"enzyme-inhibition"</span><span class="op">)</span></span>
+<span>  <span class="va">ei_fits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/convert_se_assay_to_dt.html" class="external-link">convert_se_assay_to_dt</a></span><span class="op">(</span><span class="va">ei_out</span>, <span class="st">"Metrics"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">ei_fits</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">compound</span>, <span class="va">target</span>, <span class="va">normalization_type</span>, ic50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">ic50</span>, <span class="fl">2</span><span class="op">)</span>, h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">h</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "single-agent"      "combination"       "co-dilution"      </span></span>
+<span><span class="co">#&gt; [4] "time-course"       "enzyme-inhibition"</span></span>
+<span><span class="co">#&gt;    compound target normalization_type  ic50     h</span></span>
+<span><span class="co">#&gt;      &lt;char&gt; &lt;char&gt;             &lt;char&gt; &lt;num&gt; &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:    cmpdA  PI3Ka                 EI  0.01  1.20</span></span>
+<span><span class="co">#&gt; 2:    cmpdB  PI3Ka                 EI  0.32  1.26</span></span>
+<span><span class="co">#&gt; 3:    cmpdC  PI3Ka                 EI  4.80  1.11</span></span>
+<span><span class="co">#&gt; 4:    cmpdA  PI3Kb                 EI  0.01  1.21</span></span>
+<span><span class="co">#&gt; 5:    cmpdB  PI3Kb                 EI  0.31  1.16</span></span>
+<span><span class="co">#&gt; 6:    cmpdC  PI3Kb                 EI  5.00  1.29</span></span>
+<span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.html" class="external-link">get_supported_experiments</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "single-agent" "combination"  "co-dilution"  "time-course"</span></span></code></pre></div>
+<p><code>required_metadata = character(0)</code> leaves out the metadata
+that <code>gDRcore</code> adds to the objects it builds
+(<code>experiment_metadata</code> and <code>Keys</code>), because this
+SE is built without it. The registration lives in the R session: an
+object of a registered type does not validate in a new session until the
+type is registered again. <code><a href="https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.html" class="external-link">?register_experiment_type</a></code>
+describes every field of the record.</p>
+<hr>
+</div>
+<div class="section level2">
 <h2 id="time-course-data-fit_se-timecourse">Time-course data: <code>fit_SE.timecourse()</code><a class="anchor" aria-label="anchor" href="#time-course-data-fit_se-timecourse"></a>
 </h2>
 <p>Live-cell imaging experiments (e.g. Incucyte) produce per-well cell
@@ -1190,7 +1281,7 @@ mean growth rate (doublings/day) across replicates</td>
 <code>SummarizedExperiment</code> with a <code>LogFoldChange</code>
 assay — the output of
 <code>normalize_SE(se, data_type = "time-course")</code>:</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># periods: named list of half-open c(start_hour, end_hour) windows,</span></span>
 <span><span class="co"># i.e. a timepoint is used when start_hour &lt;= Duration &lt; end_hour</span></span>
 <span><span class="va">periods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -1218,7 +1309,7 @@ steps, with RV and GR as <code>normalization_type</code> and the windows
 given as <code>periods</code> as <code>period</code> (without
 <code>periods</code>, one window <code>"all"</code> covers the whole
 series). The same object is ready for this call:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mae</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runDrugResponseProcessingPipelineFxns.html">runDrugResponseProcessingPipeline</a></span><span class="op">(</span><span class="va">merged_dt</span>, periods <span class="op">=</span> <span class="va">periods</span><span class="op">)</span>  <span class="co"># output of merge_data()</span></span>
 <span><span class="va">se_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_SE.timecourse.html">fit_SE.timecourse</a></span><span class="op">(</span><span class="va">mae</span><span class="op">[[</span><span class="st">"time-course"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>                            periods <span class="op">=</span> <span class="va">periods</span>,</span>
@@ -1229,7 +1320,7 @@ series). The same object is ready for this call:</p>
 </h3>
 <p>The result is a <code>SummarizedExperiment</code> where
 <strong>columns = period names</strong>:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># One column per period</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">se_fit</span><span class="op">)</span>   <span class="co"># c("early", "late")</span></span>
 <span></span>
@@ -1253,7 +1344,7 @@ screens.</p>
 receives one <code>normalization_type = "NGR"</code> slice of the
 <code>GrowthRates</code> assay, with <code>NormalizedGrowthRate</code>
 as the response and <code>Concentration</code> as the x axis:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">auc_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dt</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>auc_ngr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">dt</span><span class="op">$</span><span class="va">NormalizedGrowthRate</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -1270,7 +1361,7 @@ doublings per day. Replace it when the default
 <code>lm(LogFoldChange ~ Duration)</code> slope is not the right
 estimator — for example for screens with only two usable timepoints, or
 when the growth phase has to be selected per well:</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">endpoint_rate_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dt</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">dt</span><span class="op">$</span><span class="va">Duration</span><span class="op">)</span></span>
 <span>  <span class="fl">24</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">dt</span><span class="op">$</span><span class="va">LogFoldChange</span><span class="op">[</span><span class="va">ord</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">dt</span><span class="op">$</span><span class="va">Duration</span><span class="op">[</span><span class="va">ord</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
@@ -1290,7 +1381,7 @@ growth rate table — one row per
 <strong>controls included</strong>, with <code>GrowthRate</code>,
 <code>sd_GrowthRate</code> and <code>rate_0</code> — and
 <code><a href="../reference/growth_rates_to_se.html">growth_rates_to_se()</a></code> turns it into the stage 2 input:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">growth_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_growth_rates.html">compute_growth_rates</a></span><span class="op">(</span><span class="va">se_tc</span>, <span class="va">periods</span>, <span class="va">norm_map</span>, rate_fn <span class="op">=</span> <span class="va">endpoint_rate_fn</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">se_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span></span>
@@ -1355,7 +1446,7 @@ stored object says which code produced each result, and the fit can be
 re-run later.</p>
 <p>Pass settings through <code>fit_args</code> rather than wrapping the
 function in a closure, so they appear in the recipe:</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">prov_se</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span></span>
 <span>  <span class="va">sa_se</span>,</span>
 <span>  fit_fn <span class="op">=</span> <span class="va">fit_drug_response_metrics</span>,</span>
@@ -1383,7 +1474,7 @@ function in a closure, so they appear in the recipe:</p>
 <span><span class="co">#&gt; 2: 3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)</span></span></code></pre></div>
 <p>The <code>fit_source</code> column of the assay is the key into the
 recipes:</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">recipe</span> <span class="op">&lt;-</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/fit_provenance.html" class="external-link">get_fit_provenance</a></span><span class="op">(</span><span class="va">prov_se</span>, <span class="st">"custom_hill"</span>, <span class="st">"hill_loose"</span><span class="op">)</span></span>
 <span><span class="va">recipe</span><span class="op">$</span><span class="va">fn</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"package"</span>, <span class="st">"version"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $name</span></span>
@@ -1406,7 +1497,7 @@ environment. <code><a href="https://gdrplatform.github.io/gDRutils/reference/che
 fit and compares the results; it evaluates stored source code only with
 <code>allow_source = TRUE</code>, since the object may come from someone
 else:</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/check_reproducibility.html" class="external-link">check_reproducibility</a></span><span class="op">(</span><span class="va">prov_se</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          assay fit_source       fit_id reproducible n_rows</span></span>
 <span><span class="co">#&gt;         &lt;char&gt;     &lt;char&gt;       &lt;char&gt;       &lt;lgcl&gt;  &lt;int&gt;</span></span>
@@ -1418,7 +1509,7 @@ else:</p>
 <span><span class="co">#&gt; 2:                                                                                                                                                               results match</span></span></code></pre></div>
 <p><code><a href="https://gdrplatform.github.io/gDRutils/reference/set_fit_fn_info.html" class="external-link">set_fit_fn_info()</a></code> attaches a short description of what a
 fit function computes, which is copied into its recipe:</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">summary_fn</span> <span class="op">&lt;-</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/set_fit_fn_info.html" class="external-link">set_fit_fn_info</a></span><span class="op">(</span></span>
 <span>  <span class="va">summary_fn</span>,</span>
 <span>  model <span class="op">=</span> <span class="st">"mean and SD of the response"</span>,</span>
@@ -1444,7 +1535,7 @@ an identical object.</p>
 <div class="section level3">
 <h3 id="function-signatures">Function signatures<a class="anchor" aria-label="anchor" href="#function-signatures"></a>
 </h3>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Single fit → one output assay</span></span>
 <span><span class="fu"><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit</a></span><span class="op">(</span></span>
 <span>  <span class="va">se</span>,</span>
@@ -1712,7 +1803,7 @@ when embedding score computation inside a larger custom
 <div class="section level2">
 <h2 class="unnumbered" id="sessioninfo">SessionInfo<a class="anchor" aria-label="anchor" href="#sessioninfo"></a>
 </h2>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
@@ -1743,7 +1834,7 @@ when embedding score computation inside a larger custom
 <span><span class="co">#&gt;  [9] BiocGenerics_0.61.1         generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          </span></span>
 <span><span class="co">#&gt; [13] gDRutils_1.13.40            gDRtestData_1.13.5         </span></span>
-<span><span class="co">#&gt; [15] gDRcore_1.13.41             BiocStyle_2.43.1           </span></span>
+<span><span class="co">#&gt; [15] gDRcore_1.13.42             BiocStyle_2.43.1           </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] xfun_0.64                   bslib_0.12.0               </span></span>

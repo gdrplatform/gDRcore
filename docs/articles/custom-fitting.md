@@ -953,6 +953,109 @@ four results are kept, and so is the assay.
 
 ------------------------------------------------------------------------
 
+## Bring your own experiment type
+
+A fit profile is enough for
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html),
+as in the previous section. For the rest of gDR the data also need an
+experiment type: the validators
+([`validate_SE()`](https://gdrplatform.github.io/gDRutils/reference/validate_SE.html),
+[`validate_MAE()`](https://gdrplatform.github.io/gDRutils/reference/validate_MAE.html)),
+the schema,
+[`get_supported_experiments()`](https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.html)
+and the pipeline read the record of the type in the experiment-type
+registry of
+*[gDRutils](https://bioconductor.org/packages/3.25/gDRutils)*.
+[`register_experiment_type()`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.html)
+adds a record without editing the packages. The record names identifier
+roles (`"concentration"`), not column names, and declares the
+normalizations of the type; a cell-growth normalization such as RV or GR
+makes no sense for an enzyme assay, so the example below declares enzyme
+inhibition (`"EI"`). The vignette “gDR – data model” lists the built-in
+types.
+
+``` r
+set.seed(2)
+ei_dt <- CJ(
+  compound = names(ic50), target = c("PI3Ka", "PI3Kb"),
+  Concentration = 10^seq(-3, 1, length.out = 8)
+)
+ei_dt[, x := 1 / (1 + (Concentration / ic50[compound])^1.2) + rnorm(.N, 0, 0.02)]
+ei_dt[, normalization_type := "EI"]
+ei_se <- convert_dt_to_se(ei_dt, "compound", "target", "Averaged")
+
+fit_ic50 <- function(dt) {
+  m <- stats::nls(
+    x ~ 1 / (1 + 10^((log10(Concentration) - logic50) * h)),
+    data = dt,
+    start = list(logic50 = -1, h = 1),
+    algorithm = "port", lower = c(-6, 0.1), upper = c(3, 5)
+  )
+  cf <- stats::coef(m)
+  list(ic50 = 10^cf[["logic50"]], h = cf[["h"]])
+}
+```
+
+[`with_experiment_types()`](https://gdrplatform.github.io/gDRutils/reference/local_experiment_types.html)
+keeps the registration to one block of code; outside it,
+[`register_experiment_type()`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.html)
+registers the type for the rest of the session. The fit profile of the
+type slices the cells by `normalization_type`, and its slicing value is
+the id of the normalization.
+
+``` r
+with_experiment_types({
+  register_fit_profile(
+    "enzyme-inhibition",
+    slicing_cols = "normalization_type", slicing_values = "EI",
+    input_assay = "Averaged"
+  )
+  register_experiment_type(
+    name = "enzyme-inhibition", key = "ei",
+    nested_roles = "concentration",
+    assays = list(averaged = "Averaged", metrics = "Metrics"),
+    fit_profiles = "enzyme-inhibition",
+    required_metadata = character(0),
+    normalizations = list(
+      list(id = "EI", label = "Enzyme inhibition (fraction)",
+           direction = "lower_is_stronger", unit = "dimensionless")
+    ),
+    description = "Compounds x targets, enzyme activity over a dilution series"
+  )
+  print(get_supported_experiments())
+
+  ei_out <- apply_fit(
+    ei_se, fit_ic50, "enzyme-inhibition",
+    output_assay = "Metrics", fit_source = "nls"
+  )
+  validate_SE(ei_out, data_type = "enzyme-inhibition")
+  ei_fits <- convert_se_assay_to_dt(ei_out, "Metrics")
+  print(ei_fits[, .(compound, target, normalization_type, ic50 = signif(ic50, 2), h = round(h, 2))])
+})
+#> [1] "single-agent"      "combination"       "co-dilution"      
+#> [4] "time-course"       "enzyme-inhibition"
+#>    compound target normalization_type  ic50     h
+#>      <char> <char>             <char> <num> <num>
+#> 1:    cmpdA  PI3Ka                 EI  0.01  1.20
+#> 2:    cmpdB  PI3Ka                 EI  0.32  1.26
+#> 3:    cmpdC  PI3Ka                 EI  4.80  1.11
+#> 4:    cmpdA  PI3Kb                 EI  0.01  1.21
+#> 5:    cmpdB  PI3Kb                 EI  0.31  1.16
+#> 6:    cmpdC  PI3Kb                 EI  5.00  1.29
+get_supported_experiments()
+#> [1] "single-agent" "combination"  "co-dilution"  "time-course"
+```
+
+`required_metadata = character(0)` leaves out the metadata that
+`gDRcore` adds to the objects it builds (`experiment_metadata` and
+`Keys`), because this SE is built without it. The registration lives in
+the R session: an object of a registered type does not validate in a new
+session until the type is registered again.
+[`?register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.html)
+describes every field of the record.
+
+------------------------------------------------------------------------
+
 ## Time-course data: `fit_SE.timecourse()`
 
 Live-cell imaging experiments (e.g. Incucyte) produce per-well cell
@@ -1375,7 +1478,7 @@ sessionInfo()
 #>  [9] BiocGenerics_0.61.1         generics_0.1.4             
 #> [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          
 #> [13] gDRutils_1.13.40            gDRtestData_1.13.5         
-#> [15] gDRcore_1.13.41             BiocStyle_2.43.1           
+#> [15] gDRcore_1.13.42             BiocStyle_2.43.1           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] xfun_0.64                   bslib_0.12.0               

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.41</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.42</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,29 +108,118 @@ of diverse experimental scenarios.</p>
 <div class="section level3">
 <h3 id="supported-experiments">Supported Experiments:<a class="anchor" aria-label="anchor" href="#supported-experiments"></a>
 </h3>
-<p>The gDR suite accommodates four types of experiments within the
-<em><a href="https://bioconductor.org/packages/3.25/MultiAssayExperiment" class="external-link">MultiAssayExperiment</a></em>
-object, the ones returned by
-<code><a href="https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.html" class="external-link">gDRutils::get_supported_experiments()</a></code>:</p>
-<ol style="list-style-type: decimal">
-<li><p><code>single-agent</code> experiment: This involves the
-assessment of drug responses to a single agent, providing insights into
-individual treatment effects.</p></li>
-<li><p><code>combination</code> experiments: This explores the
-interactions between multiple agents, unraveling the complexities of
-combined drug treatments and their effects.</p></li>
-<li><p><code>co-dilution</code> experiments: Focused on studying the
-effects of diluting concentrations of compounds, codilution experiments
-provide valuable data on the concentration-dependent aspects of drug
-responses. This is a legacy type that keeps objects created earlier
-valid; the pipeline processes co-dilution data as
-<code>combination</code> experiments.</p></li>
-<li><p><code>time-course</code> experiments: Live-cell imaging data,
-with cell counts of the same wells over time. The pipeline stops at the
-<code>LogFoldChange</code> assay; growth rates are computed afterwards
-with <code><a href="../reference/compute_growth_rates.html">compute_growth_rates()</a></code> or
-<code><a href="../reference/fit_SE.timecourse.html">fit_SE.timecourse()</a></code> of <code>gDRcore</code>.</p></li>
-</ol>
+<p>The experiment types come from the experiment-type registry of <em><a href="https://bioconductor.org/packages/3.25/gDRutils" class="external-link">gDRutils</a></em>:
+each type is a record with its name, a short key, the group whose
+pipeline steps it runs, the identifier roles that index the rows inside
+each assay cell, its assays, its normalizations, its fit profiles and a
+description. A <code>legacy</code> type only keeps objects created
+earlier valid. The table below is read from the registry when the
+vignette is built, so it lists the types of the installed
+<code>gDRutils</code>;
+<code><a href="https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.html" class="external-link">gDRutils::get_supported_experiments()</a></code> returns the same
+names.</p>
+<pre><code><span><span class="co">## Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by</span></span>
+<span><span class="co">## 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'</span></span></code></pre>
+<table class="table">
+<colgroup>
+<col width="0%">
+<col width="0%">
+<col width="0%">
+<col width="0%">
+<col width="2%">
+<col width="2%">
+<col width="1%">
+<col width="1%">
+<col width="0%">
+<col width="88%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Name</th>
+<th align="left">Key</th>
+<th align="left">Group</th>
+<th align="left">Status</th>
+<th align="left">Nested roles</th>
+<th align="left">Averaged and Metrics assays</th>
+<th align="left">Normalizations</th>
+<th align="left">Fit profiles</th>
+<th align="left">Report</th>
+<th align="left">Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">single-agent</td>
+<td align="left">sa</td>
+<td align="left">single-agent</td>
+<td align="left">live</td>
+<td align="left">concentration</td>
+<td align="left">Averaged, Metrics</td>
+<td align="left">RV, GR</td>
+<td align="left">single-agent</td>
+<td align="left">TRUE</td>
+<td align="left">One drug per treatment; dose-response curve over one
+concentration series</td>
+</tr>
+<tr class="even">
+<td align="left">combination</td>
+<td align="left">combo</td>
+<td align="left">combination</td>
+<td align="left">live</td>
+<td align="left">concentration, concentration2</td>
+<td align="left">Averaged, Metrics</td>
+<td align="left">RV, GR</td>
+<td align="left">combination</td>
+<td align="left">TRUE</td>
+<td align="left">Two drugs per treatment; response over a concentration
+grid, co-treatment or dose-ratio series</td>
+</tr>
+<tr class="odd">
+<td align="left">co-dilution</td>
+<td align="left">cd</td>
+<td align="left">single-agent</td>
+<td align="left">legacy</td>
+<td align="left">concentration</td>
+<td align="left">Averaged, Metrics</td>
+<td align="left">RV, GR</td>
+<td align="left">co-dilution</td>
+<td align="left">FALSE</td>
+<td align="left">Legacy: keeps old objects and the golden objects valid;
+becomes the layout codilution inside combination</td>
+</tr>
+<tr class="even">
+<td align="left">time-course</td>
+<td align="left">time-course</td>
+<td align="left">time-course</td>
+<td align="left">live</td>
+<td align="left">concentration, duration</td>
+<td align="left">Averaged, Metrics</td>
+<td align="left">RV, GR</td>
+<td align="left">time-course-standard</td>
+<td align="left">FALSE</td>
+<td align="left">Live-cell imaging; cell counts over time. The pipeline
+makes LogFoldChange and, through the same steps as the other types,
+Normalized, Averaged and Metrics, with RV and GR as rows of
+normalization_type. Both are computed for the defined time windows
+(periods; one window, named all, when none is defined) and labelled by
+the window in the column period; no value per frame is stored. Metrics
+are fitted on the first profile of fit_profiles (time-course-standard),
+one curve per normalization_type and period. Duration is the nested time
+key of RawTreated, Controls and LogFoldChange, whose cells nest the
+concentration and the duration, the two roles of nested_roles; the cells
+of Normalized, Averaged and Metrics have no Duration and nest the
+concentration only, the nested_cols of the first fit profile.
+RawTreated, Controls and LogFoldChange are the required assays: stored
+objects hold only those, and validate_SE() validates Normalized,
+Averaged and Metrics when they are present; they will be required once
+objects are regenerated. The legacy fit_SE.timecourse(), with its own
+profiles (time-course, time-course-metrics) and the GrowthRates SE, is
+not declared here</td>
+</tr>
+</tbody>
+</table>
+<p>A new experiment type is added with
+<code><a href="https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.html" class="external-link">gDRutils::register_experiment_type()</a></code>, without editing the
+packages; the section “Bring your own experiment type” of the
+custom-fitting vignette shows an example.</p>
 </div>
 <div class="section level3">
 <h3 id="summarizedexperiment-objects">SummarizedExperiment objects:<a class="anchor" aria-label="anchor" href="#summarizedexperiment-objects"></a>
@@ -294,16 +383,32 @@ information is stored as a list.</p>
 <span><span class="co">## [1] BiocStyle_2.43.1</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
-<span><span class="co">##  [1] digest_0.6.39       desc_1.4.3          R6_2.6.1           </span></span>
-<span><span class="co">##  [4] bookdown_0.48       fastmap_1.2.0       xfun_0.64          </span></span>
-<span><span class="co">##  [7] cachem_1.1.0        knitr_1.52          htmltools_0.5.9    </span></span>
-<span><span class="co">## [10] rmarkdown_2.33      lifecycle_1.0.5     cli_3.6.6          </span></span>
-<span><span class="co">## [13] sass_0.5.0          pkgdown_2.2.1       textshaping_1.1.0  </span></span>
-<span><span class="co">## [16] jquerylib_0.1.4     systemfonts_1.3.6   compiler_4.6.2     </span></span>
-<span><span class="co">## [19] tools_4.6.2         ragg_1.6.0          bslib_0.12.0       </span></span>
-<span><span class="co">## [22] evaluate_1.0.5      yaml_2.3.12         BiocManager_1.30.28</span></span>
-<span><span class="co">## [25] otel_0.3.0          jsonlite_2.1.0      rlang_1.3.0        </span></span>
-<span><span class="co">## [28] fs_2.1.0</span></span></code></pre>
+<span><span class="co">##  [1] Matrix_1.7-6                jsonlite_2.1.0             </span></span>
+<span><span class="co">##  [3] compiler_4.6.2              BiocManager_1.30.28        </span></span>
+<span><span class="co">##  [5] SummarizedExperiment_1.45.0 Biobase_2.75.1             </span></span>
+<span><span class="co">##  [7] GenomicRanges_1.67.0        jquerylib_0.1.4            </span></span>
+<span><span class="co">##  [9] systemfonts_1.3.6           IRanges_2.49.0             </span></span>
+<span><span class="co">## [11] Seqinfo_1.5.0               textshaping_1.1.0          </span></span>
+<span><span class="co">## [13] yaml_2.3.12                 fastmap_1.2.0              </span></span>
+<span><span class="co">## [15] lattice_0.23-1              XVector_0.55.0             </span></span>
+<span><span class="co">## [17] R6_2.6.1                    S4Arrays_1.15.5            </span></span>
+<span><span class="co">## [19] generics_0.1.4              knitr_1.52                 </span></span>
+<span><span class="co">## [21] backports_1.5.1             gDRutils_1.13.40           </span></span>
+<span><span class="co">## [23] BiocGenerics_0.61.1         checkmate_2.3.4            </span></span>
+<span><span class="co">## [25] DelayedArray_0.41.0         bookdown_0.48              </span></span>
+<span><span class="co">## [27] desc_1.4.3                  MatrixGenerics_1.27.0      </span></span>
+<span><span class="co">## [29] bslib_0.12.0                rlang_1.3.0                </span></span>
+<span><span class="co">## [31] cachem_1.1.0                xfun_0.64                  </span></span>
+<span><span class="co">## [33] fs_2.1.0                    sass_0.5.0                 </span></span>
+<span><span class="co">## [35] otel_0.3.0                  SparseArray_1.15.0         </span></span>
+<span><span class="co">## [37] cli_3.6.6                   pkgdown_2.2.1              </span></span>
+<span><span class="co">## [39] digest_0.6.39               grid_4.6.2                 </span></span>
+<span><span class="co">## [41] lifecycle_1.0.5             S4Vectors_0.53.1           </span></span>
+<span><span class="co">## [43] data.table_1.18.6.1         evaluate_1.0.5             </span></span>
+<span><span class="co">## [45] ragg_1.6.0                  abind_1.4-8                </span></span>
+<span><span class="co">## [47] stats4_4.6.2                rmarkdown_2.33             </span></span>
+<span><span class="co">## [49] matrixStats_1.6.0           tools_4.6.2                </span></span>
+<span><span class="co">## [51] htmltools_0.5.9</span></span></code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
