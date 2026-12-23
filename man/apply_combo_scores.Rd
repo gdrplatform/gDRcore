@@ -10,7 +10,7 @@ apply_combo_scores(
   averaged_assay = "Averaged",
   metrics_assay = "Metrics",
   excess_assay = NULL,
-  normalization_types = c("GR", "RV"),
+  normalization_types = NULL,
   fit_source = "gDR",
   score_FUN = calculate_score,
   isobolograms_assay = "isobolograms"
@@ -33,8 +33,9 @@ pre-computed excess assay (e.g. from \code{\link{apply_combo_excess}}),
 pass its name here to skip excess re-computation and score directly from it.
 Default \code{NULL} (excess is computed internally).}
 
-\item{normalization_types}{character vector of normalization types to process.
-Default \code{c("GR", "RV")}.}
+\item{normalization_types}{character vector, or \code{NULL} (default) for the
+normalizations that the record of the combination type declares; see
+\code{\link{apply_combo_sa_fits}}.}
 
 \item{fit_source}{string recorded in the \code{fit_source} column. Default
 \code{"gDR"}.}

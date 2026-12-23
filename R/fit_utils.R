@@ -45,7 +45,10 @@
                             fit_args[setdiff(names(fit_args), c("x_0", "cap", "force_fit"))])
   has_std <- "x_std" %in% names(df_)
 
-  out <- lapply(intersect(c("RV", "GR"), normalization_type), function(nt) {
+  # in the order of .COMBO_NORMALIZATIONS whatever the order of the argument, as before
+  nts <- intersect(.COMBO_NORMALIZATIONS,
+                   .combo_normalizations(normalization_type, "The fit of a combination series"))
+  out <- lapply(nts, function(nt) {
     sel <- which(df_$normalization_type == nt)
     avg <- data.table::data.table(
       conc = conc[sel],
@@ -92,8 +95,11 @@
 #' @param series_identifiers character vector of length 2: column names for the
 #'   two concentration axes (e.g. \code{c("Concentration", "Concentration_2")}).
 #'   Defaults to \code{get_default_nested_identifiers(se, data_model("combination"))}.
-#' @param normalization_types character vector of normalization types to process.
-#'   Default \code{c("GR", "RV")}.
+#' @param normalization_types character vector of normalization types to process, or
+#'   \code{NULL} (default) for the normalizations that the record of the combination type
+#'   declares (\code{\link[gDRutils]{get_experiment_normalizations}}). A normalization that the
+#'   record does not declare stops; one the combination steps have no formula for (any other
+#'   than RV and GR) is reported in a warning and not computed.
 #' @param averaged_assay string; name of the input assay. Default \code{"Averaged"}.
 #' @param metrics_assay string; name of the output assay. Default \code{"Metrics"}.
 #' @param fit_source string recorded in the \code{fit_source} column. Default \code{"gDR"}.
@@ -119,14 +125,18 @@
 #' @export
 apply_combo_sa_fits <- function(se,
                                 series_identifiers = NULL,
-                                normalization_types = c("GR", "RV"),
+                                normalization_types = NULL,
                                 averaged_assay = "Averaged",
                                 metrics_assay = "Metrics",
                                 fit_source = "gDR",
                                 fit_args = list()) {
   checkmate::assert_class(se, "SummarizedExperiment")
   checkmate::assert_character(series_identifiers, null.ok = TRUE, len = 2L)
-  checkmate::assert_character(normalization_types, min.len = 1L)
+  normalization_types <- .combo_normalizations(
+    .resolve_normalizations(normalization_types, gDRutils::get_supported_experiments("combo")),
+    "apply_combo_sa_fits()",
+    gDRutils::get_supported_experiments("combo")
+  )
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)
   checkmate::assert_string(fit_source)
@@ -424,7 +434,9 @@ apply_combo_sa_fits <- gDRutils::set_fit_fn_info(
 #'   \code{Averaged} and \code{Metrics} assays.
 #' @param series_identifiers character vector of length 2: concentration column
 #'   names. Defaults to \code{get_default_nested_identifiers(se, ...)}.
-#' @param normalization_types character vector. Default \code{c("GR", "RV")}.
+#' @param normalization_types character vector, or \code{NULL} (default) for the
+#'   normalizations that the record of the combination type declares; see
+#'   \code{\link{apply_combo_sa_fits}}.
 #' @param averaged_assay string. Default \code{"Averaged"}.
 #' @param metrics_assay string. Default \code{"Metrics"}.
 #' @param excess_assay string; name of the output assay. Default \code{"excess"}.
@@ -445,13 +457,17 @@ apply_combo_sa_fits <- gDRutils::set_fit_fn_info(
 #' @export
 apply_combo_excess <- function(se,
                                series_identifiers = NULL,
-                               normalization_types = c("GR", "RV"),
+                               normalization_types = NULL,
                                averaged_assay = "Averaged",
                                metrics_assay = "Metrics",
                                excess_assay = "excess") {
   checkmate::assert_class(se, "SummarizedExperiment")
   checkmate::assert_character(series_identifiers, null.ok = TRUE, len = 2L)
-  checkmate::assert_character(normalization_types, min.len = 1L)
+  normalization_types <- .combo_normalizations(
+    .resolve_normalizations(normalization_types, gDRutils::get_supported_experiments("combo")),
+    "apply_combo_excess()",
+    gDRutils::get_supported_experiments("combo")
+  )
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)
   checkmate::assert_string(excess_assay)
@@ -564,7 +580,9 @@ apply_combo_excess <- gDRutils::set_fit_fn_info(
 #'   \code{Averaged} and \code{Metrics} assays.
 #' @param series_identifiers character vector of length 2. Defaults to
 #'   \code{get_default_nested_identifiers(se, ...)}.
-#' @param normalization_types character vector. Default \code{c("GR", "RV")}.
+#' @param normalization_types character vector, or \code{NULL} (default) for the
+#'   normalizations that the record of the combination type declares; see
+#'   \code{\link{apply_combo_sa_fits}}.
 #' @param averaged_assay string. Default \code{"Averaged"}.
 #' @param metrics_assay string. Default \code{"Metrics"}.
 #' @param isobolograms_assay string; name of the Loewe curves output assay.
@@ -590,14 +608,18 @@ apply_combo_excess <- gDRutils::set_fit_fn_info(
 #' @export
 apply_combo_isobolograms <- function(se,
                                      series_identifiers = NULL,
-                                     normalization_types = c("GR", "RV"),
+                                     normalization_types = NULL,
                                      averaged_assay = "Averaged",
                                      metrics_assay = "Metrics",
                                      isobolograms_assay = "isobolograms",
                                      iso_points_assay = "all_iso_points") {
   checkmate::assert_class(se, "SummarizedExperiment")
   checkmate::assert_character(series_identifiers, null.ok = TRUE, len = 2L)
-  checkmate::assert_character(normalization_types, min.len = 1L)
+  normalization_types <- .combo_normalizations(
+    .resolve_normalizations(normalization_types, gDRutils::get_supported_experiments("combo")),
+    "apply_combo_isobolograms()",
+    gDRutils::get_supported_experiments("combo")
+  )
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)
   checkmate::assert_string(isobolograms_assay)
@@ -783,8 +805,9 @@ apply_combo_isobolograms <- gDRutils::set_fit_fn_info(
 #'   pre-computed excess assay (e.g. from \code{\link{apply_combo_excess}}),
 #'   pass its name here to skip excess re-computation and score directly from it.
 #'   Default \code{NULL} (excess is computed internally).
-#' @param normalization_types character vector of normalization types to process.
-#'   Default \code{c("GR", "RV")}.
+#' @param normalization_types character vector, or \code{NULL} (default) for the
+#'   normalizations that the record of the combination type declares; see
+#'   \code{\link{apply_combo_sa_fits}}.
 #' @param fit_source string recorded in the \code{fit_source} column. Default
 #'   \code{"gDR"}.
 #' @param score_FUN function to reduce per-point excess values to a scalar
@@ -813,7 +836,7 @@ apply_combo_scores <- function(se,
                                averaged_assay = "Averaged",
                                metrics_assay = "Metrics",
                                excess_assay = NULL,
-                               normalization_types = c("GR", "RV"),
+                               normalization_types = NULL,
                                fit_source = "gDR",
                                score_FUN = calculate_score,
                                isobolograms_assay = "isobolograms") {
@@ -823,7 +846,11 @@ apply_combo_scores <- function(se,
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)
   checkmate::assert_string(excess_assay, null.ok = TRUE)
-  checkmate::assert_character(normalization_types, min.len = 1L)
+  normalization_types <- .combo_normalizations(
+    .resolve_normalizations(normalization_types, gDRutils::get_supported_experiments("combo")),
+    "apply_combo_scores()",
+    gDRutils::get_supported_experiments("combo")
+  )
   checkmate::assert_function(score_FUN)
   checkmate::assert_string(isobolograms_assay, null.ok = TRUE)
   gDRutils::validate_se_assay_name(se, averaged_assay)

@@ -7,7 +7,10 @@
 #' @param series_identifiers character vector of the column names in the
 #' nested \code{DFrame} corresponding to nested identifiers.
 #' @param normalization_types character vector of normalization types used for
-#' calculating combo matrix.
+#' calculating combo matrix, or \code{NULL} (default) for the normalizations that the record
+#' of \code{data_type} declares (\code{\link[gDRutils]{get_experiment_normalizations}}). A
+#' normalization that the record does not declare stops; one the combination steps have no
+#' formula for (any other than RV and GR) is reported in a warning and not computed.
 #' @param averaged_assay string of the name of the averaged assay to use as
 #' input. in the \code{se}.
 #' @param metrics_assay string of the name of the metrics assay to output
@@ -40,7 +43,7 @@
 fit_SE.combinations <- function(se,
                                 data_type = gDRutils::get_supported_experiments("combo"),
                                 series_identifiers = NULL,
-                                normalization_types = c("GR", "RV"),
+                                normalization_types = NULL,
                                 averaged_assay = "Averaged",
                                 metrics_assay = "Metrics",
                                 score_FUN = calculate_score,
@@ -48,7 +51,12 @@ fit_SE.combinations <- function(se,
 
   checkmate::assert_class(se, "SummarizedExperiment")
   checkmate::assert_character(series_identifiers, null.ok = TRUE)
-  checkmate::assert_character(normalization_types)
+  # resolved and checked once here, so that the steps below do not repeat the warning
+  normalization_types <- .combo_normalizations(
+    .resolve_normalizations(normalization_types, data_type),
+    "fit_SE.combinations()",
+    data_type
+  )
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)
   checkmate::assert_function(score_FUN)

@@ -7,7 +7,7 @@
 apply_combo_isobolograms(
   se,
   series_identifiers = NULL,
-  normalization_types = c("GR", "RV"),
+  normalization_types = NULL,
   averaged_assay = "Averaged",
   metrics_assay = "Metrics",
   isobolograms_assay = "isobolograms",
@@ -21,7 +21,9 @@ apply_combo_isobolograms(
 \item{series_identifiers}{character vector of length 2. Defaults to
 \code{get_default_nested_identifiers(se, ...)}.}
 
-\item{normalization_types}{character vector. Default \code{c("GR", "RV")}.}
+\item{normalization_types}{character vector, or \code{NULL} (default) for the
+normalizations that the record of the combination type declares; see
+\code{\link{apply_combo_sa_fits}}.}
 
 \item{averaged_assay}{string. Default \code{"Averaged"}.}
 

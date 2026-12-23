@@ -7,7 +7,7 @@
 apply_combo_sa_fits(
   se,
   series_identifiers = NULL,
-  normalization_types = c("GR", "RV"),
+  normalization_types = NULL,
   averaged_assay = "Averaged",
   metrics_assay = "Metrics",
   fit_source = "gDR",
@@ -22,8 +22,11 @@ an \code{Averaged} assay (combination experiment).}
 two concentration axes (e.g. \code{c("Concentration", "Concentration_2")}).
 Defaults to \code{get_default_nested_identifiers(se, data_model("combination"))}.}
 
-\item{normalization_types}{character vector of normalization types to process.
-Default \code{c("GR", "RV")}.}
+\item{normalization_types}{character vector of normalization types to process, or
+\code{NULL} (default) for the normalizations that the record of the combination type
+declares (\code{\link[gDRutils]{get_experiment_normalizations}}). A normalization that the
+record does not declare stops; one the combination steps have no formula for (any other
+than RV and GR) is reported in a warning and not computed.}
 
 \item{averaged_assay}{string; name of the input assay. Default \code{"Averaged"}.}
 
