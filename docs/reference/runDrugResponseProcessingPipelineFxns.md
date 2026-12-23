@@ -40,7 +40,7 @@ fit_SE(
   force_fit = FALSE,
   pcutoff = 0.05,
   cap = 0.1,
-  curve_type = c("GR", "RV"),
+  curve_type = NULL,
   fit_fn = gDRutils::fit_drug_response_metrics,
   fit_args = list()
 )
@@ -101,7 +101,7 @@ runDrugResponseProcessingPipeline(
   force_fit = FALSE,
   pcutoff = 0.05,
   cap = 0.1,
-  curve_type = c("GR", "RV"),
+  curve_type = NULL,
   fit_fn = gDRutils::fit_drug_response_metrics,
   fit_args = list(),
   periods = NULL,
@@ -226,7 +226,11 @@ runDrugResponseProcessingPipeline(
 
 - curve_type:
 
-  vector of curve type values.
+  character vector of the normalization types to fit, or `NULL`
+  (default) for the normalizations that the record of the experiment
+  type declares
+  ([`get_experiment_normalizations`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_normalizations.html)).
+  A normalization that the record does not declare stops with its name.
 
 - fit_fn:
 
@@ -235,7 +239,11 @@ runDrugResponseProcessingPipeline(
   Defaults to
   [`gDRutils::fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html),
   the gDR Hill fit. A replacement must return the Metrics columns
-  (`gDRutils::get_header("response_metrics")`).
+  (`gDRutils::get_header("response_metrics")`). The pipeline records the
+  fits of a replacement as its own, under `fit_source = "gDR"`.
+  [`fit_SE.timecourse()`](https://gdrplatform.github.io/gDRcore/reference/fit_SE.timecourse.md),
+  which adds fits to an existing object, records a custom `fit_fn` as
+  `"custom"` instead.
 
 - fit_args:
 
@@ -347,6 +355,14 @@ For average_SE, take the normalized assay and average the nested
 For fit_SE, take the averaged assay and fit curves to obtain metrics,
 one set of metrics for each normalization type set.
 
+Each experiment runs the steps of the group of its type, the `group`
+field of its record in the experiment-type registry
+([`gDRutils::get_experiment_type()`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_type.html)):
+combination data is fitted with `fit_SE.combinations`, the other groups
+with `fit_SE`, and a type registered in a built-in group (single-agent,
+combination or time-course) runs the steps of that group. A type in a
+group of its own has no steps and stops with an error.
+
 Each step records its settings in `metadata(se)$provenance`: create_SE
 under `steps$create` (including the number of masked wells it dropped),
 normalize_SE under `steps$normalize` (including how GR was computed for
@@ -429,13 +445,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-21 06:32:04] Manifest loaded successfully
-#> INFO [2026-12-21 06:32:04] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-21 06:32:04] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-21 06:32:04] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-21 06:32:05] Loading Template_Untreated.xlsx
-#> INFO [2026-12-21 06:32:05] Templates loaded successfully!
-#> INFO [2026-12-21 06:32:05] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-23 09:18:34] Manifest loaded successfully
+#> INFO [2026-12-23 09:18:34] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-23 09:18:34] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-23 09:18:34] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-23 09:18:34] Loading Template_Untreated.xlsx
+#> INFO [2026-12-23 09:18:34] Templates loaded successfully!
+#> INFO [2026-12-23 09:18:34] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -462,14 +478,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-21 06:32:05] Plate 201904190a read; 384 wells
-#> INFO [2026-12-21 06:32:05] Plate 201904190b read; 384 wells
-#> INFO [2026-12-21 06:32:05] Plate 201904190c read; 384 wells
-#> INFO [2026-12-21 06:32:05] Plate 201904190d read; 384 wells
-#> INFO [2026-12-21 06:32:05] Plate 201904190e read; 384 wells
-#> INFO [2026-12-21 06:32:05] Plate 201904190f read; 384 wells
-#> INFO [2026-12-21 06:32:05] File done
-#> INFO [2026-12-21 06:32:05] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-23 09:18:34] Plate 201904190a read; 384 wells
+#> INFO [2026-12-23 09:18:34] Plate 201904190b read; 384 wells
+#> INFO [2026-12-23 09:18:34] Plate 201904190c read; 384 wells
+#> INFO [2026-12-23 09:18:34] Plate 201904190d read; 384 wells
+#> INFO [2026-12-23 09:18:34] Plate 201904190e read; 384 wells
+#> INFO [2026-12-23 09:18:34] Plate 201904190f read; 384 wells
+#> INFO [2026-12-23 09:18:34] File done
+#> INFO [2026-12-23 09:18:34] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -496,25 +512,25 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-21 06:32:05] Plate 201904197a read; 384 wells
-#> INFO [2026-12-21 06:32:05] Plate 201904197b read; 384 wells
-#> INFO [2026-12-21 06:32:05] Plate 201904197c read; 384 wells
-#> INFO [2026-12-21 06:32:05] Plate 201904197d read; 384 wells
-#> INFO [2026-12-21 06:32:05] Plate 201904197e read; 384 wells
-#> INFO [2026-12-21 06:32:05] Plate 201904197f read; 384 wells
-#> INFO [2026-12-21 06:32:05] File done
-#> INFO [2026-12-21 06:32:05] Concentration units resolved for 3 drug(s)
+#> INFO [2026-12-23 09:18:34] Plate 201904197a read; 384 wells
+#> INFO [2026-12-23 09:18:34] Plate 201904197b read; 384 wells
+#> INFO [2026-12-23 09:18:34] Plate 201904197c read; 384 wells
+#> INFO [2026-12-23 09:18:34] Plate 201904197d read; 384 wells
+#> INFO [2026-12-23 09:18:34] Plate 201904197e read; 384 wells
+#> INFO [2026-12-23 09:18:34] Plate 201904197f read; 384 wells
+#> INFO [2026-12-23 09:18:34] File done
+#> INFO [2026-12-23 09:18:34] Concentration units resolved for 3 drug(s)
 imported_data <- merge_data(
   l_tbl$manifest,
   l_tbl$treatments,
   l_tbl$data
 )
-#> INFO [2026-12-21 06:32:05] Merging data
-#> INFO [2026-12-21 06:32:05] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-21 06:32:05] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-23 09:18:34] Merging data
+#> INFO [2026-12-23 09:18:34] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-23 09:18:34] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
-#> INFO [2026-12-21 06:32:05] No annotation package: cell line identifiers are used as names, the other annotations are filled in
-#> INFO [2026-12-21 06:32:05] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-23 09:18:34] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
+#> INFO [2026-12-23 09:18:34] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them
 
 se <- purrr::quietly(create_SE)(imported_data, data_type = "single-agent")
 
@@ -525,13 +541,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-21 06:32:05] Manifest loaded successfully
-#> INFO [2026-12-21 06:32:06] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-21 06:32:06] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-21 06:32:06] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-21 06:32:06] Loading Template_Untreated.xlsx
-#> INFO [2026-12-21 06:32:06] Templates loaded successfully!
-#> INFO [2026-12-21 06:32:06] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-23 09:18:35] Manifest loaded successfully
+#> INFO [2026-12-23 09:18:35] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-23 09:18:35] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-23 09:18:35] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-23 09:18:35] Loading Template_Untreated.xlsx
+#> INFO [2026-12-23 09:18:35] Templates loaded successfully!
+#> INFO [2026-12-23 09:18:35] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -558,14 +574,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-21 06:32:06] Plate 201904190a read; 384 wells
-#> INFO [2026-12-21 06:32:06] Plate 201904190b read; 384 wells
-#> INFO [2026-12-21 06:32:06] Plate 201904190c read; 384 wells
-#> INFO [2026-12-21 06:32:06] Plate 201904190d read; 384 wells
-#> INFO [2026-12-21 06:32:06] Plate 201904190e read; 384 wells
-#> INFO [2026-12-21 06:32:06] Plate 201904190f read; 384 wells
-#> INFO [2026-12-21 06:32:06] File done
-#> INFO [2026-12-21 06:32:06] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-23 09:18:35] Plate 201904190a read; 384 wells
+#> INFO [2026-12-23 09:18:35] Plate 201904190b read; 384 wells
+#> INFO [2026-12-23 09:18:35] Plate 201904190c read; 384 wells
+#> INFO [2026-12-23 09:18:35] Plate 201904190d read; 384 wells
+#> INFO [2026-12-23 09:18:35] Plate 201904190e read; 384 wells
+#> INFO [2026-12-23 09:18:35] Plate 201904190f read; 384 wells
+#> INFO [2026-12-23 09:18:35] File done
+#> INFO [2026-12-23 09:18:35] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -592,25 +608,25 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-21 06:32:06] Plate 201904197a read; 384 wells
-#> INFO [2026-12-21 06:32:06] Plate 201904197b read; 384 wells
-#> INFO [2026-12-21 06:32:06] Plate 201904197c read; 384 wells
-#> INFO [2026-12-21 06:32:06] Plate 201904197d read; 384 wells
-#> INFO [2026-12-21 06:32:06] Plate 201904197e read; 384 wells
-#> INFO [2026-12-21 06:32:06] Plate 201904197f read; 384 wells
-#> INFO [2026-12-21 06:32:06] File done
-#> INFO [2026-12-21 06:32:06] Concentration units resolved for 3 drug(s)
+#> INFO [2026-12-23 09:18:35] Plate 201904197a read; 384 wells
+#> INFO [2026-12-23 09:18:35] Plate 201904197b read; 384 wells
+#> INFO [2026-12-23 09:18:35] Plate 201904197c read; 384 wells
+#> INFO [2026-12-23 09:18:35] Plate 201904197d read; 384 wells
+#> INFO [2026-12-23 09:18:35] Plate 201904197e read; 384 wells
+#> INFO [2026-12-23 09:18:35] Plate 201904197f read; 384 wells
+#> INFO [2026-12-23 09:18:35] File done
+#> INFO [2026-12-23 09:18:35] Concentration units resolved for 3 drug(s)
 imported_data <- merge_data(
   l_tbl$manifest,
   l_tbl$treatments,
   l_tbl$data
 )
-#> INFO [2026-12-21 06:32:06] Merging data
-#> INFO [2026-12-21 06:32:06] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-21 06:32:06] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-23 09:18:35] Merging data
+#> INFO [2026-12-23 09:18:35] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-23 09:18:35] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
-#> INFO [2026-12-21 06:32:06] No annotation package: cell line identifiers are used as names, the other annotations are filled in
-#> INFO [2026-12-21 06:32:06] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-23 09:18:35] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
+#> INFO [2026-12-23 09:18:36] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them
 
 inl <- prepare_input(imported_data)
 #> Warning: 'Plate' nested confounder(s) is/are not present in the data.
@@ -641,13 +657,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-21 06:32:07] Manifest loaded successfully
-#> INFO [2026-12-21 06:32:07] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-21 06:32:07] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-21 06:32:07] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-21 06:32:07] Loading Template_Untreated.xlsx
-#> INFO [2026-12-21 06:32:07] Templates loaded successfully!
-#> INFO [2026-12-21 06:32:07] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-23 09:18:36] Manifest loaded successfully
+#> INFO [2026-12-23 09:18:36] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-23 09:18:36] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-23 09:18:36] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-23 09:18:36] Loading Template_Untreated.xlsx
+#> INFO [2026-12-23 09:18:36] Templates loaded successfully!
+#> INFO [2026-12-23 09:18:36] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -674,14 +690,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-21 06:32:07] Plate 201904190a read; 384 wells
-#> INFO [2026-12-21 06:32:07] Plate 201904190b read; 384 wells
-#> INFO [2026-12-21 06:32:07] Plate 201904190c read; 384 wells
-#> INFO [2026-12-21 06:32:07] Plate 201904190d read; 384 wells
-#> INFO [2026-12-21 06:32:07] Plate 201904190e read; 384 wells
-#> INFO [2026-12-21 06:32:07] Plate 201904190f read; 384 wells
-#> INFO [2026-12-21 06:32:07] File done
-#> INFO [2026-12-21 06:32:07] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-23 09:18:37] Plate 201904190a read; 384 wells
+#> INFO [2026-12-23 09:18:37] Plate 201904190b read; 384 wells
+#> INFO [2026-12-23 09:18:37] Plate 201904190c read; 384 wells
+#> INFO [2026-12-23 09:18:37] Plate 201904190d read; 384 wells
+#> INFO [2026-12-23 09:18:37] Plate 201904190e read; 384 wells
+#> INFO [2026-12-23 09:18:37] Plate 201904190f read; 384 wells
+#> INFO [2026-12-23 09:18:37] File done
+#> INFO [2026-12-23 09:18:37] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -708,25 +724,25 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-21 06:32:07] Plate 201904197a read; 384 wells
-#> INFO [2026-12-21 06:32:07] Plate 201904197b read; 384 wells
-#> INFO [2026-12-21 06:32:07] Plate 201904197c read; 384 wells
-#> INFO [2026-12-21 06:32:07] Plate 201904197d read; 384 wells
-#> INFO [2026-12-21 06:32:07] Plate 201904197e read; 384 wells
-#> INFO [2026-12-21 06:32:07] Plate 201904197f read; 384 wells
-#> INFO [2026-12-21 06:32:07] File done
-#> INFO [2026-12-21 06:32:07] Concentration units resolved for 3 drug(s)
+#> INFO [2026-12-23 09:18:37] Plate 201904197a read; 384 wells
+#> INFO [2026-12-23 09:18:37] Plate 201904197b read; 384 wells
+#> INFO [2026-12-23 09:18:37] Plate 201904197c read; 384 wells
+#> INFO [2026-12-23 09:18:37] Plate 201904197d read; 384 wells
+#> INFO [2026-12-23 09:18:37] Plate 201904197e read; 384 wells
+#> INFO [2026-12-23 09:18:37] Plate 201904197f read; 384 wells
+#> INFO [2026-12-23 09:18:37] File done
+#> INFO [2026-12-23 09:18:37] Concentration units resolved for 3 drug(s)
 imported_data <- merge_data(
   l_tbl$manifest,
   l_tbl$treatments,
   l_tbl$data
 )
-#> INFO [2026-12-21 06:32:07] Merging data
-#> INFO [2026-12-21 06:32:07] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-21 06:32:07] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-23 09:18:37] Merging data
+#> INFO [2026-12-23 09:18:37] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-23 09:18:37] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
-#> INFO [2026-12-21 06:32:07] No annotation package: cell line identifiers are used as names, the other annotations are filled in
-#> INFO [2026-12-21 06:32:08] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-23 09:18:37] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
+#> INFO [2026-12-23 09:18:37] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them
 runDrugResponseProcessingPipeline(
   imported_data,
   data_dir = p_dir
@@ -742,36 +758,10 @@ runDrugResponseProcessingPipeline(
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> mapping original concentration '0.00457247142398638' to '0.00437'
-#> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> mapping original concentration '0.00457247142398638' to '0.00437'
-#> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> NaNs produced
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> NaNs produced
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> mapping original concentration '0.00457247142398638' to '0.00437'
-#> NaNs produced
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> mapping original concentration '0.00457247142398638' to '0.00437'
-#> NaNs produced
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
@@ -779,23 +769,8 @@ runDrugResponseProcessingPipeline(
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> mapping original concentration '0.00457247142398638' to '0.00437'
 #> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> NaNs produced
-#> NaNs produced
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> mapping original concentration '0.00457247142398638' to '0.00437'
-#> NaNs produced
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> NaNs produced
-#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
-#> NaNs produced
 #> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> NaNs produced
@@ -804,6 +779,15 @@ runDrugResponseProcessingPipeline(
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> NaNs produced
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> mapping original concentration '0.00457247142398638' to '0.00437'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
@@ -815,14 +799,46 @@ runDrugResponseProcessingPipeline(
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> mapping original concentration '0.00457247142398638' to '0.00437'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> NaNs produced
+#> NaNs produced
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> NaNs produced
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> mapping original concentration '0.00457247142398638' to '0.00437'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> NaNs produced
 #> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> NaNs produced
+#> mapping original concentration '0.00457247142398638' to '0.00437'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> mapping original concentration '0.00457247142398638' to '0.00437'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> mapping original concentration '0.00457247142398638' to '0.00437'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> NaNs produced
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> NaNs produced
+#> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
+#> NaNs produced
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'
 #> mapping original concentration '0.00457247142398638' to '0.00437'
 #> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'

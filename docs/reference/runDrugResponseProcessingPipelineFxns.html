@@ -13,7 +13,7 @@ processed data (fit_SE). See details for more in-depth explanations."></head><bo
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.37</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.41</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,7 @@ processed data (fit_SE). See details for more in-depth explanations.</p>
 <span>  force_fit <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  pcutoff <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  cap <span class="op">=</span> <span class="fl">0.1</span>,</span>
-<span>  curve_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GR"</span>, <span class="st">"RV"</span><span class="op">)</span>,</span>
+<span>  curve_type <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fit_fn <span class="op">=</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="va"><a href="https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html" class="external-link">fit_drug_response_metrics</a></span>,</span>
 <span>  fit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -147,7 +147,7 @@ processed data (fit_SE). See details for more in-depth explanations.</p>
 <span>  force_fit <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  pcutoff <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  cap <span class="op">=</span> <span class="fl">0.1</span>,</span>
-<span>  curve_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GR"</span>, <span class="st">"RV"</span><span class="op">)</span>,</span>
+<span>  curve_type <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fit_fn <span class="op">=</span> <span class="fu">gDRutils</span><span class="fu">::</span><span class="va"><a href="https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html" class="external-link">fit_drug_response_metrics</a></span>,</span>
 <span>  fit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  periods <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -269,14 +269,19 @@ relative viability at.</p></dd>
 
 
 <dt id="arg-curve-type">curve_type<a class="anchor" aria-label="anchor" href="#arg-curve-type"></a></dt>
-<dd><p>vector of curve type values.</p></dd>
+<dd><p>character vector of the normalization types to fit, or <code>NULL</code>
+(default) for the normalizations that the record of the experiment type declares
+(<code><a href="https://gdrplatform.github.io/gDRutils/reference/get_experiment_normalizations.html" class="external-link">get_experiment_normalizations</a></code>). A normalization that the record
+does not declare stops with its name.</p></dd>
 
 
 <dt id="arg-fit-fn">fit_fn<a class="anchor" aria-label="anchor" href="#arg-fit-fn"></a></dt>
 <dd><p>function fitting each single-agent curve, called by
 <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">gDRutils::apply_fit()</a></code>. Defaults to <code><a href="https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.html" class="external-link">gDRutils::fit_drug_response_metrics</a></code>,
 the gDR Hill fit. A replacement must return the Metrics columns
-(<code>gDRutils::get_header("response_metrics")</code>).</p></dd>
+(<code>gDRutils::get_header("response_metrics")</code>). The pipeline records the fits of a
+replacement as its own, under <code>fit_source = "gDR"</code>. <code><a href="fit_SE.timecourse.html">fit_SE.timecourse()</a></code>, which adds
+fits to an existing object, records a custom <code>fit_fn</code> as <code>"custom"</code> instead.</p></dd>
 
 
 <dt id="arg-fit-args">fit_args<a class="anchor" aria-label="anchor" href="#arg-fit-args"></a></dt>
@@ -379,6 +384,11 @@ two metrics:</p>
 <code>DataFrame</code>s across unique<code>nested_identifiers</code>.</p>
 <p>For fit_SE, take the averaged assay and fit curves to obtain metrics, one
 set of metrics for each normalization type set.</p>
+<p>Each experiment runs the steps of the group of its type, the <code>group</code> field of its
+record in the experiment-type registry (<code><a href="https://gdrplatform.github.io/gDRutils/reference/get_experiment_type.html" class="external-link">gDRutils::get_experiment_type()</a></code>): combination
+data is fitted with <code>fit_SE.combinations</code>, the other groups with <code>fit_SE</code>, and a
+type registered in a built-in group (single-agent, combination or time-course) runs the steps
+of that group. A type in a group of its own has no steps and stops with an error.</p>
 <p>Each step records its settings in <code>metadata(se)$provenance</code>: create_SE
 under <code>steps$create</code> (including the number of masked wells it dropped),
 normalize_SE under <code>steps$normalize</code> (including how GR was computed for
@@ -455,13 +465,13 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-in"><span>  df_template_files <span class="op">=</span> <span class="fu">gDRimport</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRimport/reference/template_path-method.html" class="external-link">template_path</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  results_file <span class="op">=</span> <span class="fu">gDRimport</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRimport/reference/result_path-method.html" class="external-link">result_path</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:04] Manifest loaded successfully</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:04] Reading Template_7daytreated.xlsx with load_templates_xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:04] Reading Template_Untreated.xlsx with load_templates_xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:04] Loading Template_7daytreated.xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Loading Template_Untreated.xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Templates loaded successfully!</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Manifest loaded successfully</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Reading Template_7daytreated.xlsx with load_templates_xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Reading Template_Untreated.xlsx with load_templates_xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Loading Template_7daytreated.xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Loading Template_Untreated.xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Templates loaded successfully!</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> New names:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...1`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...2`</span>
@@ -488,14 +498,14 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...23`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...24`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...25`</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904190a read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904190b read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904190c read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904190d read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904190e read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904190f read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] File done</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904190a read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904190b read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904190c read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904190d read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904190e read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904190f read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] File done</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> New names:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...1`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...2`</span>
@@ -522,25 +532,25 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...23`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...24`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...25`</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904197a read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904197b read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904197c read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904197d read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904197e read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Plate 201904197f read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] File done</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Concentration units resolved for 3 drug(s)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904197a read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904197b read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904197c read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904197d read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904197e read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Plate 201904197f read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] File done</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Concentration units resolved for 3 drug(s)</span>
 <span class="r-in"><span><span class="va">imported_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="merge_data.html">merge_data</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">l_tbl</span><span class="op">$</span><span class="va">manifest</span>,</span></span>
 <span class="r-in"><span>  <span class="va">l_tbl</span><span class="op">$</span><span class="va">treatments</span>,</span></span>
 <span class="r-in"><span>  <span class="va">l_tbl</span><span class="op">$</span><span class="va">data</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Merging data</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Merging the metadata (manifest and treatment files)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> WARN [2026-12-21 06:32:05] 4608 well loaded, 768 wells discarded for lack of annotation,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Merging data</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] Merging the metadata (manifest and treatment files)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> WARN [2026-12-23 09:18:34] 4608 well loaded, 768 wells discarded for lack of annotation,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     3840 data point selected</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] No annotation package: cell line identifiers are used as names, the other annotations are filled in</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] No annotation package: drug identifiers are used as names, the other annotations are filled in</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:34] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/quietly.html" class="external-link">quietly</a></span><span class="op">(</span><span class="va">create_SE</span><span class="op">)</span><span class="op">(</span><span class="va">imported_data</span>, data_type <span class="op">=</span> <span class="st">"single-agent"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
@@ -551,13 +561,13 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-in"><span>  df_template_files <span class="op">=</span> <span class="fu">gDRimport</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRimport/reference/template_path-method.html" class="external-link">template_path</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  results_file <span class="op">=</span> <span class="fu">gDRimport</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRimport/reference/result_path-method.html" class="external-link">result_path</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:05] Manifest loaded successfully</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Reading Template_7daytreated.xlsx with load_templates_xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Reading Template_Untreated.xlsx with load_templates_xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Loading Template_7daytreated.xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Loading Template_Untreated.xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Templates loaded successfully!</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Manifest loaded successfully</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Reading Template_7daytreated.xlsx with load_templates_xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Reading Template_Untreated.xlsx with load_templates_xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Loading Template_7daytreated.xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Loading Template_Untreated.xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Templates loaded successfully!</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> New names:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...1`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...2`</span>
@@ -584,14 +594,14 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...23`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...24`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...25`</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904190a read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904190b read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904190c read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904190d read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904190e read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904190f read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] File done</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904190a read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904190b read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904190c read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904190d read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904190e read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904190f read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] File done</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> New names:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...1`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...2`</span>
@@ -618,25 +628,25 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...23`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...24`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...25`</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904197a read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904197b read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904197c read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904197d read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904197e read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Plate 201904197f read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] File done</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Concentration units resolved for 3 drug(s)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904197a read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904197b read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904197c read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904197d read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904197e read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Plate 201904197f read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] File done</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Concentration units resolved for 3 drug(s)</span>
 <span class="r-in"><span><span class="va">imported_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="merge_data.html">merge_data</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">l_tbl</span><span class="op">$</span><span class="va">manifest</span>,</span></span>
 <span class="r-in"><span>  <span class="va">l_tbl</span><span class="op">$</span><span class="va">treatments</span>,</span></span>
 <span class="r-in"><span>  <span class="va">l_tbl</span><span class="op">$</span><span class="va">data</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Merging data</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] Merging the metadata (manifest and treatment files)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> WARN [2026-12-21 06:32:06] 4608 well loaded, 768 wells discarded for lack of annotation,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Merging data</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] Merging the metadata (manifest and treatment files)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> WARN [2026-12-23 09:18:35] 4608 well loaded, 768 wells discarded for lack of annotation,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     3840 data point selected</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] No annotation package: cell line identifiers are used as names, the other annotations are filled in</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:06] No annotation package: drug identifiers are used as names, the other annotations are filled in</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:35] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:36] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">inl</span> <span class="op">&lt;-</span> <span class="fu"><a href="prepare_input.html">prepare_input</a></span><span class="op">(</span><span class="va">imported_data</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'Plate' nested confounder(s) is/are not present in the data.</span>
@@ -667,13 +677,13 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-in"><span>  df_template_files <span class="op">=</span> <span class="fu">gDRimport</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRimport/reference/template_path-method.html" class="external-link">template_path</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  results_file <span class="op">=</span> <span class="fu">gDRimport</span><span class="fu">::</span><span class="fu"><a href="https://gdrplatform.github.io/gDRimport/reference/result_path-method.html" class="external-link">result_path</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Manifest loaded successfully</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Reading Template_7daytreated.xlsx with load_templates_xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Reading Template_Untreated.xlsx with load_templates_xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Loading Template_7daytreated.xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Loading Template_Untreated.xlsx</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Templates loaded successfully!</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:36] Manifest loaded successfully</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:36] Reading Template_7daytreated.xlsx with load_templates_xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:36] Reading Template_Untreated.xlsx with load_templates_xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:36] Loading Template_7daytreated.xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:36] Loading Template_Untreated.xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:36] Templates loaded successfully!</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:36] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> New names:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...1`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...2`</span>
@@ -700,14 +710,14 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...23`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...24`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...25`</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904190a read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904190b read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904190c read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904190d read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904190e read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904190f read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] File done</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904190a read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904190b read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904190c read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904190d read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904190e read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904190f read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] File done</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> New names:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...1`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...2`</span>
@@ -734,25 +744,25 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...23`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...24`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> `` -&gt; `...25`</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904197a read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904197b read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904197c read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904197d read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904197e read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Plate 201904197f read; 384 wells</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] File done</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Concentration units resolved for 3 drug(s)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904197a read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904197b read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904197c read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904197d read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904197e read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Plate 201904197f read; 384 wells</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] File done</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Concentration units resolved for 3 drug(s)</span>
 <span class="r-in"><span><span class="va">imported_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="merge_data.html">merge_data</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">l_tbl</span><span class="op">$</span><span class="va">manifest</span>,</span></span>
 <span class="r-in"><span>  <span class="va">l_tbl</span><span class="op">$</span><span class="va">treatments</span>,</span></span>
 <span class="r-in"><span>  <span class="va">l_tbl</span><span class="op">$</span><span class="va">data</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Merging data</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] Merging the metadata (manifest and treatment files)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> WARN [2026-12-21 06:32:07] 4608 well loaded, 768 wells discarded for lack of annotation,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Merging data</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] Merging the metadata (manifest and treatment files)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> WARN [2026-12-23 09:18:37] 4608 well loaded, 768 wells discarded for lack of annotation,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     3840 data point selected</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:07] No annotation package: cell line identifiers are used as names, the other annotations are filled in</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-21 06:32:08] No annotation package: drug identifiers are used as names, the other annotations are filled in</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> INFO [2026-12-23 09:18:37] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them</span>
 <span class="r-in"><span><span class="fu">runDrugResponseProcessingPipeline</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">imported_data</span>,</span></span>
 <span class="r-in"><span>  data_dir <span class="op">=</span> <span class="va">p_dir</span></span></span>
@@ -768,36 +778,10 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
@@ -805,23 +789,8 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
@@ -830,6 +799,15 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
@@ -841,14 +819,46 @@ value of <code>selected_experiments</code> param. This scenario only works when
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> NaNs produced</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> mapping original concentration '0.00457247142398638' to '0.00437'</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> method L-BFGS-B uses 'factr' (and 'pgtol') instead of 'reltol' and 'abstol'</span>

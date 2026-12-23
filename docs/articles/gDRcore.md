@@ -288,7 +288,8 @@ se_out <- apply_fit_to_se(
 - **`merge = "merge"`** (default): new metrics coexist with existing
   rows, keyed by `fit_source` + slicing column values. Calling twice
   with the same `fit_source` is idempotent.
-- **`merge = "replace"`**: fully overwrites the output assay.
+- **`merge = "replace"`**: overwrites the output assay, except the
+  native gDR rows, which only the gDR pipeline replaces.
 - **`on_error = "warn"`** (default): failed cells emit a warning and are
   skipped. Use `"stop"` to halt on the first error.
 - **Named output assays**: each `fit_fn` owns its own assay name — no
@@ -329,13 +330,13 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] gDRcore_1.13.37    gDRtestData_1.13.5 BiocStyle_2.43.1  
+#> [1] gDRcore_1.13.41    gDRtestData_1.13.5 BiocStyle_2.43.1  
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] farver_2.1.2                fastmap_1.2.0              
 #>  [3] BumpyMatrix_1.23.0          TH.data_1.1-5              
 #>  [5] digest_0.6.39               lifecycle_1.0.5            
-#>  [7] gDRutils_1.13.35            survival_3.8-12            
+#>  [7] gDRutils_1.13.40            survival_3.8-12            
 #>  [9] magrittr_2.0.5              compiler_4.6.2             
 #> [11] rlang_1.3.0                 sass_0.5.0                 
 #> [13] drc_4.0-0                   tools_4.6.2                
@@ -350,7 +351,7 @@ sessionInfo()
 #> [31] scales_1.4.0                gtools_3.9.5               
 #> [33] MASS_7.3-66                 MultiAssayExperiment_1.41.2
 #> [35] SummarizedExperiment_1.45.0 cli_3.6.6                  
-#> [37] mvtnorm_1.5-0               rmarkdown_2.32             
+#> [37] mvtnorm_1.5-0               rmarkdown_2.33             
 #> [39] ragg_1.6.0                  generics_0.1.4             
 #> [41] otel_0.3.0                  readxl_1.6.0               
 #> [43] cachem_1.1.0                stringr_1.6.0              
@@ -360,7 +361,7 @@ sessionInfo()
 #> [51] cellranger_1.1.0            XVector_0.55.0             
 #> [53] matrixStats_1.6.0           vctrs_0.7.4                
 #> [55] Matrix_1.7-6                sandwich_3.1-3             
-#> [57] jsonlite_2.0.0              carData_3.0-6              
+#> [57] jsonlite_2.1.0              carData_3.0-6              
 #> [59] bookdown_0.48               car_3.1-5                  
 #> [61] IRanges_2.49.0              S4Vectors_0.53.1           
 #> [63] Formula_1.2-6               systemfonts_1.3.6          

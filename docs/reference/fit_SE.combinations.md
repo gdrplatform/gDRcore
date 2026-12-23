@@ -9,7 +9,7 @@ fit_SE.combinations(
   se,
   data_type = gDRutils::get_supported_experiments("combo"),
   series_identifiers = NULL,
-  normalization_types = c("GR", "RV"),
+  normalization_types = NULL,
   averaged_assay = "Averaged",
   metrics_assay = "Metrics",
   score_FUN = calculate_score,
@@ -36,7 +36,12 @@ fit_SE.combinations(
 - normalization_types:
 
   character vector of normalization types used for calculating combo
-  matrix.
+  matrix, or `NULL` (default) for the normalizations that the record of
+  `data_type` declares
+  ([`get_experiment_normalizations`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_normalizations.html)).
+  A normalization that the record does not declare stops; one the
+  combination steps have no formula for (any other than RV and GR) is
+  reported in a warning and not computed.
 
 - averaged_assay:
 

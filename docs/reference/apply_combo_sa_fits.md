@@ -12,7 +12,7 @@ pipeline:
 apply_combo_sa_fits(
   se,
   series_identifiers = NULL,
-  normalization_types = c("GR", "RV"),
+  normalization_types = NULL,
   averaged_assay = "Averaged",
   metrics_assay = "Metrics",
   fit_source = "gDR",
@@ -35,8 +35,13 @@ apply_combo_sa_fits(
 
 - normalization_types:
 
-  character vector of normalization types to process. Default
-  `c("GR", "RV")`.
+  character vector of normalization types to process, or `NULL`
+  (default) for the normalizations that the record of the combination
+  type declares
+  ([`get_experiment_normalizations`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_normalizations.html)).
+  A normalization that the record does not declare stops; one the
+  combination steps have no formula for (any other than RV and GR) is
+  reported in a warning and not computed.
 
 - averaged_assay:
 

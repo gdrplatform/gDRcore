@@ -1,5 +1,55 @@
 # Changelog
 
+## gDRcore 1.13.41 - 2026-12-23
+
+- change the default normalizations of the fit steps and the pipeline to
+  the ones the type declares in the registry
+- add an error that names a normalization the experiment type does not
+  declare
+- add a warning that names a normalization the combination steps cannot
+  compute, and an error when none is left
+
+## gDRcore 1.13.40 - 2026-12-22
+
+- fix
+  [`cleanup_metadata()`](https://gdrplatform.github.io/gDRcore/reference/cleanup_metadata.md)
+  skipping the annotation when the input gives names, which stopped
+  combination processing
+- change
+  [`cleanup_metadata()`](https://gdrplatform.github.io/gDRcore/reference/cleanup_metadata.md)
+  to keep the annotation of the input data and fill the rest from the
+  annotation
+
+## gDRcore 1.13.39 - 2026-12-21
+
+- change
+  [`runDrugResponseProcessingPipeline()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+  to run the steps of the registry group of each experiment type
+- change
+  [`create_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md),
+  [`normalize_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md),
+  [`average_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+  and
+  [`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+  to choose the time-course path by group
+- change
+  [`fit_SE()`](https://gdrplatform.github.io/gDRcore/reference/runDrugResponseProcessingPipelineFxns.md)
+  to fit with the first fit profile of the record of the experiment type
+
+## gDRcore 1.13.38 - 2026-12-21
+
+- change the native fits to call
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.html)
+  with `native = TRUE`, which gDRutils 1.13.40 needs for fit_source
+  “gDR”
+- document that the pipeline writes a replacement `fit_fn` as “gDR” and
+  that `merge = "replace"` keeps the native rows
+- exclude
+  [`apply_combo_sa_fits()`](https://gdrplatform.github.io/gDRcore/reference/apply_combo_sa_fits.md)
+  and
+  [`apply_combo_scores()`](https://gdrplatform.github.io/gDRcore/reference/apply_combo_scores.md)
+  from the “gDR” reservation; they write any score as “gDR”
+
 ## gDRcore 1.13.37 - 2026-12-20
 
 - fix time-course arms: a partner alone stored as the vehicle plus the

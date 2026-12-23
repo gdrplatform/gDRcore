@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.37</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.41</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,29 @@
       <small>Source: <a href="https://github.com/gdrplatform/gDRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.41" id="gdrcore-11341---2026-12-23">gDRcore 1.13.41 - 2026-12-23<a class="anchor" aria-label="anchor" href="#gdrcore-11341---2026-12-23"></a></h2>
+<ul><li>change the default normalizations of the fit steps and the pipeline to the ones the type declares in the registry</li>
+<li>add an error that names a normalization the experiment type does not declare</li>
+<li>add a warning that names a normalization the combination steps cannot compute, and an error when none is left</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.40" id="gdrcore-11340---2026-12-22">gDRcore 1.13.40 - 2026-12-22<a class="anchor" aria-label="anchor" href="#gdrcore-11340---2026-12-22"></a></h2>
+<ul><li>fix <code><a href="../reference/cleanup_metadata.html">cleanup_metadata()</a></code> skipping the annotation when the input gives names, which stopped combination processing</li>
+<li>change <code><a href="../reference/cleanup_metadata.html">cleanup_metadata()</a></code> to keep the annotation of the input data and fill the rest from the annotation</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.39" id="gdrcore-11339---2026-12-21">gDRcore 1.13.39 - 2026-12-21<a class="anchor" aria-label="anchor" href="#gdrcore-11339---2026-12-21"></a></h2>
+<ul><li>change <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">runDrugResponseProcessingPipeline()</a></code> to run the steps of the registry group of each experiment type</li>
+<li>change <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">create_SE()</a></code>, <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">normalize_SE()</a></code>, <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">average_SE()</a></code> and <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code> to choose the time-course path by group</li>
+<li>change <code><a href="../reference/runDrugResponseProcessingPipelineFxns.html">fit_SE()</a></code> to fit with the first fit profile of the record of the experiment type</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.38" id="gdrcore-11338---2026-12-21">gDRcore 1.13.38 - 2026-12-21<a class="anchor" aria-label="anchor" href="#gdrcore-11338---2026-12-21"></a></h2>
+<ul><li>change the native fits to call <code><a href="https://gdrplatform.github.io/gDRutils/reference/apply_fit.html" class="external-link">apply_fit()</a></code> with <code>native = TRUE</code>, which gDRutils 1.13.40 needs for fit_source “gDR”</li>
+<li>document that the pipeline writes a replacement <code>fit_fn</code> as “gDR” and that <code>merge = "replace"</code> keeps the native rows</li>
+<li>exclude <code><a href="../reference/apply_combo_sa_fits.html">apply_combo_sa_fits()</a></code> and <code><a href="../reference/apply_combo_scores.html">apply_combo_scores()</a></code> from the “gDR” reservation; they write any score as “gDR”</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.13.37" id="gdrcore-11337---2026-12-20">gDRcore 1.13.37 - 2026-12-20<a class="anchor" aria-label="anchor" href="#gdrcore-11337---2026-12-20"></a></h2>
 <ul><li>fix time-course arms: a partner alone stored as the vehicle plus the partner in slot 2 is the reference, not an arm</li>

@@ -9,7 +9,7 @@ exact scoring logic of fit_SE.combinations."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.37</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.41</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,7 @@ exact scoring logic of <code><a href="fit_SE.combinations.html">fit_SE.combinati
 <span>  averaged_assay <span class="op">=</span> <span class="st">"Averaged"</span>,</span>
 <span>  metrics_assay <span class="op">=</span> <span class="st">"Metrics"</span>,</span>
 <span>  excess_assay <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  normalization_types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GR"</span>, <span class="st">"RV"</span><span class="op">)</span>,</span>
+<span>  normalization_types <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fit_source <span class="op">=</span> <span class="st">"gDR"</span>,</span>
 <span>  score_FUN <span class="op">=</span> <span class="va">calculate_score</span>,</span>
 <span>  isobolograms_assay <span class="op">=</span> <span class="st">"isobolograms"</span></span>
@@ -93,8 +93,9 @@ Default <code>NULL</code> (excess is computed internally).</p></dd>
 
 
 <dt id="arg-normalization-types">normalization_types<a class="anchor" aria-label="anchor" href="#arg-normalization-types"></a></dt>
-<dd><p>character vector of normalization types to process.
-Default <code>c("GR", "RV")</code>.</p></dd>
+<dd><p>character vector, or <code>NULL</code> (default) for the
+normalizations that the record of the combination type declares; see
+<code><a href="apply_combo_sa_fits.html">apply_combo_sa_fits</a></code>.</p></dd>
 
 
 <dt id="arg-fit-source">fit_source<a class="anchor" aria-label="anchor" href="#arg-fit-source"></a></dt>

@@ -13,7 +13,7 @@ apply_combo_scores(
   averaged_assay = "Averaged",
   metrics_assay = "Metrics",
   excess_assay = NULL,
-  normalization_types = c("GR", "RV"),
+  normalization_types = NULL,
   fit_source = "gDR",
   score_FUN = calculate_score,
   isobolograms_assay = "isobolograms"
@@ -51,8 +51,9 @@ apply_combo_scores(
 
 - normalization_types:
 
-  character vector of normalization types to process. Default
-  `c("GR", "RV")`.
+  character vector, or `NULL` (default) for the normalizations that the
+  record of the combination type declares; see
+  [`apply_combo_sa_fits`](https://gdrplatform.github.io/gDRcore/reference/apply_combo_sa_fits.md).
 
 - fit_source:
 

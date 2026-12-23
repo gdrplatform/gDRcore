@@ -220,8 +220,9 @@ unique(metrics_df$fit_source)   # both "gDR" and "custom_hill"
 
 With `merge = "merge"` (default) the upsert key is
 `fit_source + normalization_type`, so native rows (`fit_source = "gDR"`)
-are preserved. Use `merge = "replace"` only if you intend to overwrite
-the whole assay.
+are preserved. `merge = "replace"` drops the rows of the other fit
+sources but keeps the native rows too; only the gDR pipeline
+(`fit_source = "gDR"`, `native = TRUE`) replaces them.
 
 ### Idempotent merge
 
@@ -578,30 +579,30 @@ scores_df[, c("row", "column", "normalization_type", "bliss_score", "hsa_score")
 #> DataFrame with 24 rows and 5 columns
 #>                        row                 column normalization_type
 #>                <character>            <character>        <character>
-#> 1   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 GR
-#> 2   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 RV
-#> 3   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 GR
-#> 4   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 RV
-#> 5   G00005_drug_005_moa_.. CL00016_cellline_GB_..                 GR
+#> 1   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 RV
+#> 2   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 GR
+#> 3   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 RV
+#> 4   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 GR
+#> 5   G00005_drug_005_moa_.. CL00016_cellline_GB_..                 RV
 #> ...                    ...                    ...                ...
-#> 20  G00005_drug_005_moa_.. CL00017_cellline_HB_..                 RV
-#> 21  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 GR
-#> 22  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 RV
-#> 23  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 GR
-#> 24  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 RV
+#> 20  G00005_drug_005_moa_.. CL00017_cellline_HB_..                 GR
+#> 21  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 RV
+#> 22  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 GR
+#> 23  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 RV
+#> 24  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 GR
 #>      bliss_score hsa_score
 #>        <numeric> <numeric>
-#> 1   0.1413947493  0.220456
-#> 2   0.0000469716  0.116998
-#> 3   0.1580962320  0.181277
-#> 4   0.0001400437  0.070816
-#> 5   0.1564974526  0.210131
+#> 1   0.0000469716  0.116998
+#> 2   0.1413947493  0.220456
+#> 3   0.0001400437  0.070816
+#> 4   0.1580962320  0.181277
+#> 5   0.0000838109  0.103779
 #> ...          ...       ...
-#> 20  0.0000662899 0.0986801
-#> 21  0.3292018804 0.3401732
-#> 22  0.0000370882 0.1718682
-#> 23  0.4231324920 0.4287460
-#> 24  0.0000362476 0.2064068
+#> 20  0.2364577231  0.241234
+#> 21  0.0000370882  0.171868
+#> 22  0.3292018804  0.340173
+#> 23  0.0000362476  0.206407
+#> 24  0.4231324920  0.428746
 ```
 
 `bliss_score > 0` and `hsa_score > 0` indicate synergy.
@@ -1165,7 +1166,7 @@ gDRutils::summarize_fit_provenance(prov_se)
 #>                                               fn solver
 #>                                           <char> <char>
 #> 1:  gDRutils::fit_drug_response_metrics (1.13.4)    drc
-#> 2: gDRutils::fit_drug_response_metrics (1.13.35)    drc
+#> 2: gDRutils::fit_drug_response_metrics (1.13.40)    drc
 #>                                                                                                        fit_args
 #>                                                                                                          <char>
 #> 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1
@@ -1188,7 +1189,7 @@ recipe$fn[c("name", "package", "version")]
 #> [1] "gDRutils"
 #> 
 #> $version
-#> [1] "1.13.35"
+#> [1] "1.13.40"
 recipe$fn$info$model
 #> [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)"
 recipe$fit_args
@@ -1213,7 +1214,7 @@ gDRutils::check_reproducibility(prov_se)
 #> 2: custom_hill hill_loose 619a8233dc7f         TRUE    200
 #>                                                                                                                                                                         detail
 #>                                                                                                                                                                         <char>
-#> 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.35 is installed; results may differ
+#> 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.40 is installed; results may differ
 #> 2:                                                                                                                                                               results match
 ```
 
@@ -1373,8 +1374,8 @@ sessionInfo()
 #>  [7] IRanges_2.49.0              S4Vectors_0.53.1           
 #>  [9] BiocGenerics_0.61.1         generics_0.1.4             
 #> [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          
-#> [13] gDRutils_1.13.35            gDRtestData_1.13.5         
-#> [15] gDRcore_1.13.37             BiocStyle_2.43.1           
+#> [13] gDRutils_1.13.40            gDRtestData_1.13.5         
+#> [15] gDRcore_1.13.41             BiocStyle_2.43.1           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] xfun_0.64                   bslib_0.12.0               
@@ -1401,7 +1402,7 @@ sessionInfo()
 #> [43] S4Arrays_1.15.5             survival_3.8-12            
 #> [45] TH.data_1.1-5               scales_1.4.0               
 #> [47] backports_1.5.1             plotrix_3.8-16             
-#> [49] lambda.r_1.2.6              rmarkdown_2.32             
+#> [49] lambda.r_1.2.6              rmarkdown_2.33             
 #> [51] XVector_0.55.0              otel_0.3.0                 
 #> [53] futile.logger_1.4.9         zoo_1.9-1                  
 #> [55] ragg_1.6.0                  evaluate_1.0.5             
@@ -1409,6 +1410,6 @@ sessionInfo()
 #> [59] futile.options_1.0.1        rlang_1.3.0                
 #> [61] Rcpp_1.1.2                  glue_1.8.1                 
 #> [63] formatR_1.14                BiocManager_1.30.28        
-#> [65] jsonlite_2.0.0              R6_2.6.1                   
+#> [65] jsonlite_2.1.0              R6_2.6.1                   
 #> [67] systemfonts_1.3.6           fs_2.1.0
 ```

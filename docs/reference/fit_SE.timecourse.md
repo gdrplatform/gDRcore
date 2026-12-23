@@ -85,7 +85,7 @@ fit_SE.timecourse(
 
   string or `NULL`; value recorded in the `fit_source` column. `NULL`
   records `"gDR"` for the default fit and `"custom"` for a user-supplied
-  `fit_fn`.
+  `fit_fn`. `"gDR"` is reserved for the default fit.
 
 - n_point_cutoff:
 

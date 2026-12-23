@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.37</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.41</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -288,9 +288,11 @@ when replacing the standard gDR Hill fit with your own model:</p>
 <span><span class="co">#&gt; [1] "gDR"         "custom_hill"</span></span></code></pre></div>
 <p>With <code>merge = "merge"</code> (default) the upsert key is
 <code>fit_source + normalization_type</code>, so native rows
-(<code>fit_source = "gDR"</code>) are preserved. Use
-<code>merge = "replace"</code> only if you intend to overwrite the whole
-assay.</p>
+(<code>fit_source = "gDR"</code>) are preserved.
+<code>merge = "replace"</code> drops the rows of the other fit sources
+but keeps the native rows too; only the gDR pipeline
+(<code>fit_source = "gDR"</code>, <code>native = TRUE</code>) replaces
+them.</p>
 </div>
 <div class="section level3">
 <h3 id="idempotent-merge">Idempotent merge<a class="anchor" aria-label="anchor" href="#idempotent-merge"></a>
@@ -767,30 +769,30 @@ data</td>
 <span><span class="co">#&gt; DataFrame with 24 rows and 5 columns</span></span>
 <span><span class="co">#&gt;                        row                 column normalization_type</span></span>
 <span><span class="co">#&gt;                &lt;character&gt;            &lt;character&gt;        &lt;character&gt;</span></span>
-<span><span class="co">#&gt; 1   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 GR</span></span>
-<span><span class="co">#&gt; 2   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 RV</span></span>
-<span><span class="co">#&gt; 3   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 GR</span></span>
-<span><span class="co">#&gt; 4   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 RV</span></span>
-<span><span class="co">#&gt; 5   G00005_drug_005_moa_.. CL00016_cellline_GB_..                 GR</span></span>
+<span><span class="co">#&gt; 1   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 RV</span></span>
+<span><span class="co">#&gt; 2   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 GR</span></span>
+<span><span class="co">#&gt; 3   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 RV</span></span>
+<span><span class="co">#&gt; 4   G00004_drug_004_moa_.. CL00016_cellline_GB_..                 GR</span></span>
+<span><span class="co">#&gt; 5   G00005_drug_005_moa_.. CL00016_cellline_GB_..                 RV</span></span>
 <span><span class="co">#&gt; ...                    ...                    ...                ...</span></span>
-<span><span class="co">#&gt; 20  G00005_drug_005_moa_.. CL00017_cellline_HB_..                 RV</span></span>
-<span><span class="co">#&gt; 21  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 GR</span></span>
-<span><span class="co">#&gt; 22  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 RV</span></span>
-<span><span class="co">#&gt; 23  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 GR</span></span>
-<span><span class="co">#&gt; 24  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 RV</span></span>
+<span><span class="co">#&gt; 20  G00005_drug_005_moa_.. CL00017_cellline_HB_..                 GR</span></span>
+<span><span class="co">#&gt; 21  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 RV</span></span>
+<span><span class="co">#&gt; 22  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 GR</span></span>
+<span><span class="co">#&gt; 23  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 RV</span></span>
+<span><span class="co">#&gt; 24  G00006_drug_006_moa_.. CL00017_cellline_HB_..                 GR</span></span>
 <span><span class="co">#&gt;      bliss_score hsa_score</span></span>
 <span><span class="co">#&gt;        &lt;numeric&gt; &lt;numeric&gt;</span></span>
-<span><span class="co">#&gt; 1   0.1413947493  0.220456</span></span>
-<span><span class="co">#&gt; 2   0.0000469716  0.116998</span></span>
-<span><span class="co">#&gt; 3   0.1580962320  0.181277</span></span>
-<span><span class="co">#&gt; 4   0.0001400437  0.070816</span></span>
-<span><span class="co">#&gt; 5   0.1564974526  0.210131</span></span>
+<span><span class="co">#&gt; 1   0.0000469716  0.116998</span></span>
+<span><span class="co">#&gt; 2   0.1413947493  0.220456</span></span>
+<span><span class="co">#&gt; 3   0.0001400437  0.070816</span></span>
+<span><span class="co">#&gt; 4   0.1580962320  0.181277</span></span>
+<span><span class="co">#&gt; 5   0.0000838109  0.103779</span></span>
 <span><span class="co">#&gt; ...          ...       ...</span></span>
-<span><span class="co">#&gt; 20  0.0000662899 0.0986801</span></span>
-<span><span class="co">#&gt; 21  0.3292018804 0.3401732</span></span>
-<span><span class="co">#&gt; 22  0.0000370882 0.1718682</span></span>
-<span><span class="co">#&gt; 23  0.4231324920 0.4287460</span></span>
-<span><span class="co">#&gt; 24  0.0000362476 0.2064068</span></span></code></pre></div>
+<span><span class="co">#&gt; 20  0.2364577231  0.241234</span></span>
+<span><span class="co">#&gt; 21  0.0000370882  0.171868</span></span>
+<span><span class="co">#&gt; 22  0.3292018804  0.340173</span></span>
+<span><span class="co">#&gt; 23  0.0000362476  0.206407</span></span>
+<span><span class="co">#&gt; 24  0.4231324920  0.428746</span></span></code></pre></div>
 <p><code>bliss_score &gt; 0</code> and <code>hsa_score &gt; 0</code>
 indicate synergy.</p>
 </div>
@@ -1370,7 +1372,7 @@ function in a closure, so they appear in the recipe:</p>
 <span><span class="co">#&gt;                                               fn solver</span></span>
 <span><span class="co">#&gt;                                           &lt;char&gt; &lt;char&gt;</span></span>
 <span><span class="co">#&gt; 1:  gDRutils::fit_drug_response_metrics (1.13.4)    drc</span></span>
-<span><span class="co">#&gt; 2: gDRutils::fit_drug_response_metrics (1.13.35)    drc</span></span>
+<span><span class="co">#&gt; 2: gDRutils::fit_drug_response_metrics (1.13.40)    drc</span></span>
 <span><span class="co">#&gt;                                                                                                        fit_args</span></span>
 <span><span class="co">#&gt;                                                                                                          &lt;char&gt;</span></span>
 <span><span class="co">#&gt; 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1</span></span>
@@ -1391,7 +1393,7 @@ recipes:</p>
 <span><span class="co">#&gt; [1] "gDRutils"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $version</span></span>
-<span><span class="co">#&gt; [1] "1.13.35"</span></span>
+<span><span class="co">#&gt; [1] "1.13.40"</span></span>
 <span><span class="va">recipe</span><span class="op">$</span><span class="va">fn</span><span class="op">$</span><span class="va">info</span><span class="op">$</span><span class="va">model</span></span>
 <span><span class="co">#&gt; [1] "3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)"</span></span>
 <span><span class="va">recipe</span><span class="op">$</span><span class="va">fit_args</span></span>
@@ -1412,7 +1414,7 @@ else:</p>
 <span><span class="co">#&gt; 2: custom_hill hill_loose 619a8233dc7f         TRUE    200</span></span>
 <span><span class="co">#&gt;                                                                                                                                                                         detail</span></span>
 <span><span class="co">#&gt;                                                                                                                                                                         &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.35 is installed; results may differ</span></span>
+<span><span class="co">#&gt; 1: Column 'ec50': Mean relative difference: 0.0000002314282; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.40 is installed; results may differ</span></span>
 <span><span class="co">#&gt; 2:                                                                                                                                                               results match</span></span></code></pre></div>
 <p><code><a href="https://gdrplatform.github.io/gDRutils/reference/set_fit_fn_info.html" class="external-link">set_fit_fn_info()</a></code> attaches a short description of what a
 fit function computes, which is copied into its recipe:</p>
@@ -1740,8 +1742,8 @@ when embedding score computation inside a larger custom
 <span><span class="co">#&gt;  [7] IRanges_2.49.0              S4Vectors_0.53.1           </span></span>
 <span><span class="co">#&gt;  [9] BiocGenerics_0.61.1         generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          </span></span>
-<span><span class="co">#&gt; [13] gDRutils_1.13.35            gDRtestData_1.13.5         </span></span>
-<span><span class="co">#&gt; [15] gDRcore_1.13.37             BiocStyle_2.43.1           </span></span>
+<span><span class="co">#&gt; [13] gDRutils_1.13.40            gDRtestData_1.13.5         </span></span>
+<span><span class="co">#&gt; [15] gDRcore_1.13.41             BiocStyle_2.43.1           </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] xfun_0.64                   bslib_0.12.0               </span></span>
@@ -1768,7 +1770,7 @@ when embedding score computation inside a larger custom
 <span><span class="co">#&gt; [43] S4Arrays_1.15.5             survival_3.8-12            </span></span>
 <span><span class="co">#&gt; [45] TH.data_1.1-5               scales_1.4.0               </span></span>
 <span><span class="co">#&gt; [47] backports_1.5.1             plotrix_3.8-16             </span></span>
-<span><span class="co">#&gt; [49] lambda.r_1.2.6              rmarkdown_2.32             </span></span>
+<span><span class="co">#&gt; [49] lambda.r_1.2.6              rmarkdown_2.33             </span></span>
 <span><span class="co">#&gt; [51] XVector_0.55.0              otel_0.3.0                 </span></span>
 <span><span class="co">#&gt; [53] futile.logger_1.4.9         zoo_1.9-1                  </span></span>
 <span><span class="co">#&gt; [55] ragg_1.6.0                  evaluate_1.0.5             </span></span>
@@ -1776,7 +1778,7 @@ when embedding score computation inside a larger custom
 <span><span class="co">#&gt; [59] futile.options_1.0.1        rlang_1.3.0                </span></span>
 <span><span class="co">#&gt; [61] Rcpp_1.1.2                  glue_1.8.1                 </span></span>
 <span><span class="co">#&gt; [63] formatR_1.14                BiocManager_1.30.28        </span></span>
-<span><span class="co">#&gt; [65] jsonlite_2.0.0              R6_2.6.1                   </span></span>
+<span><span class="co">#&gt; [65] jsonlite_2.1.0              R6_2.6.1                   </span></span>
 <span><span class="co">#&gt; [67] systemfonts_1.3.6           fs_2.1.0</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

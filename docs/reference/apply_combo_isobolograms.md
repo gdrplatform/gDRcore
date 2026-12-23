@@ -12,7 +12,7 @@ pipeline.
 apply_combo_isobolograms(
   se,
   series_identifiers = NULL,
-  normalization_types = c("GR", "RV"),
+  normalization_types = NULL,
   averaged_assay = "Averaged",
   metrics_assay = "Metrics",
   isobolograms_assay = "isobolograms",
@@ -34,7 +34,9 @@ apply_combo_isobolograms(
 
 - normalization_types:
 
-  character vector. Default `c("GR", "RV")`.
+  character vector, or `NULL` (default) for the normalizations that the
+  record of the combination type declares; see
+  [`apply_combo_sa_fits`](https://gdrplatform.github.io/gDRcore/reference/apply_combo_sa_fits.md).
 
 - averaged_assay:
 

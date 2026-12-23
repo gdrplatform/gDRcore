@@ -36,7 +36,11 @@ a data.table with cleaned metadata
 
 ## Details
 
-Adds annotations and check whether user provided correct input data.
+Adds annotations and check whether user provided correct input data. For
+each cell line and drug, an annotation value that the input data give (a
+name, a tissue, a mechanism of action) is kept; the annotation table, or
+the annotation package, fills the values the input lacks, and the
+identifier and `"unknown"` fill the rest.
 
 ## Examples
 
@@ -48,6 +52,6 @@ df <- data.table::data.table(
   Duration = 72
 )
 cleanup_df <- cleanup_metadata(df)
-#> INFO [2026-12-21 06:31:35] No annotation package: cell line identifiers are used as names, the other annotations are filled in
-#> INFO [2026-12-21 06:31:36] No annotation package: drug identifiers are used as names, the other annotations are filled in
+#> INFO [2026-12-23 09:18:07] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
+#> INFO [2026-12-23 09:18:07] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them
 ```
