@@ -60,9 +60,23 @@ test_that(".combo_normalizations warns about the normalizations it has no formul
                  fixed = TRUE)
   expect_identical(out, "RV")
   expect_warning(
-    out <- .fit_combo_series(data.table::data.table(conc = 1, x = 1, normalization_type = "EI"),
-                             "conc", e_0 = 1, GR_0 = 1, normalization_type = "EI", cap = 0.1),
+    out <- .fit_combo_series(data.table::data.table(conc = 1, x = 1, normalization_type = c("RV", "EI")),
+                             "conc", e_0 = 1, GR_0 = 1, normalization_type = c("RV", "EI"), cap = 0.1),
     "'EI' not computed"
+  )
+})
+
+test_that(".combo_normalizations stops, naming the type, when none of the normalizations is left", {
+  expect_error(.combo_normalizations("EI", "step()", "toy-combo"),
+               "step() computes only the normalizations RV, GR; the experiment type 'toy-combo' gives 'EI'",
+               fixed = TRUE)
+  expect_error(.combo_normalizations(c("EI", "EI"), "step()"),
+               "step() computes only the normalizations RV, GR; 'EI', so there is nothing to compute",
+               fixed = TRUE)
+  expect_error(
+    .fit_combo_series(data.table::data.table(conc = 1, x = 1, normalization_type = "EI"),
+                      "conc", e_0 = 1, GR_0 = 1, normalization_type = "EI", cap = 0.1),
+    "nothing to compute"
   )
 })
 

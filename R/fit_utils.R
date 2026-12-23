@@ -134,7 +134,8 @@ apply_combo_sa_fits <- function(se,
   checkmate::assert_character(series_identifiers, null.ok = TRUE, len = 2L)
   normalization_types <- .combo_normalizations(
     .resolve_normalizations(normalization_types, gDRutils::get_supported_experiments("combo")),
-    "apply_combo_sa_fits()"
+    "apply_combo_sa_fits()",
+    gDRutils::get_supported_experiments("combo")
   )
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)
@@ -464,7 +465,8 @@ apply_combo_excess <- function(se,
   checkmate::assert_character(series_identifiers, null.ok = TRUE, len = 2L)
   normalization_types <- .combo_normalizations(
     .resolve_normalizations(normalization_types, gDRutils::get_supported_experiments("combo")),
-    "apply_combo_excess()"
+    "apply_combo_excess()",
+    gDRutils::get_supported_experiments("combo")
   )
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)
@@ -615,7 +617,8 @@ apply_combo_isobolograms <- function(se,
   checkmate::assert_character(series_identifiers, null.ok = TRUE, len = 2L)
   normalization_types <- .combo_normalizations(
     .resolve_normalizations(normalization_types, gDRutils::get_supported_experiments("combo")),
-    "apply_combo_isobolograms()"
+    "apply_combo_isobolograms()",
+    gDRutils::get_supported_experiments("combo")
   )
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)
@@ -845,7 +848,8 @@ apply_combo_scores <- function(se,
   checkmate::assert_string(excess_assay, null.ok = TRUE)
   normalization_types <- .combo_normalizations(
     .resolve_normalizations(normalization_types, gDRutils::get_supported_experiments("combo")),
-    "apply_combo_scores()"
+    "apply_combo_scores()",
+    gDRutils::get_supported_experiments("combo")
   )
   checkmate::assert_function(score_FUN)
   checkmate::assert_string(isobolograms_assay, null.ok = TRUE)

@@ -54,7 +54,8 @@ fit_SE.combinations <- function(se,
   # resolved and checked once here, so that the steps below do not repeat the warning
   normalization_types <- .combo_normalizations(
     .resolve_normalizations(normalization_types, data_type),
-    "fit_SE.combinations()"
+    "fit_SE.combinations()",
+    data_type
   )
   checkmate::assert_string(averaged_assay)
   checkmate::assert_string(metrics_assay)

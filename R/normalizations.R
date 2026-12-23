@@ -45,16 +45,28 @@
 #' Keep the normalizations that the combination steps can compute
 #'
 #' Warns, naming them, about the normalizations that a combination step has no formula for
-#' (see \code{.COMBO_NORMALIZATIONS}); they are not computed.
+#' (see \code{.COMBO_NORMALIZATIONS}); they are not computed. When none of the requested ones is
+#' left, it stops with a message that names them and the experiment type, instead of passing an
+#' empty selection to the step.
 #'
 #' @param normalization_types character vector of normalization ids
 #' @param step string; the step, for the message
+#' @param experiment_type string with the experiment type the normalizations come from, for the
+#'   message, or \code{NULL}
 #'
 #' @return \code{normalization_types} without the ones the step cannot compute
 #'
 #' @keywords internal
-.combo_normalizations <- function(normalization_types, step) {
+.combo_normalizations <- function(normalization_types, step, experiment_type = NULL) {
   unsupported <- setdiff(normalization_types, .COMBO_NORMALIZATIONS)
+  if (length(unsupported) > 0L && length(unsupported) == length(unique(normalization_types))) {
+    stop(sprintf(
+      "%s computes only the normalizations %s; %s%s, so there is nothing to compute.",
+      step, toString(.COMBO_NORMALIZATIONS),
+      if (is.null(experiment_type)) "" else sprintf("the experiment type '%s' gives ", experiment_type),
+      toString(sQuote(unsupported, q = FALSE))
+    ), call. = FALSE)
+  }
   if (length(unsupported) > 0L) {
     warning(sprintf(
       "%s computes only the normalizations %s; %s not computed.",
