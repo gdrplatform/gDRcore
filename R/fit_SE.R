@@ -11,7 +11,7 @@ fit_SE <- function(se,
                    force_fit = FALSE,
                    pcutoff = 0.05,
                    cap = 0.1,
-                   curve_type = c("GR", "RV"),
+                   curve_type = NULL,
                    fit_fn = gDRutils::fit_drug_response_metrics,
                    fit_args = list()) {
 
@@ -36,8 +36,11 @@ fit_SE <- function(se,
   checkmate::assert_logical(force_fit)
   checkmate::assert_number(pcutoff)
   checkmate::assert_number(cap)
-  checkmate::assert_character(curve_type)
-  checkmate::assert_true(all(curve_type %in% c("GR", "RV")))
+  # NULL fits the normalizations that the record of data_type declares. apply_fit() then takes
+  # them from the fit profile and reports the rows whose normalization the profile does not
+  # declare; an explicit curve_type picks a subset on purpose.
+  declared_curve_types <- is.null(curve_type)
+  curve_type <- .resolve_normalizations(curve_type, data_type, "curve_type")
   gDRutils::validate_se_assay_name(se, averaged_assay)
 
   if (is.null(nested_identifiers)) {
@@ -89,7 +92,7 @@ fit_SE <- function(se,
       # the first fit profile of the record: the profile of the same name for a built-in type
       data_type = gDRutils::get_experiment_type(data_type)[["fit_profiles"]][[1]],
       slicing_cols = slicing_cols,
-      slicing_values = curve_type,
+      slicing_values = if (declared_curve_types) NULL else curve_type,
       input_assay = averaged_assay,
       output_assay = metrics_assay,
       merge = "replace",

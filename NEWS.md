@@ -1,3 +1,8 @@
+## gDRcore 1.13.41 - 2026-12-23
+* change the default normalizations of the fit steps and the pipeline to the ones the type declares in the registry
+* add an error that names a normalization the experiment type does not declare
+* add a warning that names a normalization the combination steps cannot compute, and an error when none is left
+
 ## gDRcore 1.13.40 - 2026-12-22
 * fix `cleanup_metadata()` skipping the annotation when the input gives names, which stopped combination processing
 * change `cleanup_metadata()` to keep the annotation of the input data and fill the rest from the annotation
@@ -950,3 +955,4 @@
 
 ## gDRcore 0.0.1.15 - 2020-07-08
 * dependencies
+
