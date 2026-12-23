@@ -126,3 +126,21 @@ test_that("merge_data merges the TSV test data of gDRimport", {
   expect_false(anyNA(merged[[gDRutils::get_env_identifiers("drug")]]))
   expect_false(anyNA(merged$ReadoutValue))
 })
+
+test_that("merge_data annotates every drug of templates that give the name of the first drug only", {
+  skip_if_not_installed("gDRimport")
+
+  td <- gDRimport::get_test_data()
+  l_data <- purrr::quietly(gDRimport::load_data)(
+    gDRimport::manifest_path(td), gDRimport::template_path(td), gDRimport::result_path(td)
+  )$result
+  treatments <- data.table::copy(l_data$treatments)
+  treatments[, DrugName := ifelse(Gnumber == "vehicle", "vehicle", paste("name of", Gnumber))]
+
+  merged <- purrr::quietly(merge_data)(l_data$manifest, treatments, l_data$data)$result
+  treated <- merged[Gnumber != "vehicle"]
+  expect_identical(treated$DrugName, paste("name of", treated$Gnumber))
+  drug_cols <- c("DrugName", "drug_moa", "DrugName_2", "drug_moa_2")
+  expect_true(all(drug_cols %in% names(merged)))
+  expect_false(anyNA(merged[, drug_cols, with = FALSE]))
+})
