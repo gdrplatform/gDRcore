@@ -1,0 +1,19 @@
+{
+  "comment": "Time of fit_SE() on the single-agent experiment of finalMAE_small: median of the runs, in seconds, after one warm-up run. Written by fixtures/time_fit_golden.R; not part of the gate.",
+  "measured": "2026-12-28",
+  "commit": "2375819c",
+  "packages": {
+    "gDRcore": "1.13.42",
+    "gDRutils": "1.13.43",
+    "gDRtestData": "1.13.5"
+  },
+  "median_seconds": 4.112,
+  "runs_seconds": [4.684, 4.112, 3.981, 4.132, 4.02],
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz",
+    "cores": 64,
+    "os": "Red Hat Enterprise Linux 8.10 (Ootpa)",
+    "r_version": "R version 4.6.2 (2026-10-29)",
+    "blas": "FlexiBLAS OPENBLAS"
+  }
+}
