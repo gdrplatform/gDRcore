@@ -787,9 +787,14 @@ fit_ic50 <- function(dt) {
     algorithm = "port", lower = c(-6, 0.1), upper = c(3, 5)
   )
   cf <- stats::coef(m)
-  list(ic50 = 10^cf[["logic50"]], h = cf[["h"]])
+  # the columns of a Hill curve, so that gDRplots can draw it: the activity runs from 1 (x_0)
+  # to 0 (x_inf), and the IC50 is the ec50 of the curve
+  list(x_0 = 1, x_inf = 0, ec50 = 10^cf[["logic50"]], h = cf[["h"]])
 }
 ```
+
+The value `x` is the enzyme activity left, a fraction of the uninhibited control: 1 without
+inhibitor and lower for a stronger inhibition. The record below says so.
 
 `with_experiment_types()` keeps the registration to one block of code; outside
 it, `register_experiment_type()` registers the type for the rest of the session.
@@ -810,8 +815,13 @@ with_experiment_types({
     fit_profiles = "enzyme-inhibition",
     required_metadata = character(0),
     normalizations = list(
-      list(id = "EI", label = "Enzyme inhibition (fraction)",
+      list(id = "EI", label = "Enzyme activity (fraction of control)",
+           description = "Enzyme activity relative to the uninhibited control: 1 without inhibitor",
            direction = "lower_is_stronger", unit = "dimensionless")
+    ),
+    metrics = list(
+      list(name = "ec50", label = "IC50", better = "lower"),
+      list(name = "h", label = "Hill coefficient")
     ),
     description = "Compounds x targets, enzyme activity over a dilution series"
   )
@@ -823,7 +833,7 @@ with_experiment_types({
   )
   validate_SE(ei_out, data_type = "enzyme-inhibition")
   ei_fits <- convert_se_assay_to_dt(ei_out, "Metrics")
-  print(ei_fits[, .(compound, target, normalization_type, ic50 = signif(ic50, 2), h = round(h, 2))])
+  print(ei_fits[, .(compound, target, normalization_type, IC50 = signif(ec50, 2), h = round(h, 2))])
 })
 get_supported_experiments()
 ```
@@ -832,7 +842,27 @@ get_supported_experiments()
 to the objects it builds (`experiment_metadata` and `Keys`), because this SE is
 built without it. The registration lives in the R session: an object of a
 registered type does not validate in a new session until the type is registered
-again. `?register_experiment_type` describes every field of the record.
+again. `?register_experiment_type` describes every field of the record; its
+help page registers the same type.
+
+`r Biocpkg("gDRplots")` draws the curves and the metrics of the type with the
+labels of the record: the label of the normalization on the response axis of
+`plot_dose_response_sa()`, the label of a metric on the axis of
+`plot_boxplot_metric_sa()`, given `experiment_type = "enzyme-inhibition"`. The
+plots read the columns of a Hill curve (`x_0`, `x_inf`, `ec50` and `h`), which
+`fit_ic50()` returns, and the drug and cell line columns of the session
+identifiers; here the compound and the target play those roles:
+
+```{r own-type-plots, eval = FALSE}
+with_identifiers(
+  list(drug = "compound", drug_name = "compound", cellline = "target", cellline_name = "target"),
+  gDRplots::plot_dose_response_sa(
+    convert_se_assay_to_dt(ei_out, "Metrics"), convert_se_assay_to_dt(ei_out, "Averaged"),
+    selection_name = "PI3Ka", group_var = "compound", fit_source = "nls",
+    experiment_type = "enzyme-inhibition"
+  )
+)
+```
 
 ***
 
