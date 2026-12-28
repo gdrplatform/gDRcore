@@ -39,7 +39,7 @@ gate_identity_table <- function(se, assay) {
 }
 
 .gate_identity_value <- function(x) {
-  if (is.numeric(x) && length(x) == 1L) sprintf("%.17g", x) else paste(deparse(x), collapse = "")
+  if (is.numeric(x) && length(x) == 1L) sprintf("%.17g", x) else deparse1(x, collapse = "")
 }
 
 # What differs between a stored table and the table of the code under test: character(0) when they are
