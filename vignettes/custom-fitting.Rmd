@@ -851,9 +851,14 @@ labels of the record: the label of the normalization on the response axis of
 `plot_boxplot_metric_sa()`, given `experiment_type = "enzyme-inhibition"`. The
 plots read the columns of a Hill curve (`x_0`, `x_inf`, `ec50` and `h`), which
 `fit_ic50()` returns, and the drug and cell line columns of the session
-identifiers; here the compound and the target play those roles:
+identifiers; here the compound and the target play those roles.
+`plot_boxplot_metric_sa()` also needs a `drug_moa` column, which this example
+does not have. The type is registered only inside `with_experiment_types()`, so
+the call below goes inside that block, before its closing `})`; outside it the
+plot falls back to `GR` and comes out empty:
 
 ```{r own-type-plots, eval = FALSE}
+# inside the with_experiment_types() block above
 with_identifiers(
   list(drug = "compound", drug_name = "compound", cellline = "target", cellline_name = "target"),
   gDRplots::plot_dose_response_sa(
