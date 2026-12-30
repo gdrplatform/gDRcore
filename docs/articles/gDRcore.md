@@ -1,8 +1,5 @@
 # gDRcore
 
-    #> Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by
-    #> 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'
-
 ## Overview
 
 The `gDRcore` is part of the `gDR` suite. The package provides a set of
@@ -330,19 +327,19 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] gDRcore_1.13.42    gDRtestData_1.13.5 BiocStyle_2.43.1  
+#> [1] gDRcore_1.13.43    gDRtestData_1.13.5 BiocStyle_2.43.3  
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] farver_2.1.2                fastmap_1.2.0              
 #>  [3] BumpyMatrix_1.23.0          TH.data_1.1-5              
 #>  [5] digest_0.6.39               lifecycle_1.0.5            
-#>  [7] gDRutils_1.13.40            survival_3.8-12            
+#>  [7] gDRutils_1.13.42            survival_3.8-12            
 #>  [9] magrittr_2.0.5              compiler_4.6.2             
 #> [11] rlang_1.3.0                 sass_0.5.0                 
 #> [13] drc_4.0-0                   tools_4.6.2                
 #> [15] plotrix_3.8-16              yaml_2.3.12                
-#> [17] data.table_1.18.6.1         knitr_1.52                 
-#> [19] lambda.r_1.2.6              S4Arrays_1.15.5            
+#> [17] data.table_1.18.6.1         knitr_1.53                 
+#> [19] lambda.r_1.2.6              S4Arrays_1.15.6            
 #> [21] DelayedArray_0.41.0         RColorBrewer_1.1-3         
 #> [23] abind_1.4-8                 multcomp_1.4-32            
 #> [25] BiocParallel_1.49.2         purrr_1.3.0                
@@ -350,7 +347,7 @@ sessionInfo()
 #> [29] grid_4.6.2                  stats4_4.6.2               
 #> [31] scales_1.4.0                gtools_3.9.5               
 #> [33] MASS_7.3-66                 MultiAssayExperiment_1.41.2
-#> [35] SummarizedExperiment_1.45.0 cli_3.6.6                  
+#> [35] SummarizedExperiment_1.45.1 cli_3.6.6                  
 #> [37] mvtnorm_1.5-0               rmarkdown_2.33             
 #> [39] ragg_1.6.0                  generics_0.1.4             
 #> [41] otel_0.3.0                  readxl_1.6.0               
@@ -363,7 +360,7 @@ sessionInfo()
 #> [55] Matrix_1.7-6                sandwich_3.1-3             
 #> [57] jsonlite_2.1.0              carData_3.0-6              
 #> [59] bookdown_0.48               car_3.1-5                  
-#> [61] IRanges_2.49.0              S4Vectors_0.53.1           
+#> [61] IRanges_2.49.0              S4Vectors_0.53.2           
 #> [63] Formula_1.2-6               systemfonts_1.3.6          
 #> [65] testthat_3.3.2              jquerylib_0.1.4            
 #> [67] rematch_2.0.0               glue_1.8.1                 

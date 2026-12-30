@@ -53,9 +53,6 @@ it lists the types of the installed `gDRutils`;
 [`gDRutils::get_supported_experiments()`](https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.html)
 returns the same names.
 
-    ## Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by
-    ## 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'
-
 | Name | Key | Group | Status | Nested roles | Averaged and Metrics assays | Normalizations | Fit profiles | Report | Description |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
 | single-agent | sa | single-agent | live | concentration | Averaged, Metrics | RV, GR | single-agent | TRUE | One drug per treatment; dose-response curve over one concentration series |
@@ -252,20 +249,20 @@ function. In gDR object the metadata information is stored as a list.
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] BiocStyle_2.43.1
+    ## [1] BiocStyle_2.43.3
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] Matrix_1.7-6                jsonlite_2.1.0             
     ##  [3] compiler_4.6.2              BiocManager_1.30.28        
-    ##  [5] SummarizedExperiment_1.45.0 Biobase_2.75.1             
+    ##  [5] SummarizedExperiment_1.45.1 Biobase_2.75.1             
     ##  [7] GenomicRanges_1.67.0        jquerylib_0.1.4            
     ##  [9] systemfonts_1.3.6           IRanges_2.49.0             
     ## [11] Seqinfo_1.5.0               textshaping_1.1.0          
     ## [13] yaml_2.3.12                 fastmap_1.2.0              
     ## [15] lattice_0.23-1              XVector_0.55.0             
-    ## [17] R6_2.6.1                    S4Arrays_1.15.5            
-    ## [19] generics_0.1.4              knitr_1.52                 
-    ## [21] backports_1.5.1             gDRutils_1.13.40           
+    ## [17] R6_2.6.1                    S4Arrays_1.15.6            
+    ## [19] generics_0.1.4              knitr_1.53                 
+    ## [21] backports_1.5.1             gDRutils_1.13.42           
     ## [23] BiocGenerics_0.61.1         checkmate_2.3.4            
     ## [25] DelayedArray_0.41.0         bookdown_0.48              
     ## [27] desc_1.4.3                  MatrixGenerics_1.27.0      
@@ -275,7 +272,7 @@ function. In gDR object the metadata information is stored as a list.
     ## [35] otel_0.3.0                  SparseArray_1.15.0         
     ## [37] cli_3.6.6                   pkgdown_2.2.1              
     ## [39] digest_0.6.39               grid_4.6.2                 
-    ## [41] lifecycle_1.0.5             S4Vectors_0.53.1           
+    ## [41] lifecycle_1.0.5             S4Vectors_0.53.2           
     ## [43] data.table_1.18.6.1         evaluate_1.0.5             
     ## [45] ragg_1.6.0                  abind_1.4-8                
     ## [47] stats4_4.6.2                rmarkdown_2.33             

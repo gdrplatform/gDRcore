@@ -445,13 +445,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-23 17:28:44] Manifest loaded successfully
-#> INFO [2026-12-23 17:28:44] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-23 17:28:44] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-23 17:28:44] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-23 17:28:44] Loading Template_Untreated.xlsx
-#> INFO [2026-12-23 17:28:44] Templates loaded successfully!
-#> INFO [2026-12-23 17:28:44] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-30 09:32:24] Manifest loaded successfully
+#> INFO [2026-12-30 09:32:24] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-30 09:32:24] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-30 09:32:24] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-30 09:32:24] Loading Template_Untreated.xlsx
+#> INFO [2026-12-30 09:32:24] Templates loaded successfully!
+#> INFO [2026-12-30 09:32:24] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -478,14 +478,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-23 17:28:44] Plate 201904190a read; 384 wells
-#> INFO [2026-12-23 17:28:44] Plate 201904190b read; 384 wells
-#> INFO [2026-12-23 17:28:44] Plate 201904190c read; 384 wells
-#> INFO [2026-12-23 17:28:44] Plate 201904190d read; 384 wells
-#> INFO [2026-12-23 17:28:44] Plate 201904190e read; 384 wells
-#> INFO [2026-12-23 17:28:44] Plate 201904190f read; 384 wells
-#> INFO [2026-12-23 17:28:44] File done
-#> INFO [2026-12-23 17:28:44] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-30 09:32:24] Plate 201904190a read; 384 wells
+#> INFO [2026-12-30 09:32:24] Plate 201904190b read; 384 wells
+#> INFO [2026-12-30 09:32:24] Plate 201904190c read; 384 wells
+#> INFO [2026-12-30 09:32:24] Plate 201904190d read; 384 wells
+#> INFO [2026-12-30 09:32:24] Plate 201904190e read; 384 wells
+#> INFO [2026-12-30 09:32:24] Plate 201904190f read; 384 wells
+#> INFO [2026-12-30 09:32:24] File done
+#> INFO [2026-12-30 09:32:24] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -512,25 +512,25 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-23 17:28:44] Plate 201904197a read; 384 wells
-#> INFO [2026-12-23 17:28:44] Plate 201904197b read; 384 wells
-#> INFO [2026-12-23 17:28:44] Plate 201904197c read; 384 wells
-#> INFO [2026-12-23 17:28:44] Plate 201904197d read; 384 wells
-#> INFO [2026-12-23 17:28:44] Plate 201904197e read; 384 wells
-#> INFO [2026-12-23 17:28:44] Plate 201904197f read; 384 wells
-#> INFO [2026-12-23 17:28:44] File done
-#> INFO [2026-12-23 17:28:44] Concentration units resolved for 3 drug(s)
+#> INFO [2026-12-30 09:32:24] Plate 201904197a read; 384 wells
+#> INFO [2026-12-30 09:32:24] Plate 201904197b read; 384 wells
+#> INFO [2026-12-30 09:32:24] Plate 201904197c read; 384 wells
+#> INFO [2026-12-30 09:32:24] Plate 201904197d read; 384 wells
+#> INFO [2026-12-30 09:32:24] Plate 201904197e read; 384 wells
+#> INFO [2026-12-30 09:32:24] Plate 201904197f read; 384 wells
+#> INFO [2026-12-30 09:32:24] File done
+#> INFO [2026-12-30 09:32:24] Concentration units resolved for 3 drug(s)
 imported_data <- merge_data(
   l_tbl$manifest,
   l_tbl$treatments,
   l_tbl$data
 )
-#> INFO [2026-12-23 17:28:44] Merging data
-#> INFO [2026-12-23 17:28:44] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-23 17:28:44] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-30 09:32:24] Merging data
+#> INFO [2026-12-30 09:32:24] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-30 09:32:24] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
-#> INFO [2026-12-23 17:28:44] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
-#> INFO [2026-12-23 17:28:44] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them
+#> INFO [2026-12-30 09:32:24] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
+#> INFO [2026-12-30 09:32:24] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them
 
 se <- purrr::quietly(create_SE)(imported_data, data_type = "single-agent")
 
@@ -541,13 +541,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-23 17:28:44] Manifest loaded successfully
-#> INFO [2026-12-23 17:28:44] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-23 17:28:44] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-23 17:28:44] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-23 17:28:45] Loading Template_Untreated.xlsx
-#> INFO [2026-12-23 17:28:45] Templates loaded successfully!
-#> INFO [2026-12-23 17:28:45] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-30 09:32:25] Manifest loaded successfully
+#> INFO [2026-12-30 09:32:25] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-30 09:32:25] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-30 09:32:25] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-30 09:32:25] Loading Template_Untreated.xlsx
+#> INFO [2026-12-30 09:32:25] Templates loaded successfully!
+#> INFO [2026-12-30 09:32:25] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -574,14 +574,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-23 17:28:45] Plate 201904190a read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904190b read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904190c read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904190d read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904190e read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904190f read; 384 wells
-#> INFO [2026-12-23 17:28:45] File done
-#> INFO [2026-12-23 17:28:45] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-30 09:32:25] Plate 201904190a read; 384 wells
+#> INFO [2026-12-30 09:32:25] Plate 201904190b read; 384 wells
+#> INFO [2026-12-30 09:32:25] Plate 201904190c read; 384 wells
+#> INFO [2026-12-30 09:32:25] Plate 201904190d read; 384 wells
+#> INFO [2026-12-30 09:32:25] Plate 201904190e read; 384 wells
+#> INFO [2026-12-30 09:32:25] Plate 201904190f read; 384 wells
+#> INFO [2026-12-30 09:32:25] File done
+#> INFO [2026-12-30 09:32:25] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -608,25 +608,25 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-23 17:28:45] Plate 201904197a read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904197b read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904197c read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904197d read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904197e read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904197f read; 384 wells
-#> INFO [2026-12-23 17:28:45] File done
-#> INFO [2026-12-23 17:28:45] Concentration units resolved for 3 drug(s)
+#> INFO [2026-12-30 09:32:25] Plate 201904197a read; 384 wells
+#> INFO [2026-12-30 09:32:25] Plate 201904197b read; 384 wells
+#> INFO [2026-12-30 09:32:25] Plate 201904197c read; 384 wells
+#> INFO [2026-12-30 09:32:25] Plate 201904197d read; 384 wells
+#> INFO [2026-12-30 09:32:25] Plate 201904197e read; 384 wells
+#> INFO [2026-12-30 09:32:25] Plate 201904197f read; 384 wells
+#> INFO [2026-12-30 09:32:25] File done
+#> INFO [2026-12-30 09:32:25] Concentration units resolved for 3 drug(s)
 imported_data <- merge_data(
   l_tbl$manifest,
   l_tbl$treatments,
   l_tbl$data
 )
-#> INFO [2026-12-23 17:28:45] Merging data
-#> INFO [2026-12-23 17:28:45] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-23 17:28:45] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-30 09:32:25] Merging data
+#> INFO [2026-12-30 09:32:25] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-30 09:32:25] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
-#> INFO [2026-12-23 17:28:45] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
-#> INFO [2026-12-23 17:28:45] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them
+#> INFO [2026-12-30 09:32:25] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
+#> INFO [2026-12-30 09:32:25] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them
 
 inl <- prepare_input(imported_data)
 #> Warning: 'Plate' nested confounder(s) is/are not present in the data.
@@ -657,13 +657,13 @@ l_tbl <- gDRimport::load_data(
   df_template_files = gDRimport::template_path(td),
   results_file = gDRimport::result_path(td)
 )
-#> INFO [2026-12-23 17:28:45] Manifest loaded successfully
-#> INFO [2026-12-23 17:28:45] Reading Template_7daytreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-23 17:28:45] Reading Template_Untreated.xlsx with load_templates_xlsx
-#> INFO [2026-12-23 17:28:45] Loading Template_7daytreated.xlsx
-#> INFO [2026-12-23 17:28:45] Loading Template_Untreated.xlsx
-#> INFO [2026-12-23 17:28:45] Templates loaded successfully!
-#> INFO [2026-12-23 17:28:45] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-30 09:32:26] Manifest loaded successfully
+#> INFO [2026-12-30 09:32:26] Reading Template_7daytreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-30 09:32:26] Reading Template_Untreated.xlsx with load_templates_xlsx
+#> INFO [2026-12-30 09:32:26] Loading Template_7daytreated.xlsx
+#> INFO [2026-12-30 09:32:26] Loading Template_Untreated.xlsx
+#> INFO [2026-12-30 09:32:26] Templates loaded successfully!
+#> INFO [2026-12-30 09:32:26] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day0.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -690,14 +690,14 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-23 17:28:45] Plate 201904190a read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904190b read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904190c read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904190d read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904190e read; 384 wells
-#> INFO [2026-12-23 17:28:45] Plate 201904190f read; 384 wells
-#> INFO [2026-12-23 17:28:45] File done
-#> INFO [2026-12-23 17:28:45] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
+#> INFO [2026-12-30 09:32:26] Plate 201904190a read; 384 wells
+#> INFO [2026-12-30 09:32:26] Plate 201904190b read; 384 wells
+#> INFO [2026-12-30 09:32:26] Plate 201904190c read; 384 wells
+#> INFO [2026-12-30 09:32:26] Plate 201904190d read; 384 wells
+#> INFO [2026-12-30 09:32:26] Plate 201904190e read; 384 wells
+#> INFO [2026-12-30 09:32:26] Plate 201904190f read; 384 wells
+#> INFO [2026-12-30 09:32:26] File done
+#> INFO [2026-12-30 09:32:26] Reading file /home/runner/work/_temp/Library/gDRimport/extdata/data1/RawData_day7.xlsx, sheet Readout_0077vs0068_day7
 #> New names:
 #> • `` -> `...1`
 #> • `` -> `...2`
@@ -724,25 +724,25 @@ l_tbl <- gDRimport::load_data(
 #> • `` -> `...23`
 #> • `` -> `...24`
 #> • `` -> `...25`
-#> INFO [2026-12-23 17:28:46] Plate 201904197a read; 384 wells
-#> INFO [2026-12-23 17:28:46] Plate 201904197b read; 384 wells
-#> INFO [2026-12-23 17:28:46] Plate 201904197c read; 384 wells
-#> INFO [2026-12-23 17:28:46] Plate 201904197d read; 384 wells
-#> INFO [2026-12-23 17:28:46] Plate 201904197e read; 384 wells
-#> INFO [2026-12-23 17:28:46] Plate 201904197f read; 384 wells
-#> INFO [2026-12-23 17:28:46] File done
-#> INFO [2026-12-23 17:28:46] Concentration units resolved for 3 drug(s)
+#> INFO [2026-12-30 09:32:26] Plate 201904197a read; 384 wells
+#> INFO [2026-12-30 09:32:26] Plate 201904197b read; 384 wells
+#> INFO [2026-12-30 09:32:26] Plate 201904197c read; 384 wells
+#> INFO [2026-12-30 09:32:26] Plate 201904197d read; 384 wells
+#> INFO [2026-12-30 09:32:26] Plate 201904197e read; 384 wells
+#> INFO [2026-12-30 09:32:26] Plate 201904197f read; 384 wells
+#> INFO [2026-12-30 09:32:26] File done
+#> INFO [2026-12-30 09:32:26] Concentration units resolved for 3 drug(s)
 imported_data <- merge_data(
   l_tbl$manifest,
   l_tbl$treatments,
   l_tbl$data
 )
-#> INFO [2026-12-23 17:28:46] Merging data
-#> INFO [2026-12-23 17:28:46] Merging the metadata (manifest and treatment files)
-#> WARN [2026-12-23 17:28:46] 4608 well loaded, 768 wells discarded for lack of annotation,
+#> INFO [2026-12-30 09:32:26] Merging data
+#> INFO [2026-12-30 09:32:26] Merging the metadata (manifest and treatment files)
+#> WARN [2026-12-30 09:32:26] 4608 well loaded, 768 wells discarded for lack of annotation,
 #>     3840 data point selected
-#> INFO [2026-12-23 17:28:46] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
-#> INFO [2026-12-23 17:28:46] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them
+#> INFO [2026-12-30 09:32:26] No annotation package: cell line names are the identifiers and the other annotations are filled in, unless the input data give them
+#> INFO [2026-12-30 09:32:26] No annotation package: drug names are the identifiers and the other annotations are filled in, unless the input data give them
 runDrugResponseProcessingPipeline(
   imported_data,
   data_dir = p_dir
