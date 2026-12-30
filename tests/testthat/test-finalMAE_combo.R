@@ -3,6 +3,10 @@ combo_assays <- c("Normalized", "Averaged", "Metrics", "excess", "scores")
 # on Linux vs macOS), more than the default tolerance; the regressions these tests
 # guard against (the arm fit, CIScore) change smooth and the scores by 1% to 200%.
 combo_tolerance <- 1e-2
+# The isobolograms are where a fitted surface crosses a response level. Their positions (pos_x) moved
+# by 1.4 percent between a Linux build and the stored objects, so they are compared within 5 percent.
+iso_assays <- c("isobolograms", "all_iso_points")
+iso_tolerance <- 5e-2
 
 test_that("combo_2dose_nonoise: test_synthetic_data", {
   data <- "finalMAE_combo_2dose_nonoise"
@@ -14,6 +18,7 @@ test_that("combo_2dose_nonoise: test_synthetic_data", {
   )
 
   test_synthetic_data(original, mae$result, data, assays = combo_assays, tolerance = combo_tolerance)
+  test_synthetic_data(original, mae$result, data, assays = iso_assays, tolerance = iso_tolerance)
 })
 
 test_that("combo_matrix_small: test_synthetic_data", {
@@ -26,6 +31,7 @@ test_that("combo_matrix_small: test_synthetic_data", {
   )
 
   test_synthetic_data(original, mae$result, data, assays = combo_assays, tolerance = combo_tolerance)
+  test_synthetic_data(original, mae$result, data, assays = iso_assays, tolerance = iso_tolerance)
 })
 
 test_that("combo_triple: test_synthetic_data", {
@@ -44,6 +50,7 @@ test_that("combo_triple: test_synthetic_data", {
   # small change in the fits can move it; for the triple combinations it differs
   # by about 3% on average between Linux and macOS
   test_synthetic_data(original, mae$result, data, assays = "scores", tolerance = 5e-2)
+  test_synthetic_data(original, mae$result, data, assays = iso_assays, tolerance = iso_tolerance)
 
   # A co-treatment series takes its x_0 from the single-agent fit of the fixed drug; where that
   # fit does not converge, the series is fitted with a free x_0 (4-parameter Hill). For a few

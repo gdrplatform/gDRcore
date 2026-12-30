@@ -23,12 +23,12 @@
 # fit (Normalized, Averaged, RawTreated, Controls, LogFoldChange) and every unit that only converts a stored
 # object are arithmetic on numbers: 1e-8 relative to the size of the column, and 1e-10 per value where the
 # column is zero. The fits are not portable to the last digit: single-agent fits within 1e-3, the combination
-# fits within 1e-2, and a share of 1 % of the rows for the counts of NA and infinite values and of the fit
-# types. These figures are the margin between systems, not a measurement of this fixture: two runs of one
-# commit on one system are identical in every unit. A deterministic relative perturbation of 1e-12 and 1e-10
-# of the normalized readouts moves no unit beyond its tolerance except two columns (ec50 and p_value) of the
-# fits of the noise-free triple-combination dataset, which the fixture lists as unreproducible and does not
-# compare.
+# fits and what is made from them (excess, isobolograms, scores, the MuSyC fit) within 1e-2, and a share of
+# 1 % of the rows for the counts of NA and infinite values and of the fit types. These figures are the margin
+# between systems, not a measurement of this fixture: two runs of one commit on one system are identical in
+# every unit. A deterministic relative perturbation of 1e-12 and 1e-10 of the normalized readouts moves no
+# unit beyond its tolerance except a few columns of the fits of two noise-free combination datasets and of
+# what is made from them, which the fixture lists as unreproducible and does not compare.
 #
 # The fixture is the base. It is re-written ONLY by fixtures/pin_regression_gate.R, ONLY on the commit of
 # main that is the new base, and ONLY in a commit of its own that a human reviews, never in a pull request
@@ -254,7 +254,10 @@ gate_write_fixture <- function(summaries, inputs, path, note, unreproducible = l
     r_version = R.version.string,
     numeric_fields = .GATE_NUMERIC_FIELDS,
     tolerance = list(
-      fit_assays = c("Metrics", "GrowthRates"),
+      # the assays that carry a fit or are made from one (the excess and scores of a combination, its
+      # isobolograms and the MuSyC fit)
+      fit_assays = c("Metrics", "GrowthRates", "excess", "isobolograms", "all_iso_points", "scores",
+                     "musyc_params", "musyc_summary"),
       arithmetic = list(rtol = 1e-8, atol = 1e-10, share = 0),
       fit = list(rtol = 1e-3, atol = 1e-8, share = 0.01),
       fit_combination = list(rtol = 1e-2, atol = 1e-8, share = 0.01),

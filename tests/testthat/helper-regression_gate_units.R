@@ -2,13 +2,18 @@
 #
 # gDRcore owns the pipeline, so its units are what the pipeline computes: the Normalized, Averaged and
 # Metrics assays of twelve datasets regenerated from raw input with the generators of gDRcore (fixed
-# seed), and the assays of the synthetic time-course plate of the pipeline test (RawTreated, Controls and
-# LogFoldChange, and the Normalized, Averaged and Metrics that the pipeline makes per window), with the
-# GrowthRates and Metrics of fit_SE.timecourse(). The units that only convert a stored object are gDRutils'. The
-# same split as in the digest script that the CI pipeline runs outside this package: its "regen::" and
-# "timecourse::" units.
+# seed), with the excess, isobolograms, all_iso_points and scores of their combination experiments, the
+# MuSyC fit of one combination dataset (musyc_params, musyc_summary), and the assays of the synthetic
+# time-course plate of the pipeline test (RawTreated, Controls and LogFoldChange, and the Normalized,
+# Averaged and Metrics that the pipeline makes per window), with the GrowthRates and Metrics of
+# fit_SE.timecourse(). The units that only convert a stored object are gDRutils'. The same split as in
+# the digest script that the CI pipeline runs outside this package: its "regen::" and "timecourse::" units.
 
 .GATE_ASSAYS <- c("Normalized", "Averaged", "Metrics")
+# what fit_SE.combinations() adds to a combination experiment, and the assays of the MuSyC fit
+.GATE_COMBO_ASSAYS <- c("excess", "isobolograms", "all_iso_points", "scores")
+.GATE_MUSYC_ASSAYS <- c("musyc_params", "musyc_summary")
+.GATE_FIT_ASSAYS <- c("Metrics", "GrowthRates", .GATE_COMBO_ASSAYS, .GATE_MUSYC_ASSAYS)
 .GATE_SEED <- 2L
 .GATE_GENERATORS <- c("generateNoNoiseRawData", "generateNoiseRawData", "generateLigandData", "generateMediumData",
                       "generateComboNoNoiseData", "generateComboNoNoiseData2", "generateComboNoNoiseData3",
@@ -19,17 +24,25 @@
 # Measured, not assumed: a deterministic relative perturbation of 1e-12 of the normalized viability
 # (of the size of the last digits of a double) moves the p_value of the fits of the noise-free
 # triple-combination dataset by 1.8 % of the column, and 1e-10 moves its ec50 by 6 % and its p_value
-# by 1.4 %; no other column of any of the first 59 units moves beyond its tolerance by either (the three
-# units of the standard time-course assays, added when the pipeline began to make them, were not perturbed). The curves
-# of that dataset have no noise, so their p-values and midpoints are decided by rounding errors. The
-# gDRcore test of that dataset (test-finalMAE_combo.R) does not compare them either.
+# by 1.4 % (R 4.5.0). On R 4.6.2 a perturbation of 1e-12 also moves the combination experiment of the
+# noise-free dataset of generateComboNoNoiseData3: h by 1.6 % and rss by 2.3 % of the column in Metrics,
+# and what is made from those fits, bliss_excess by 15 % and hsa_excess by 3.7 % in excess, bliss_score by
+# 14 % and hsa_score by 4.2 % in scores; 1e-10 moves no unit there. No other column of the 96 units moves
+# beyond its tolerance by either. The curves of these datasets have no noise, so their fitted shapes are
+# decided by rounding errors. The gDRcore test of the triple combinations (test-finalMAE_combo.R) does not
+# compare ec50 and p_value either.
 gate_unreproducible <- function() {
-  list("regen::generateTripleComboMatrix::combination::Metrics" = c("ec50", "p_value"))
+  list("regen::generateTripleComboMatrix::combination::Metrics" = c("ec50", "p_value"),
+       "regen::generateComboNoNoiseData3::combination::Metrics" = c("h", "rss"),
+       "regen::generateComboNoNoiseData3::combination::excess" = c("bliss_excess", "hsa_excess"),
+       "regen::generateComboNoNoiseData3::combination::scores" = c("bliss_score", "hsa_score"))
 }
 gate_unreproducible_note <- paste(
   "ec50 and p_value of the fits of the noise-free triple-combination data move by 1.8 % (p_value) and 6 % (ec50)",
-  "when the normalized viability is perturbed by 1e-12 and 1e-10 relative, so they are not compared;",
-  "no other column of the units pinned first (59) moves beyond its tolerance by such a perturbation")
+  "when the normalized viability is perturbed by 1e-12 and 1e-10 relative (R 4.5.0); on R 4.6.2 a perturbation of",
+  "1e-12 moves h (1.6 %) and rss (2.3 %) of the combination fits of generateComboNoNoiseData3, and the Bliss and",
+  "HSA excess (15 %, 3.7 %) and scores (14 %, 4.2 %) made from them, so they are not compared;",
+  "no other column of the 96 units moves beyond its tolerance by such a perturbation")
 
 # What the units depend on besides the code of gDRcore: the synthetic cell lines and drugs that the
 # generators read (gDRtestData), and the fit of gDRutils, which every Metrics unit runs. The fixture
@@ -76,9 +89,17 @@ gate_objects <- function() {
     set.seed(.GATE_SEED)
     mae <- suppressWarnings(suppressMessages(get(gen, envir = asNamespace("gDRcore"))(cell_lines, drugs, save = FALSE)))
     for (e in names(MultiAssayExperiment::experiments(mae))) {
-      objects[[paste("regen", gen, e, sep = "::")]] <- list(se = mae[[e]], assays = .GATE_ASSAYS)
+      objects[[paste("regen", gen, e, sep = "::")]] <- list(se = mae[[e]], assays = c(.GATE_ASSAYS, .GATE_COMBO_ASSAYS))
     }
   }
+
+  # MuSyC is not a step of the pipeline: it is applied to the combination experiment of one dataset
+  combo_label <- paste("regen", "generateComboMatrixSmall", gDRutils::get_supported_experiments("combo"), sep = "::")
+  combo <- objects[[combo_label]]$se
+  se_musyc <- suppressWarnings(gDRutils::apply_fit(
+    combo, gDRcore::musyc_fit_fn, "combination", output_assay = "musyc_params",
+    summary_fn = gDRcore::musyc_summary_fn, summary_assay = "musyc_summary", fit_source = "musyc"))
+  objects[["musyc::generateComboMatrixSmall::combination"]] <- list(se = se_musyc, assays = .GATE_MUSYC_ASSAYS)
 
   # the time-course plate: every assay of the pipeline, then the two stages of fit_SE.timecourse()
   tc_name <- gDRutils::get_supported_experiments("time-course")
@@ -108,11 +129,13 @@ gate_units <- function(objects = gate_objects()) {
 }
 
 # The tables of the identity check (helper-regression_gate_identity.R): the assays of the units that hold fits
-# (Metrics, GrowthRates), in full.
+# or are made from them (.GATE_FIT_ASSAYS), in full, except the isobolograms: their full tables would be two
+# thirds of the reference, and the gate compares their summaries within the tolerance of the combination fits.
+.GATE_IDENTITY_ASSAYS <- setdiff(.GATE_FIT_ASSAYS, c("isobolograms", "all_iso_points"))
 gate_identity_units <- function(objects = gate_objects()) {
   units <- list()
   for (label in names(objects)) {
-    for (a in intersect(objects[[label]]$assays, c("Metrics", "GrowthRates"))) {
+    for (a in intersect(objects[[label]]$assays, .GATE_IDENTITY_ASSAYS)) {
       dt <- gate_identity_table(objects[[label]]$se, a)
       if (!is.null(dt)) units[[paste(label, a, sep = "::")]] <- dt
     }
