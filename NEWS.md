@@ -1,3 +1,6 @@
+## gDRcore 1.13.44 - 2026-12-28
+* add tests of a renamed raw table run through the pipeline and of a custom-named object read in a worker
+
 ## gDRcore 1.13.43 - 2026-12-28
 * add an identity check to the opt-in regression gate: the fits of the gate units compared with `identical()`
 
