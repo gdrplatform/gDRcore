@@ -1,3 +1,6 @@
+## gDRcore 1.13.45 - 2026-12-28
+* change the own-type example of the custom-fitting vignette to an activity fraction with a Hill fit gDRplots draws
+
 ## gDRcore 1.13.44 - 2026-12-28
 * add tests of a renamed raw table run through the pipeline and of a custom-named object read in a worker
 
