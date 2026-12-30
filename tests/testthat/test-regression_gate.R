@@ -15,7 +15,7 @@ fixture_path <- function() test_path("fixtures", "regression_gate_pipeline.json"
 
 .gate_cache <- new.env(parent = emptyenv())
 gate_units_now <- function() {
-  if (is.null(.gate_cache$units)) .gate_cache$units <- gate_units()
+  if (is.null(.gate_cache$units)) .gate_cache$units <- gate_units(gate_objects_cached())
   .gate_cache$units
 }
 

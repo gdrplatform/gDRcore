@@ -35,6 +35,16 @@
 # that changes code: a change that moves the outputs on purpose lands first, the next run with the gate on
 # names the units that moved, and the commit after it re-pins.
 #
+# What is not compared, and what a new assay does. The ids in .GATE_OPAQUE_COLS (fit_id, record_id) are part
+# of the shape of a unit, so a unit that gains or loses one of these columns fails ("columns differ"), but
+# their values are not compared: fit_id is a hash of the code and the settings of a fit function and moves
+# with any edit of that code. A new assay of an object is not a unit, so it moves no summary and fails
+# nothing; a new column of an assay that is a unit fails until the fixture is re-pinned. The digest script
+# that the CI pipeline runs outside the packages differs on both points: it compares fit_id like any text
+# column, so an edit of a fit function fails it even when no number moves, and it digests every assay of
+# the time-course plate, so a new assay there is "present on one side only". The identity check
+# (helper-regression_gate_identity.R) compares fit_id with identical() like every other column.
+#
 # Mirrored in the other package: gDRutils and gDRcore carry the same file,
 # tests/testthat/helper-regression_gate.R; change both together.
 
