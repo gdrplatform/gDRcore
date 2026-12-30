@@ -15,3 +15,16 @@ test_that("calculate_isobolograms caps co-dilution points on the co-dilution lin
   expect_equal(codil$conc_1, c(0.4, 0.8))
   expect_equal(codil$conc_2, c(0.8, 0.4))
 })
+
+test_that("get_isocutoffs reads only the rows of its normalization and stops on an unknown one", {
+  df_mean <- data.table::data.table(
+    normalization_type = c("RV", "RV", "GR", "GR"),
+    smooth = c(0.9, 0.35, 0.8, -0.6)
+  )
+  # RV: from the lowest RV response (0.35 + 0.08, rounded up to 0.05) to 0.8; the GR rows play no part
+  expect_equal(unname(get_isocutoffs(df_mean, "RV")), seq(0.45, 0.8, 0.05))
+  # GR: the floor of the GR scale (-0.25) is above the lowest GR response
+  expect_equal(unname(get_isocutoffs(df_mean, "GR")), seq(-0.25, 0.8, 0.05))
+  expect_null(get_isocutoffs(df_mean[df_mean$smooth > 0.7], "RV"))
+  expect_error(get_isocutoffs(df_mean, "EI"), "get_isocutoffs\\(\\) has no formula for the normalization 'EI'")
+})
