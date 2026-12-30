@@ -2,6 +2,9 @@
 * add the excess, isobolograms, scores and MuSyC assays of the combination datasets to the opt-in regression gate
 * update the gate fixtures to R 4.6.2 and skip the noise-free combination columns that rounding errors move
 
+## gDRcore 1.13.44 - 2026-12-28
+* add tests of a renamed raw table run through the pipeline and of a custom-named object read in a worker
+
 ## gDRcore 1.13.43 - 2026-12-28
 * add an identity check to the opt-in regression gate: the fits of the gate units compared with `identical()`
 
