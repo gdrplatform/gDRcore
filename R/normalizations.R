@@ -2,11 +2,77 @@
 # (gDRutils::get_experiment_normalizations()), not from a list written into the code.
 
 
-# The normalizations that the steps of a combination can compute. They are not a default but what
-# the code knows how to do: the series fits take x_0 from the meaning of the normalization (e_0
-# for RV, GR_0 for GR) and the Bliss expectation has a formula for each of the two, so another
-# normalization has no formula there.
-.COMBO_NORMALIZATIONS <- c("RV", "GR")
+# The normalizations that the steps of a combination can compute, with what each step needs to know
+# about them. They are not a default but what the code knows how to do: the series fits take x_0 from
+# the meaning of the normalization (e_0 for RV, GR_0 for GR), the Bliss expectation has a formula for
+# each of the two, and the isobolograms start at a response level that depends on the scale. Another
+# normalization has no formula here, so every step stops on it with its name. This is the one source
+# of the HSA and Bliss formulas: calculate_HSA(), calculate_Bliss(), bliss_fit_fn() and hss_fit_fn()
+# all call .expected_hsa() and .expected_bliss().
+.COMBO_FORMULAS <- list(
+  RV = list(
+    bliss = function(x, y) x * y,
+    iso_floor = 0.2
+  ),
+  # Holbeck et al., Cancer Res 2017, 77(13): growth rates multiply, not GR values
+  GR = list(
+    bliss = function(x, y) 2 ^ (log2(x + 1) * log2(y + 1)) - 1,
+    iso_floor = -0.25
+  )
+)
+.COMBO_NORMALIZATIONS <- names(.COMBO_FORMULAS)
+# the names of the metric columns that older callers pass for the two normalizations
+.COMBO_NORMALIZATION_ALIASES <- c(RelativeViability = "RV", GRvalue = "GR")
+
+
+#' The combination formulas of one normalization
+#'
+#' @param normalization_type string; a normalization id, or the name of its metric column
+#'   (\code{RelativeViability}, \code{GRvalue})
+#' @param caller string; the function, for the message
+#'
+#' @return the entry of \code{.COMBO_FORMULAS}; stops, naming the normalization, when there is none
+#'
+#' @keywords internal
+.combo_formulas <- function(normalization_type, caller) {
+  checkmate::assert_string(normalization_type, .var.name = "normalization_type")
+  id <- if (normalization_type %in% names(.COMBO_NORMALIZATION_ALIASES)) {
+    .COMBO_NORMALIZATION_ALIASES[[normalization_type]]
+  } else {
+    normalization_type
+  }
+  if (!id %in% .COMBO_NORMALIZATIONS) {
+    stop(sprintf("%s has no formula for the normalization '%s'; it computes only %s.",
+                 caller, normalization_type, toString(.COMBO_NORMALIZATIONS)), call. = FALSE)
+  }
+  .COMBO_FORMULAS[[id]]
+}
+
+
+#' The expected response of a combination under HSA and under Bliss
+#'
+#' HSA expects the stronger single agent, which is the lower response for both normalizations.
+#' Bliss expects the product of the single-agent responses (for GR, of the growth rates), and the
+#' stronger agent when either response is negative, where a product would read as synergy.
+#'
+#' @param x,y numeric vectors; the responses of the two single agents at the same points
+#' @param normalization_type string; see \code{.combo_formulas}
+#' @param caller string; the function, for the message
+#'
+#' @return numeric vector of the expected responses
+#'
+#' @keywords internal
+.expected_hsa <- function(x, y, normalization_type, caller = "calculate_HSA()") {
+  .combo_formulas(normalization_type, caller)
+  pmin(x, y)
+}
+
+#' @rdname dot-expected_hsa
+#' @keywords internal
+.expected_bliss <- function(x, y, normalization_type, caller = "calculate_Bliss()") {
+  bliss <- .combo_formulas(normalization_type, caller)$bliss
+  ifelse(x < 0 | y < 0, pmin(x, y), bliss(x, y))
+}
 
 
 #' Resolve the normalizations a step works on

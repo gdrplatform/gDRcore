@@ -777,16 +777,16 @@ apply_combo_isobolograms <- gDRutils::set_fit_fn_info(
 #'
 #' Scoring steps (per drug-combo × cell-line × normalization_type):
 #' \enumerate{
-#'   \item Predict smooth SA responses at every combo concentration using
-#'     \code{predict_efficacy_from_conc} on \code{drug_1} and \code{drug_2}
-#'     parameter sets from \code{Metrics}.
-#'   \item Average \code{col_values} (drug-1-along-conc1) and
-#'     \code{row_values} (drug-2-along-conc2) → \code{smooth}.
-#'   \item Compute Bliss-expected using \code{\link{calculate_Bliss}} and
-#'     HSA-expected using \code{\link{calculate_HSA}} on the smooth SA edges.
-#'   \item Compute excess via \code{\link{calculate_excess}}.
-#'   \item Score = mean of top 10-percentile excess via \code{\link{calculate_score}}.
+#'   \item Take the per-point Bliss and HSA excess from \code{excess_assay}. When the SE has
+#'     no such assay, compute it with \code{\link{apply_combo_excess}} (smooth single-agent
+#'     responses predicted from the fits in \code{Metrics}, expected responses from
+#'     \code{\link{calculate_Bliss}} and \code{\link{calculate_HSA}}), on a copy of the SE.
+#'   \item Score = \code{score_FUN} of the excess, by default the mean of the top
+#'     10-percentile via \code{\link{calculate_score}}.
 #' }
+#' Both ways give the scores of \code{fit_SE.combinations}. Before gDRcore 1.13.47 the SE
+#' without an excess assay was scored from its own smoothing of the single agents (the fit of the
+#' nearest co-treatment, averaged over both arms), and its scores differed.
 #'
 #' \code{CIScore_50} and \code{CIScore_80} are read from the
 #' \code{isobolograms_assay} written by \code{\link{apply_combo_isobolograms}}:
@@ -804,7 +804,8 @@ apply_combo_isobolograms <- gDRutils::set_fit_fn_info(
 #' @param excess_assay string or \code{NULL}; if the SE already contains a
 #'   pre-computed excess assay (e.g. from \code{\link{apply_combo_excess}}),
 #'   pass its name here to skip excess re-computation and score directly from it.
-#'   Default \code{NULL} (excess is computed internally).
+#'   Default \code{NULL}: the excess is computed with \code{\link{apply_combo_excess}} and not
+#'   kept in the SE.
 #' @param normalization_types character vector, or \code{NULL} (default) for the
 #'   normalizations that the record of the combination type declares; see
 #'   \code{\link{apply_combo_sa_fits}}.
@@ -866,155 +867,45 @@ apply_combo_scores <- function(se,
     isobolograms_assay = isobolograms_assay
   )
 
-  # Fast path: if excess assay already exists, score directly from it.
-  # This gives results numerically identical to fit_SE.combinations()
-  # because both use the same excess values computed in apply_combo_excess().
+  # Without the excess assay the excess is computed here by apply_combo_excess(), on a copy, so
+  # both paths smooth the single agents the same way and give the same scores as
+  # fit_SE.combinations().
   if (!is.null(excess_assay) && excess_assay %in% SummarizedExperiment::assayNames(se)) {
-    exc <- data.table::as.data.table(BumpyMatrix::unsplitAsDataFrame(
-      SummarizedExperiment::assay(se, excess_assay),
-      row.field = "row", column.field = "column"
-    ))
-    score_rows <- lapply(
-      split(exc, by = c("row", "column", "normalization_type"), sorted = TRUE),
-      function(dt) {
-        data.table::data.table(
-          row = dt$row[1L],
-          column = dt$column[1L],
-          normalization_type = dt$normalization_type[1L],
-          fit_source = fit_source,
-          bliss_score = if (all(is.na(dt$bliss_excess))) NA_real_ else
-            score_FUN(dt$bliss_excess),
-          hsa_score = if (all(is.na(dt$hsa_excess))) NA_real_ else
-            score_FUN(dt$hsa_excess)
-        )
-      }
-    )
-    scores_dt <- .add_ci_scores(data.table::rbindlist(score_rows), se, isobolograms_assay)
-    se <- gDRutils::persist_fit_assay(se, scores_dt, "replace", scores_assay, "row", "column",
-                         upsert_key_cols = c("fit_source", "normalization_type"))
-    return(.record_combo_step(se, scores_assay, apply_combo_scores, scores_args, averaged_assay,
-                              fit_source))
+    exc_bm <- SummarizedExperiment::assay(se, excess_assay)
+  } else {
+    exc_bm <- SummarizedExperiment::assay(apply_combo_excess(
+      se,
+      normalization_types = normalization_types,
+      averaged_assay = averaged_assay,
+      metrics_assay = metrics_assay,
+      excess_assay = "excess"
+    ), "excess")
   }
-
-  conc1_col <- gDRutils::get_env_identifiers("concentration")
-  conc2_col <- gDRutils::get_env_identifiers("concentration2")
-  series_identifiers <- c(conc1_col, conc2_col)
-
-  avg_bm <- SummarizedExperiment::assay(se, averaged_assay)
-  met_bm <- SummarizedExperiment::assay(se, metrics_assay)
-
-  # Iterate over each (drug-combo × cell-line) BumpyMatrix cell
-  score_rows <- vector("list", prod(dim(se)) * length(normalization_types))
-  idx <- 0L
-
-  for (ri in seq_len(NROW(se))) {
-    for (ci in seq_len(NCOL(se))) {
-      avg_dt <- data.table::as.data.table(avg_bm[ri, ci][[1L]])
-      met_dt <- data.table::as.data.table(met_bm[ri, ci][[1L]])
-
-      if (NROW(avg_dt) == 0L || NROW(met_dt) == 0L) next
-
-      row_nm <- rownames(se)[ri]
-      col_nm <- colnames(se)[ci]
-
-      for (norm_type in normalization_types) {
-        avg_sub <- avg_dt[avg_dt$normalization_type == norm_type, ]
-        met_sub <- met_dt[met_dt$normalization_type == norm_type, ]
-        if (NROW(avg_sub) == 0L || NROW(met_sub) == 0L) next
-
-        # Smooth SA predictions for every point in the averaged combo data
-        # drug_1 params: SA along conc1 for each cotrt conc2 value
-        drug1_params <- met_sub[met_sub$dilution_drug == "drug_1", ]
-        drug2_params <- met_sub[met_sub$dilution_drug == "drug_2", ]
-
-        if (NROW(drug1_params) == 0L || NROW(drug2_params) == 0L) next
-
-        # col_values: predict drug-1 response at conc1 for each cotrt conc2
-        avg_sub$col_values <- vapply(seq_len(NROW(avg_sub)), function(i) {
-          cotrt <- avg_sub[[conc2_col]][i]
-          conc <- avg_sub[[conc1_col]][i]
-          p <- drug1_params[abs(drug1_params$cotrt_value - cotrt) ==
-                              min(abs(drug1_params$cotrt_value - cotrt)), ][1L, ]
-          if (NROW(p) == 0L || any(is.na(c(p$ec50, p$h, p$x_inf, p$x_0)))) {
-            NA_real_
-          } else {
-            gDRutils::predict_efficacy_from_conc(conc, p$x_inf, p$x_0, p$ec50, p$h)
-          }
-        }, numeric(1))
-
-        # row_values: predict drug-2 response at conc2 for each cotrt conc1
-        avg_sub$row_values <- vapply(seq_len(NROW(avg_sub)), function(i) {
-          cotrt <- avg_sub[[conc1_col]][i]
-          conc <- avg_sub[[conc2_col]][i]
-          p <- drug2_params[abs(drug2_params$cotrt_value - cotrt) ==
-                              min(abs(drug2_params$cotrt_value - cotrt)), ][1L, ]
-          if (NROW(p) == 0L || any(is.na(c(p$ec50, p$h, p$x_inf, p$x_0)))) {
-            NA_real_
-          } else {
-            gDRutils::predict_efficacy_from_conc(conc, p$x_inf, p$x_0, p$ec50, p$h)
-          }
-        }, numeric(1))
-
-        avg_sub$smooth <- rowMeans(
-          avg_sub[, c("col_values", "row_values"), with = FALSE],
-          na.rm = TRUE
-        )
-        avg_sub[avg_sub[[conc1_col]] == 0 & avg_sub[[conc2_col]] == 0, smooth := 1]
-
-        # SA edges for calculate_HSA / calculate_Bliss
-        sa1 <- avg_sub[avg_sub[[conc2_col]] == 0, c(series_identifiers, "smooth"), with = FALSE]
-        sa2 <- avg_sub[avg_sub[[conc1_col]] == 0, c(series_identifiers, "smooth"), with = FALSE]
-
-        if (NROW(sa1) == 0L || NROW(sa2) == 0L) next
-
-        # HSA score
-        hsa_expected <- calculate_HSA(sa1, conc1_col, sa2, conc2_col, norm_type)
-        h_excess <- calculate_excess(
-          hsa_expected, avg_sub,
-          series_identifiers = series_identifiers,
-          metric_col = "metric", measured_col = "smooth"
-        )
-        if (all(is.na(h_excess$x))) {
-          hsa_score <- NA_real_
-        } else {
-          hsa_score <- score_FUN(h_excess$x)
-        }
-
-        # Bliss score
-        bliss_expected <- calculate_Bliss(sa1, conc1_col, sa2, conc2_col, norm_type)
-        bliss_excess <- calculate_excess(
-          bliss_expected, avg_sub,
-          series_identifiers = series_identifiers,
-          metric_col = "metric", measured_col = "smooth"
-        )
-        if (all(is.na(bliss_excess$x))) {
-          bliss_score <- NA_real_
-        } else {
-          bliss_score <- score_FUN(bliss_excess$x)
-        }
-
-        idx <- idx + 1L
-        score_rows[[idx]] <- data.table::data.table(
-          row = row_nm,
-          column = col_nm,
-          normalization_type = norm_type,
-          fit_source = fit_source,
-          bliss_score = bliss_score,
-          hsa_score = hsa_score
-        )
-      }
+  exc <- data.table::as.data.table(BumpyMatrix::unsplitAsDataFrame(
+    exc_bm, row.field = "row", column.field = "column"
+  ))
+  if (NROW(exc) == 0L || !"normalization_type" %in% names(exc)) {
+    return(se)
+  }
+  score_rows <- lapply(
+    split(exc, by = c("row", "column", "normalization_type"), sorted = TRUE),
+    function(dt) {
+      data.table::data.table(
+        row = dt$row[1L],
+        column = dt$column[1L],
+        normalization_type = dt$normalization_type[1L],
+        fit_source = fit_source,
+        bliss_score = if (all(is.na(dt$bliss_excess))) NA_real_ else
+          score_FUN(dt$bliss_excess),
+        hsa_score = if (all(is.na(dt$hsa_excess))) NA_real_ else
+          score_FUN(dt$hsa_excess)
+      )
     }
-  }
-
-  if (idx > 0L) {
-    scores_dt <- .add_ci_scores(data.table::rbindlist(score_rows[seq_len(idx)]), se,
-                                isobolograms_assay)
-    se <- gDRutils::persist_fit_assay(se, scores_dt, "replace", scores_assay, "row", "column",
-                         upsert_key_cols = c("fit_source", "normalization_type"))
-    se <- .record_combo_step(se, scores_assay, apply_combo_scores, scores_args, averaged_assay,
-                             fit_source)
-  }
-  se
+  )
+  scores_dt <- .add_ci_scores(data.table::rbindlist(score_rows), se, isobolograms_assay)
+  se <- gDRutils::persist_fit_assay(se, scores_dt, "replace", scores_assay, "row", "column",
+                       upsert_key_cols = c("fit_source", "normalization_type"))
+  .record_combo_step(se, scores_assay, apply_combo_scores, scores_args, averaged_assay, fit_source)
 }
 
 apply_combo_scores <- gDRutils::set_fit_fn_info(
@@ -1042,6 +933,9 @@ apply_combo_scores <- gDRutils::set_fit_fn_info(
 #'   )
 #' }
 #'
+#' The expected response comes from the same formulas as \code{\link{calculate_Bliss}}, so a
+#' normalization other than RV and GR stops with its name.
+#'
 #' @param avg_dt \code{data.table} for one (drug1 x drug2 x cell line x
 #'   normalization_type) combination.  Must contain columns \code{Concentration},
 #'   \code{Concentration_2}, \code{x}, and \code{normalization_type}.
@@ -1060,6 +954,7 @@ apply_combo_scores <- gDRutils::set_fit_fn_info(
 #' @export
 bliss_fit_fn <- function(avg_dt) {
   norm_type <- as.character(avg_dt$normalization_type[1])
+  .combo_formulas(norm_type, "bliss_fit_fn()")
   conc1_col <- gDRutils::get_env_identifiers("concentration")
   conc2_col <- gDRutils::get_env_identifiers("concentration2")
 
@@ -1081,19 +976,7 @@ bliss_fit_fn <- function(avg_dt) {
     sa1_match <- sa1[["x"]][match(combo_ordered[[conc1_col]], sa1[[conc1_col]])]
     sa2_match <- sa2[["x"]][match(combo_ordered[[conc2_col]], sa2[[conc2_col]])]
 
-    if (norm_type == "RV") {
-      expected <- sa1_match * sa2_match
-    } else {
-      # GR adaptation: Holbeck et al., Cancer Res 2017
-      # Guard for cytotoxic drugs where GR < 0: negative log2 inputs produce a
-      # positive product → false synergy.  Use pmin (more toxic agent) instead.
-      expected <- ifelse(
-        sa1_match < 0 | sa2_match < 0,
-        pmin(sa1_match, sa2_match),
-        2^(log2(sa1_match + 1) * log2(sa2_match + 1)) - 1
-      )
-    }
-
+    expected <- .expected_bliss(sa1_match, sa2_match, norm_type, "bliss_fit_fn()")
     excess <- expected - combo_ordered[["x"]]
     q90 <- stats::quantile(excess, 0.9, na.rm = TRUE)
 
@@ -1111,8 +994,8 @@ bliss_fit_fn <- gDRutils::set_fit_fn_info(
   model = "Bliss independence on raw single-agent responses",
   description = paste(
     "Expected response is the product of the single-agent responses (GR: Holbeck",
-    "adaptation, the more toxic agent when either is negative); the score is the mean",
-    "of the top 10% of excess values. No curve smoothing."
+    "adaptation; the more toxic agent when either is negative), with the formulas of",
+    "calculate_Bliss(); the score is the mean of the top 10% of excess values. No curve smoothing."
   ),
   reference = paste(.ref_bliss, .ref_holbeck, sep = "; ")
 )
@@ -1132,6 +1015,9 @@ bliss_fit_fn <- gDRutils::set_fit_fn_info(
 #'   )
 #' }
 #'
+#' The expected response comes from the same formulas as \code{\link{calculate_HSA}}, so a
+#' normalization other than RV and GR stops with its name.
+#'
 #' @param avg_dt \code{data.table} for one (drug1 x drug2 x cell line x
 #'   normalization_type) combination.  Must contain columns \code{Concentration},
 #'   \code{Concentration_2}, \code{x}, and \code{normalization_type}.
@@ -1150,6 +1036,7 @@ bliss_fit_fn <- gDRutils::set_fit_fn_info(
 #' @export
 hss_fit_fn <- function(avg_dt) {
   norm_type <- as.character(avg_dt$normalization_type[1])
+  .combo_formulas(norm_type, "hss_fit_fn()")
   conc1_col <- gDRutils::get_env_identifiers("concentration")
   conc2_col <- gDRutils::get_env_identifiers("concentration2")
 
@@ -1171,8 +1058,7 @@ hss_fit_fn <- function(avg_dt) {
     sa1_match <- sa1[["x"]][match(combo_ordered[[conc1_col]], sa1[[conc1_col]])]
     sa2_match <- sa2[["x"]][match(combo_ordered[[conc2_col]], sa2[[conc2_col]])]
 
-    # HSA expected: the more potent single agent at each combo grid point
-    expected <- pmin(sa1_match, sa2_match)
+    expected <- .expected_hsa(sa1_match, sa2_match, norm_type, "hss_fit_fn()")
     excess <- expected - combo_ordered[["x"]]
     q90 <- stats::quantile(excess, 0.9, na.rm = TRUE)
 

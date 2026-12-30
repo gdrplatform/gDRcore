@@ -301,21 +301,15 @@ calculate_Loewe <- function(
 #' @keywords combinations
 #' @keywords internal
 get_isocutoffs <- function(df_mean, normalization_type) {
-  if (min(df_mean[normalization_type == normalization_type, smooth], na.rm = TRUE) > 0.7) {
+  # the floor of the levels depends on the scale of the normalization (see .COMBO_FORMULAS)
+  max_val <- .combo_formulas(normalization_type, "get_isocutoffs()")$iso_floor
+  # filtered outside `[`, where normalization_type would be the column and compare with itself
+  smooth <- df_mean$smooth[df_mean$normalization_type == normalization_type]
+  if (min(smooth, na.rm = TRUE) > 0.7) {
     iso_cutoffs <- NULL
   } else {
-    if (normalization_type == "GR") {
-      max_val <- -0.25
-    } else {
-      max_val <- 0.2
-    }
     iso_cutoffs <- seq(
-      max(
-        max_val,
-        ceiling(
-          20 * min(df_mean[normalization_type == normalization_type, smooth] + 0.08, na.rm = TRUE)
-        ) / 20
-      ),
+      max(max_val, ceiling(20 * min(smooth + 0.08, na.rm = TRUE)) / 20),
       0.8,
       0.05
     )

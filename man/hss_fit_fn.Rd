@@ -28,6 +28,9 @@ Intended for use with \code{\link{apply_fit}} on combination SEs:
     output_assay = "custom_hss", fit_source = "hss"
   )
 }
+
+The expected response comes from the same formulas as \code{\link{calculate_HSA}}, so a
+normalization other than RV and GR stops with its name.
 }
 \examples{
 mae <- gDRutils::get_synthetic_data("finalMAE_combo_matrix_small")
