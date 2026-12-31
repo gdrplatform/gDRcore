@@ -130,9 +130,9 @@ test_that("the pipeline outputs that carry a fit are the pinned ones, within the
 
 # the Averaged and Metrics tables of a golden object, a way to change one before it is summarized,
 # and the tolerance class that the label of the unit gives
-moved_by <- function(change, assay, label) {
+moved_by <- function(change, assay, label, data = "finalMAE_small", experiment = "single-agent") {
   require_gate_data()
-  se <- gDRutils::get_synthetic_data("finalMAE_small")[["single-agent"]]
+  se <- gDRutils::get_synthetic_data(data)[[experiment]]
   dt <- gate_assay_dt(se, assay)
   base <- gate_summarize_unit(dt)
   changed <- change(data.table::copy(dt))
@@ -176,6 +176,34 @@ test_that("the gate notices a change beyond the tolerance of its class, and not 
   expect_match(moved_by(all_other, "Metrics", fit_label), "'fit_type'.*rows changed value", all = FALSE)
 })
 
+test_that("the gate compares the assays made from the combination fits within the tolerance of those fits", {
+  require_gate_data()
+  fixture <- gate_read_fixture(fixture_path())
+  combo <- "regen::generateComboMatrixSmall::combination"
+  for (a in c("excess", "isobolograms", "all_iso_points", "scores")) {
+    label <- paste(combo, a, sep = "::")
+    expect_true(label %in% names(fixture$units), info = label)
+    expect_identical(gate_tolerance(fixture, label)$kind, "fit_combination")
+  }
+  for (a in c("musyc_params", "musyc_summary")) {
+    label <- paste("musyc::generateComboMatrixSmall::combination", a, sep = "::")
+    expect_true(label %in% names(fixture$units), info = label)
+    expect_identical(gate_tolerance(fixture, label)$kind, "fit_combination")
+  }
+  moved_combo <- function(change, assay) {
+    moved_by(change, assay, paste(combo, assay, sep = "::"), data = "finalMAE_combo_matrix_small",
+             experiment = gDRutils::get_supported_experiments("combo"))
+  }
+  scores <- gate_assay_dt(gDRutils::get_synthetic_data("finalMAE_combo_matrix_small")[[
+    gDRutils::get_supported_experiments("combo")]], "scores")
+  score_col <- grep("score", names(scores)[vapply(scores, is.numeric, logical(1))], value = TRUE, ignore.case = TRUE)[1]
+  expect_false(is.na(score_col))
+  expect_match(moved_combo(scale_by(score_col, 5e-2), "scores"), sprintf("column '%s' differs", score_col), all = FALSE)
+  expect_identical(moved_combo(scale_by(score_col, 1e-3), "scores"), character(0))
+  expect_match(moved_combo(scale_by("hsa_excess", 5e-2), "excess"), "column 'hsa_excess' differs", all = FALSE)
+  expect_match(moved_combo(function(dt) dt[-1L, ], "isobolograms"), "row count differs", all = FALSE)
+})
+
 test_that("the columns that the fits of a unit do not reproduce are not compared, the others of the unit are", {
   require_gate_data()
   triple <- "regen::generateTripleComboMatrix::combination::Metrics"
@@ -184,6 +212,11 @@ test_that("the columns that the fits of a unit do not reproduce are not compared
   expect_identical(gate_tolerance(fixture, "regen::generateComboMatrixSmall::combination::Metrics")$ignore,
                    character(0))
   expect_match(fixture$tolerance$unreproducible_note, "1e-12")
+  no_noise <- "regen::generateComboNoNoiseData3::combination"
+  expect_identical(gate_tolerance(fixture, paste(no_noise, "Metrics", sep = "::"))$ignore, c("h", "rss"))
+  expect_identical(gate_tolerance(fixture, paste(no_noise, "excess", sep = "::"))$ignore,
+                   c("bliss_excess", "hsa_excess"))
+  expect_identical(gate_tolerance(fixture, paste(no_noise, "scores", sep = "::"))$ignore, c("bliss_score", "hsa_score"))
   # the listed columns may move, any other column of the unit may not
   expect_identical(moved_by(scale_by("ec50", 0.5), "Metrics", triple), character(0))
   expect_identical(moved_by(scale_by("p_value", 0.5), "Metrics", triple), character(0))
@@ -221,6 +254,6 @@ test_that("the fixture states its tolerance, its inputs and the rule for re-pinn
   expect_match(fixture$comment, "Re-pin only")
   expect_identical(as.character(unlist(fixture$numeric_fields)), .GATE_NUMERIC_FIELDS)
   expect_true(all(c("arithmetic", "fit", "fit_combination", "fit_assays") %in% names(fixture$tolerance)))
-  expect_true(all(grepl("^(regen|timecourse)::", names(fixture$units))))
+  expect_true(all(grepl("^(regen|timecourse|musyc)::", names(fixture$units))))
   expect_true(all(c("cell_lines", "drugs", "fit_sentinel", "gDRtestData") %in% names(fixture$inputs)))
 })

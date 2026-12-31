@@ -1,6 +1,7 @@
-# The identity check of the regression gate (see helper-regression_gate_identity.R): the Metrics and GrowthRates
-# of the units of the gate, in full, against the reference pinned on the base, with identical(). The helpers are
-# mirrored from gDRutils and tested there; this file tests the data of gDRcore. Opt-in like the rest of the gate.
+# The identity check of the regression gate (see helper-regression_gate_identity.R): the assays of the units of
+# the gate that hold fits or are made from them (.GATE_FIT_ASSAYS), in full, against the reference pinned on the
+# base, with identical(). The helpers are mirrored from gDRutils and tested there; this file tests the data of
+# gDRcore. Opt-in like the rest of the gate.
 
 test_that("the identity check leaves out the run-specific record_id and keeps fit_id", {
   dt <- data.table::data.table(Gnumber = "G1", x = 1, fit_id = "abc", record_id = "run-1")
@@ -46,4 +47,20 @@ test_that("the identity check catches a move of 1e-12 in one ec50", {
   diffs <- gate_identity_compare(reference, units)
   expect_identical(names(diffs), label)
   expect_match(diffs[[label]], sprintf("^column 'ec50', row %d:", row))
+})
+
+test_that("the identity check catches a move of 1e-12 in one combination score", {
+  reference <- .read_identity_reference()
+  skip_unless_identity_platform(reference)
+  units <- gate_identity_units(gate_objects_cached())
+  label <- "regen::generateComboMatrixSmall::combination::scores"
+  expect_true(label %in% names(units))
+  dt <- units[[label]]
+  col <- grep("score", names(dt)[vapply(dt, is.numeric, logical(1))], value = TRUE, ignore.case = TRUE)[1]
+  row <- which(is.finite(dt[[col]]) & dt[[col]] != 0)[1]
+  data.table::set(dt, i = row, j = col, value = dt[[col]][row] * (1 + 1e-12))
+  units[[label]] <- dt
+  diffs <- gate_identity_compare(reference, units)
+  expect_identical(names(diffs), label)
+  expect_match(diffs[[label]], sprintf("^column '%s', row %d:", col, row))
 })
