@@ -31,7 +31,8 @@ Default \code{"Metrics"}.}
 \item{excess_assay}{string or \code{NULL}; if the SE already contains a
 pre-computed excess assay (e.g. from \code{\link{apply_combo_excess}}),
 pass its name here to skip excess re-computation and score directly from it.
-Default \code{NULL} (excess is computed internally).}
+Default \code{NULL}: the excess is computed with \code{\link{apply_combo_excess}} and not
+kept in the SE.}
 
 \item{normalization_types}{character vector, or \code{NULL} (default) for the
 normalizations that the record of the combination type declares; see
@@ -71,16 +72,16 @@ The function requires a \code{Metrics} assay containing columns
 
 Scoring steps (per drug-combo × cell-line × normalization_type):
 \enumerate{
-\item Predict smooth SA responses at every combo concentration using
-\code{predict_efficacy_from_conc} on \code{drug_1} and \code{drug_2}
-parameter sets from \code{Metrics}.
-\item Average \code{col_values} (drug-1-along-conc1) and
-\code{row_values} (drug-2-along-conc2) → \code{smooth}.
-\item Compute Bliss-expected using \code{\link{calculate_Bliss}} and
-HSA-expected using \code{\link{calculate_HSA}} on the smooth SA edges.
-\item Compute excess via \code{\link{calculate_excess}}.
-\item Score = mean of top 10-percentile excess via \code{\link{calculate_score}}.
+\item Take the per-point Bliss and HSA excess from \code{excess_assay}. When the SE has
+no such assay, compute it with \code{\link{apply_combo_excess}} (smooth single-agent
+responses predicted from the fits in \code{Metrics}, expected responses from
+\code{\link{calculate_Bliss}} and \code{\link{calculate_HSA}}), on a copy of the SE.
+\item Score = \code{score_FUN} of the excess, by default the mean of the top
+10-percentile via \code{\link{calculate_score}}.
 }
+Both ways give the scores of \code{fit_SE.combinations}. Before gDRcore 1.13.47 the SE
+without an excess assay was scored from its own smoothing of the single agents (the fit of the
+nearest co-treatment, averaged over both arms), and its scores differed.
 
 \code{CIScore_50} and \code{CIScore_80} are read from the
 \code{isobolograms_assay} written by \code{\link{apply_combo_isobolograms}}:

@@ -290,6 +290,29 @@ test_that("apply_combo_scores with excess_assay gives scores matching fit_SE.com
   expect_lt(max(abs(comp$hsa_score_ref - comp$hsa_score_new), na.rm = TRUE), 1e-10)
 })
 
+test_that("apply_combo_scores without an excess assay gives the scores of fit_SE.combinations", {
+  fmae <- gDRutils::get_synthetic_data("finalMAE_combo_matrix_small")
+  se <- fmae[[gDRutils::get_supported_experiments("combo")]]
+  ref_scores <- data.table::as.data.table(BumpyMatrix::unsplitAsDataFrame(
+    SummarizedExperiment::assay(se, "scores"),
+    row.field = "row", column.field = "column"
+  ))
+  SummarizedExperiment::assays(se)[["excess"]] <- NULL
+
+  se_out <- suppressWarnings(apply_combo_scores(se))
+  expect_false("excess" %in% SummarizedExperiment::assayNames(se_out))
+  new_scores <- data.table::as.data.table(BumpyMatrix::unsplitAsDataFrame(
+    SummarizedExperiment::assay(se_out, "scores"),
+    row.field = "row", column.field = "column"
+  ))
+  comp <- merge(ref_scores, new_scores,
+                by = c("row", "column", "normalization_type"),
+                suffixes = c("_ref", "_new"))
+  expect_equal(NROW(comp), NROW(ref_scores))
+  expect_lt(max(abs(comp$bliss_score_ref - comp$bliss_score_new), na.rm = TRUE), 1e-10)
+  expect_lt(max(abs(comp$hsa_score_ref - comp$hsa_score_new), na.rm = TRUE), 1e-10)
+})
+
 test_that("fit_SE.combinations single-agent arms follow the fit along the arm", {
   fit <- suppressWarnings(fit_SE.combinations(.make_combo_se_averaged_only()))
   ex <- data.table::as.data.table(

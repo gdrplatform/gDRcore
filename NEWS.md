@@ -1,3 +1,8 @@
+## gDRcore 1.13.47 - 2026-12-31
+* change `bliss_fit_fn()` and `hss_fit_fn()` to use the formulas of `calculate_Bliss()` and `calculate_HSA()`
+* change the HSA and Bliss functions and `get_isocutoffs()` to stop on a normalization they have no formula for
+* change `apply_combo_scores()` without an excess assay to compute the excess as `apply_combo_excess()` does
+
 ## gDRcore 1.13.45 - 2026-12-28
 * change the own-type example of the custom-fitting vignette to an activity fraction with a Hill fit gDRplots draws
 
